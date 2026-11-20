@@ -58,12 +58,12 @@ var audio = {//V2
 	
 		if (typeof Media === "undefined") {
 			alert("Media plugina ez dago erabilgarri");
-			return;
+			return false;
 		}
 	
 		if (!cordova.file) {
 			alert("Cordova File plugina ez dago erabilgarri");
-			return;
+			return false;
 		}
 
 		try {
