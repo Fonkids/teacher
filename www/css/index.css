@@ -83,7 +83,7 @@ body.ui-overlay-a,
 	background: var(--sky) !important;
 	border: 0 !important;
 	border-bottom: 5px solid var(--sky-dark) !important;
-	border-radius: 0 0 5% 5%;
+	border-radius: 0 0 26px 26px;
 	color: var(--white);
 	text-shadow: 0 2px 0 rgba(45, 42, 85, 0.3);
 }
@@ -396,4 +396,92 @@ img.responsive {
 		animation: none !important;
 		transition: none !important;
 	}
+}
+
+/* ---------- Fonkids header ---------- */
+
+.ui-page-theme-a .app-header {
+    background: var(--sky) !important;
+    border: 0 !important;
+    border-bottom: 5px solid var(--sky-dark) !important;
+    border-radius: 0 0 22px 22px !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+.app-header__table {
+    width: 100%;
+    height: 65px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.app-header__table td {
+    padding: 4px !important;
+    vertical-align: middle;
+}
+
+.app-header__left,
+.app-header__right {
+    width: 32%;
+}
+
+.app-header__center {
+    width: 36%;
+    text-align: center;
+}
+
+.app-header__left {
+    text-align: left;
+}
+
+.app-header__right {
+    text-align: right;
+}
+
+/* Logo */
+.app-header__logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 125px !important;
+    max-height: 48px !important;
+    height: auto !important;
+    object-fit: contain;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    transform: none !important;
+}
+
+/* Header buttons */
+.ui-page-theme-a .app-header .app-header__btn {
+    display: inline-block !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    padding-right: 5px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 var(--sun-dark) !important;
+}
+
+.ui-page-theme-a .app-header .app-header__btn:active {
+    transform: none !important;
+}
+
+.ui-page-theme-a .app-header .app-header__btn:after {
+    width: 20px;
+    height: 20px;
+    background-size: 12px 12px;
 }
