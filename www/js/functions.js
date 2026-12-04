@@ -374,19 +374,8 @@ document.addEventListener("deviceready", function () {
                  * 5. PREVIEW
                  * ------------------------- */
 
-                const preview =
-                    document.getElementById("selfie-preview");
-
-                preview.src =
-                    fileEntry.toURL() +
-                    "?t=" +
-                    Date.now();
-
-                preview.style.display = "block";
-
-                document.getElementById("selfie-path")
-                    .textContent =
-                    fileEntry.toURL();
+                // Ba azkenean preview-a ez da beharrezkoa, supabase-tik eguneratzea ia-ia doakoa da eta total cloud munduan efizientziaren kontua dago sobrebalorau.
+                // #ihatethecloud
 
                 /* -------------------------
                  * 6. UPLOAD TO SUPABASE
@@ -424,8 +413,10 @@ document.addEventListener("deviceready", function () {
 
                 alert(
                     "Avatar processing failed:\n" +
-                    JSON.stringify(err, null, 2)
+                    (err?.message || err)
                 );
+                
+                console.error(err);
             }
         }
     );
@@ -557,6 +548,10 @@ async function refreshProfilePages() {
 
     $("#user-uid").text(userSettings.uid);
 
+    $("#user-role").text(userSettings.app_role);
+    $("#user-language").text(userSettings.hizkuntza);
+
+
     $("#user-last-login").text(
         userSettings.lastLogin || "-"
     );
@@ -612,8 +607,7 @@ $(document).on(
     "#save-profile-changes",
     function() {
 
-        userSettings.alias =
-            $("#new-username").val();
+        userSettings.alias = $("#new-username").val();
 
         saveSession();
 
@@ -662,13 +656,73 @@ $(document).on(
             userSettings.uid =
                 uid;
 
-            //TODO
-            //userSettings firebase bidez bete behar da oraingoz!
-
+                let userData =
+                await getUserInfoDB_P(uid);
+            
+            if (!userData) {
+            
+                userData = {
+            
+                    username:
+                        email.split("@")[0],
+            
+                    email:
+                        email,
+            
+                    app_role:
+                        "teacher",
+            
+                    hizkuntza:
+                        "eu",
+            
+                    pfp:
+                        "pfp.jpeg",
+            
+                    role:
+                        "authenticated",
+            
+                    createdAt:
+                        Date.now()
+            
+                };
+            
+                await insertNewUserDB_P(
+                    uid,
+                    userData
+                );
+            
+                console.log(
+                    "Created missing RTDB user:",
+                    uid
+                );
+            }
+            
+            userSettings.uid =
+                uid;
+            
+            userSettings.email =
+                userData.email;
+            
+            userSettings.alias =
+                userData.username;
+            
+            userSettings.app_role =
+                userData.app_role;
+            
+            userSettings.hizkuntza =
+                userData.hizkuntza;
+            
+            userSettings.pfp =
+                userData.pfp;
+            
+            userSettings.lastLogin =
+                new Date().toISOString();
+            
             userSettings.lastLogin =
                 new Date().toISOString();
 
             saveSession();
+            alert("FETCHED DATA SAMPLE:\n" + userData.username + "\n" + userData.app_role);
 
             $.mobile.changePage(
                 "#page-t-1"
@@ -728,6 +782,16 @@ $(document).on(
                 "Supabase UID:",
                 supabaseUid
             );
+
+            await insertNewUserDB_P(uid, {
+                username:  alias,
+                email:     email,
+                app_role:  "teacher",
+                hizkuntza: "eu",
+                pfp:       "",
+                role:      "authenticated",
+                createdAt: Date.now()
+            });
 
             // 3. LOCAL SESSION
             userSettings.uid = uid;
