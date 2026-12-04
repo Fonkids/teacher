@@ -622,3 +622,25 @@ $(document).on(
         alert("Profile saved");
     }
 );
+
+$(document).on("vclick", "#firebase-test", async function() {
+
+    try {
+
+        const uid = await signinFB_P(
+            "erlantzekaitz@gmail.com",
+            "t3l3k35"
+        );
+
+        console.log("LOGIN OK");
+        console.log("UID:", uid);
+
+        alert("Firebase login OK");
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert("Firebase login failed");
+    }
+});
