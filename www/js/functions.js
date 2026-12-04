@@ -623,6 +623,142 @@ $(document).on(
     }
 );
 
+$(document).on(
+    "vclick",
+    "#fonkids-login",
+    async function () {
+
+        try {
+
+            const email = $("#login-email").val().trim();
+
+            const password = $("#login-password").val();
+
+            // FIREBASE LOGIN
+            const uid =
+                await signinFB_P(
+                    email,
+                    password
+                );
+
+            console.log(
+                "Logged in:",
+                uid
+            );
+
+            // SUPABASE PROFILE
+            const supabaseUid =
+                await signinSB_P(
+                    email,
+                    password
+                );
+            
+            console.log(
+                "Supabase UID:",
+                supabaseUid
+            );
+
+            // LOCAL SESSION
+            userSettings.uid =
+                uid;
+
+            //TODO
+            //userSettings firebase bidez bete behar da oraingoz!
+
+            userSettings.lastLogin =
+                new Date().toISOString();
+
+            saveSession();
+
+            $.mobile.changePage(
+                "#page-t-1"
+            );
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+            alert(
+                "Login failed:\n" +
+                error.message
+            );
+
+        }
+
+    }
+);
+
+$(document).on(
+    "vclick",
+    "#fonkids-signup",
+    async function () {
+
+        try {
+
+            const email =
+                $("#signup-email").val();
+
+            const password =
+                $("#signup-password").val();
+
+            const alias =
+                $("#signup-alias").val();
+
+            // 1. FIREBASE AUTH
+            const uid =
+                await signupFB_P(
+                    email,
+                    password
+                );
+
+            console.log(
+                "Firebase UID:",
+                uid
+            );
+
+            // 2. SUPABASE PROFILE
+            const supabaseUid =
+                await signupSB_P(
+                    email,
+                    password
+                );
+            
+            console.log(
+                "Supabase UID:",
+                supabaseUid
+            );
+
+            // 3. LOCAL SESSION
+            userSettings.uid = uid;
+            userSettings.email = email;
+            userSettings.alias = alias;
+            userSettings.lastLogin =
+                new Date().toISOString();
+
+            saveSession();
+
+            alert("Kontua sortuta!");
+
+            $.mobile.changePage(
+                "#page-t-1"
+            );
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+            alert(
+                "Errorea:\n" +
+                error.message
+            );
+
+        }
+
+    }
+);
+
 $(document).on("vclick", "#firebase-test", async function() {
 
     try {

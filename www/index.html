@@ -46,7 +46,97 @@
         <div data-role="content">
 			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P1</h1>
 			<p> Hemen logeatzeko/erregistratzeko edukia egongo da. Saioa hasterakoan hurrengo pantailara (P2) joko da</p>
-			<a href="#" id="login" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all"> Saioa hasi </a>
+			<div class="ui-field-contain">
+                <label for="login-email">Email:</label>
+                <input type="email"
+                       id="login-email"
+                       placeholder="teacher@test.com">
+            </div>
+            
+            <div class="ui-field-contain">
+                <label for="login-password">Pasahitza:</label>
+                <input type="password"
+                       id="login-password"
+                       placeholder="********">
+            </div>
+            
+            <a href="#"
+               id="fonkids-login"
+               class="ui-btn ui-icon-user ui-btn-icon-left">
+                Saioa hasi
+            </a>
+            
+            <a href="#page-t-0b"
+               id="fonkids-signup-redirect"
+               class="ui-btn ui-icon-plus ui-btn-icon-left">
+                Berria zara? Kontu bat sortu!
+            </a>
+
+            <hr>
+            DEBUG!
+            <hr>
+
+            <a href="#"
+                id="firebase-test"
+                class="ui-btn">
+                Firebase test botoia :3
+            </a>
+            
+            <p id="selfie-path"></p>
+
+            <img id="selfie-preview"
+                style="display:none; max-width:100%; width:auto; height:auto; border:1px solid black;"
+                data-i18n-alt="avatarAlt"/>
+        
+        </div>
+	</div>
+
+    <!-- P1b -->
+    <div data-role="page" id="page-t-0b" data-back="exit">
+        <div data-role="content">
+			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P1</h1>
+			
+			<div class="ui-field-contain">
+                <label for="signup-alias">Erabiltzaile izena:</label>
+                <input type="alias"
+                       id="signup-alias"
+                       placeholder="teacherName">
+            </div>
+
+			<div class="ui-field-contain">
+                <label for="signup-email">Email:</label>
+                <input type="email"
+                       id="signup-email"
+                       placeholder="teacher@test.com">
+            </div>
+            
+            <div class="ui-field-contain">
+                <label for="signup-password">Pasahitza:</label>
+                <input type="password"
+                       id="signup-password"
+                       placeholder="********">
+            </div>
+
+            <div class="ui-field-contain">
+                <label for="signup-password-dup">Pasahitza errepikatu:</label>
+                <input type="password"
+                       id="signup-password-dup"
+                       placeholder="********">
+            </div>
+            
+            Oharra: Pasahitzak gutxienez 6 karaktere behar ditu!
+            
+            <a href="#"
+               id="fonkids-signup"
+               class="ui-btn ui-icon-plus ui-btn-icon-left">
+                Kontua sortu!
+            </a>
+            
+            <a href="#page-t-0"
+               id="fonkids-login-redirect"
+               class="ui-btn ui-icon-user ui-btn-icon-left">
+                Kontu bat duzu? Saioa hasi!!
+            </a>
 
             <hr>
             DEBUG!
