@@ -191,11 +191,8 @@ async function getAriketaDB_P(id) {
     return snapshot.val();
 }
 
-// Crear una ariketa nueva
 async function createAriketaDB_P(data) {
     const newRef = dbRef.child("ariketak").push();
-
     await newRef.set(data);
-
     return newRef.key;
 }

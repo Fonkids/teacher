@@ -238,6 +238,14 @@ function buildAriketaData() {
 
 async function saveNewAriketa() {
     try {
+
+        const fbUser = firebase.auth().currentUser;
+        console.log("FB user al guardar:", fbUser ? fbUser.uid : null);
+        if (!fbUser) {
+            alert("Saioa iraungi da. Hasi saioa berriro.");
+            $.mobile.changePage("#page-t-0");
+            return;
+        }
         const data = buildAriketaData();
 
         const newId = await createAriketaDB_P(data);
