@@ -33,7 +33,7 @@ function onDeviceReady() {
 
 	console.log('Running cordova-' + cordova.platformId + '@' + cordova.version);
 
-	appSession.loadSessionPages();
+	//appSession.loadSessionPages();
 
 	// Lehen orriarekin honek arazoak eman ditzake, HTML injektatzen hasten bagara hemen.
 	// Estilorik gabe kargatzen badira gauza batzuk, "enhancement" (dekorazio prozesuaren izena) egitera behartu daiteke lerro honekin:
@@ -41,7 +41,7 @@ function onDeviceReady() {
 
     fileUtils.createStorageDirs_E(
 		appDirs.baseStorage(),
-		["image", "audio"],
+		["images", "audio"],
 		"siblings",
 		function() {
 			console.log("All dirs created");
