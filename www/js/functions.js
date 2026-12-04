@@ -644,3 +644,29 @@ $(document).on("vclick", "#firebase-test", async function() {
         alert("Firebase login failed");
     }
 });
+
+// =====================================
+// P5 - GORDE ARIKETA
+// =====================================
+
+$(document).off(
+    "vclick.ariketaSave",
+    "#page-t-4 .btn-next"
+);
+
+$(document).on(
+    "vclick.ariketaSave",
+    "#page-t-4 .btn-next",
+    function (e) {
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (typeof saveNewAriketa === "function") {
+            saveNewAriketa();
+        } else {
+            console.error("saveNewAriketa() ez dago erabilgarri.");
+            alert("Errorea: ezin da ariketa gorde.");
+        }
+    }
+);
