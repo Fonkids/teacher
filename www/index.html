@@ -54,7 +54,7 @@
 
             <img id="selfie-preview"
                 style="display:none; max-width:100%; width:auto; height:auto; border:1px solid black;"
-                alt="Avatar-aren aurrebista"/>
+                data-i18n-alt="avatarAlt"/>
         
         </div>
 	</div>
@@ -65,13 +65,13 @@
 		<div data-role="content">
 			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P2</h1>
 			<p> Irakaslearentzako aukerak emango dira: Ariketak kudeatzeko eta ikasleak kudeatzeko botoi nagusi birekin.</p>
-			<a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade">Galdera-Sortak kudeatu (P3)</a>
-            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade">Ikasleak kudeatu (P6)</a>
+			<a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageSets">Galdera-Sortak kudeatu (P3)</a>
+            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageStudents">Ikasleak kudeatu (P6)</a>
 		</div>
 	</div>
 
     <!-- P3 -->
-	<div data-role="page" id="page-t-2" data-back="#page-t-1" data-back-label="Atzera" data-next="#page-t-3" data-next-label="Ariketa berria" data-next-icon="plus">
+	<div data-role="page" id="page-t-2" data-back="#page-t-1" data-back-label="back" data-next="#page-t-3" data-next-label="createExercise" data-next-icon="plus">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P3</h1>
             <p> Ariketen zerrenda erakutsiko da, asoziatutako ikasle talde, galdera kopuru eta sesio-datarekin batera.</p>
@@ -158,14 +158,14 @@
 	</div>
 
     <!-- P4 -->
-    <div data-role="page" id="page-t-3" data-back="#page-t-2" data-back-label="Atzera" data-next="#page-t-4" data-next-label="Galdera berria" data-next-icon="plus">
+    <div data-role="page" id="page-t-3" data-back="#page-t-2" data-back-label="back" data-next="#page-t-4" data-next-label="newQuestion" data-next-icon="plus">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P4</h1>
             <p>Ariketa bat editatu edo sortzeko pantaila.</p>
         
             <form>
                 <fieldset data-role="controlgroup">
-                    <legend>Baimendutako ikasle taldeak:</legend>
+                    <legend data-i18n="allowedGroups">Baimendutako ikasle taldeak:</legend>
                     <label for="g1">
                         <input type="checkbox" name="g1" id="g1" value="1">
                         LH 1-A
@@ -350,22 +350,22 @@
     </div>
 
     <!-- P5 -->
-    <div data-role="page" id="page-t-4" data-back="#page-t-3" data-back-label="Atzera" data-next="#page-t-3" data-next-label="Gorde" data-next-icon="check">
+    <div data-role="page" id="page-t-4" data-back="#page-t-3" data-back-label="back" data-next="#page-t-3" data-next-label="save" data-next-icon="check">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P5</h1>
             <p>Galdera baten enuntziatua, mota eta erantzunak kudeatzeko pantaila.</p>
             
-        <a href="#page-t-3" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade">Galdera ezabatu (P4)</a>
+        <a href="#page-t-3" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="deleteQuestion">Galdera ezabatu (P4)</a>
 
         <!-- 1. Ariketa mota (bakarra mota bakoitzeko) -->
         <div class="ui-field-contain" style="text-align: left;">
             <label for="exercise-type-select">Ariketa mota:</label>
             <select name="exercise-type" id="exercise-type-select">
-                <option value="">Aukeratu mota</option>
-                <option value="multiple-choice">Multiple choice</option>
-                <option value="soup">Letra zopa</option>
-                <option value="join">Lotu</option>
-                <option value="classify">Klasifikazioa</option>
+                <option value="" data-i18n="chooseType">Aukeratu mota</option>
+                <option value="multiple-choice" data-i18n="multipleChoice">Multiple choice</option>
+                <option value="soup" data-i18n="wordSearch">Letra zopa</option>
+                <option value="join" data-i18n="join">Lotu</option>
+                <option value="classify" data-i18n="classify">Klasifikazioa</option>
             </select>
         </div>
 
@@ -373,25 +373,25 @@
         <div id="exercise-options" style="display:none; text-align: left;">
 
             <div class="ui-field-contain">
-                <label for="statement-type-select">Enuntziatua:</label>
+                <label for="statement-type-select" data-i18n="statement">Enuntziatua:</label>
                 <select name="statement-type" id="statement-type-select">
-                    <option value="text">Testua</option>
-                    <option value="audio">Audioa</option>
+                    <option value="text" data-i18n="typeText">Testua</option>
+                    <option value="audio" data-i18n="typeAudio">Audioa</option>
                 </select>
             </div>
 
             <!-- Enuntziatua: testua -->
             <div id="statement-text" class="ui-field-contain">
-                <label for="enuntziatua">Enuntziatuaren testua:</label>
+                <label for="enuntziatua" data-i18n="statementText">Enuntziatuaren testua:</label>
                 <textarea name="enuntziatua" id="enuntziatua"></textarea>
             </div>
 
             <!-- Enuntziatua: audioa -->
             <div id="statement-audio" style="display:none;">
-                <label>Enuntziatuaren audioa:</label>
+                <label data-i18n="statementAudio">Enuntziatuaren audioa:</label>
                 <div class="audio-recorder ">
-                    <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                    <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                    <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                    <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                     <p class="rec-file-name"></p>
                     <audio class="rec-player" controls style="display:none; width:100%;">
                         <source class="rec-source" src="" type="audio/aac">
@@ -400,11 +400,11 @@
             </div>
 
             <div class="ui-field-contain" id="answer-type-container">
-                <label for="answer-type-select">Erantzunak:</label>
+                <label for="answer-type-select" data-i18n="answers">Erantzunak:</label>
                 <select name="answer-type" id="answer-type-select">
-                    <option value="text">Testua</option>
-                    <option value="audio">Audioa</option>
-                    <option value="image">Irudia</option>
+                    <option value="text" data-i18n="typeText">Testua</option>
+                    <option value="audio" data-i18n="typeAudio">Audioa</option>
+                    <option value="image" data-i18n="typeImage">Irudia</option>
                 </select>
             </div>
 
@@ -413,7 +413,7 @@
                 <hr/>
                 <form>
                     <fieldset data-role="controlgroup">
-                        <legend>Erantzun zuzena aukeratu:</legend>
+                        <legend data-i18n="correctAnswer">Erantzun zuzena aukeratu:</legend>
                         <table style="width:100%">
                             <tr class="answer-row is-active">
                                 <td style="width:10%">
@@ -421,11 +421,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-a-text" placeholder="Lehen erantzuna">
+                                        <input type="text" id="erantzuna-a-text" data-i18n-placeholder="answer1">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -442,11 +442,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-b-text" placeholder="Bigarren erantzuna">
+                                        <input type="text" id="erantzuna-b-text" data-i18n-placeholder="answer2">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -463,11 +463,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-c-text" placeholder="Hirugarren erantzuna">
+                                        <input type="text" id="erantzuna-c-text" data-i18n-placeholder="answer3">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -484,11 +484,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-d-text" placeholder="Laugarren erantzuna">
+                                        <input type="text" id="erantzuna-d-text" data-i18n-placeholder="answer4">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -505,11 +505,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-e-text" placeholder="Bosgarren erantzuna">
+                                        <input type="text" id="erantzuna-e-text" data-i18n-placeholder="answer5">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -526,11 +526,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-f-text" placeholder="Seigarren erantzuna">
+                                        <input type="text" id="erantzuna-f-text" data-i18n-placeholder="answer6">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -547,11 +547,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-g-text" placeholder="Zazpigarren erantzuna">
+                                        <input type="text" id="erantzuna-g-text" data-i18n-placeholder="answer7">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -568,11 +568,11 @@
                                 </td>
                                 <td>
                                     <div class="answer-text">
-                                        <input type="text" id="erantzuna-h-text" placeholder="Zortzigarren erantzuna">
+                                        <input type="text" id="erantzuna-h-text" data-i18n-placeholder="answer8">
                                     </div>
                                     <div class="audio-recorder answer-audio" style="display:none;">
-                                        <button type="button" class="btn-rec-start" data-mini="true">Grabazioa hasi</button>
-                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled>Grabazioa gelditu</button>
+                                        <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                                        <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
                                             <source class="rec-source" src="" type="audio/aac">
@@ -588,8 +588,8 @@
                 </form>
 
                 <div style="text-align:center;">
-                    <button type="button" id="btn-add-answer" data-mini="true" data-inline="true" data-icon="plus">Erantzuna gehitu</button>
-                    <button type="button" id="btn-remove-answer" data-mini="true" data-inline="true" data-icon="minus" disabled>Azkena kendu</button>
+                    <button type="button" id="btn-add-answer" data-mini="true" data-inline="true" data-icon="plus" data-i18n="addAnswer">Erantzuna gehitu</button>
+                    <button type="button" id="btn-remove-answer" data-mini="true" data-inline="true" data-icon="minus" disabled data-i18n="removeAnswer">Azkena kendu</button>
                 </div>
             </div>
 
@@ -597,72 +597,72 @@
             <div id="soup-block" style="display:none;">
                 <hr/>
                 <p>Idatzi bilatu behar diren 5 hitzak:</p>
-                <input type="text" class="soup-word" placeholder="1. hitza">
-                <input type="text" class="soup-word" placeholder="2. hitza">
-                <input type="text" class="soup-word" placeholder="3. hitza">
-                <input type="text" class="soup-word" placeholder="4. hitza">
-                <input type="text" class="soup-word" placeholder="5. hitza">
+                <input type="text" class="soup-word" data-i18n-placeholder="word1">
+                <input type="text" class="soup-word" data-i18n-placeholder="word2">
+                <input type="text" class="soup-word" data-i18n-placeholder="word3">
+                <input type="text" class="soup-word" data-i18n-placeholder="word4">
+                <input type="text" class="soup-word" data-i18n-placeholder="word5">
             </div>
 
             <!-- Lotu: 4 bikote -->
             <div id="join-block" style="display:none;">
                 <hr/>
-                <p>4 bikote: ezkerreko zutabeko hitz bakoitzak eskuineko zutabean bere bikotea du (testua eta/edo irudia).</p>
+                <p data-i18n="joinIntro">4 bikote: ezkerreko zutabeko hitz bakoitzak eskuineko zutabean bere bikotea du (testua eta/edo irudia).</p>
                 <fieldset class="join-row">
-                    <legend>1. bikotea</legend>
+                    <legend data-i18n="pair1">1. bikotea</legend>
                     <table class="pair-table">
                         <tr>
                             <td>
-                                <input type="text" class="join-left-text" placeholder="Ezkerreko hitza">
+                                <input type="text" class="join-left-text" data-i18n-placeholder="leftWord">
                                 <input type="file" class="join-left-image" accept="image/*">
                             </td>
                             <td>
-                                <input type="text" class="join-right-text" placeholder="Eskuineko hitza">
+                                <input type="text" class="join-right-text" data-i18n-placeholder="rightWord">
                                 <input type="file" class="join-right-image" accept="image/*">
                             </td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="join-row">
-                    <legend>2. bikotea</legend>
+                    <legend data-i18n="pair2">2. bikotea</legend>
                     <table class="pair-table">
                         <tr>
                             <td>
-                                <input type="text" class="join-left-text" placeholder="Ezkerreko hitza">
+                                <input type="text" class="join-left-text" data-i18n-placeholder="leftWord">
                                 <input type="file" class="join-left-image" accept="image/*">
                             </td>
                             <td>
-                                <input type="text" class="join-right-text" placeholder="Eskuineko hitza">
+                                <input type="text" class="join-right-text" data-i18n-placeholder="rightWord">
                                 <input type="file" class="join-right-image" accept="image/*">
                             </td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="join-row">
-                    <legend>3. bikotea</legend>
+                    <legend data-i18n="pair3">3. bikotea</legend>
                     <table class="pair-table">
                         <tr>
                             <td>
-                                <input type="text" class="join-left-text" placeholder="Ezkerreko hitza">
+                                <input type="text" class="join-left-text" data-i18n-placeholder="leftWord">
                                 <input type="file" class="join-left-image" accept="image/*">
                             </td>
                             <td>
-                                <input type="text" class="join-right-text" placeholder="Eskuineko hitza">
+                                <input type="text" class="join-right-text" data-i18n-placeholder="rightWord">
                                 <input type="file" class="join-right-image" accept="image/*">
                             </td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="join-row">
-                    <legend>4. bikotea</legend>
+                    <legend data-i18n="pair4">4. bikotea</legend>
                     <table class="pair-table">
                         <tr>
                             <td>
-                                <input type="text" class="join-left-text" placeholder="Ezkerreko hitza">
+                                <input type="text" class="join-left-text" data-i18n-placeholder="leftWord">
                                 <input type="file" class="join-left-image" accept="image/*">
                             </td>
                             <td>
-                                <input type="text" class="join-right-text" placeholder="Eskuineko hitza">
+                                <input type="text" class="join-right-text" data-i18n-placeholder="rightWord">
                                 <input type="file" class="join-right-image" accept="image/*">
                             </td>
                         </tr>
@@ -673,40 +673,40 @@
             <!-- Klasifikazioa: 4 talde, 2 hitz bakoitzean -->
             <div id="classify-block" style="display:none;">
                 <hr/>
-                <p>4 talde, bakoitzean elkarrekin joan behar duten 2 hitz (adibidez, soinu berarekin hasten direnak):</p>
+                <p data-i18n="classifyIntro">4 talde, bakoitzean elkarrekin joan behar duten 2 hitz (adibidez, soinu berarekin hasten direnak):</p>
                 <fieldset class="classify-row">
-                    <legend>1. taldea</legend>
+                    <legend data-i18n="group1">1. taldea</legend>
                     <table class="pair-table">
                         <tr>
-                            <td><input type="text" class="classify-word" placeholder="1. hitza"></td>
-                            <td><input type="text" class="classify-word" placeholder="2. hitza"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word1"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word2"></td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
-                    <legend>2. taldea</legend>
+                    <legend data-i18n="group2">2. taldea</legend>
                     <table class="pair-table">
                         <tr>
-                            <td><input type="text" class="classify-word" placeholder="1. hitza"></td>
-                            <td><input type="text" class="classify-word" placeholder="2. hitza"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word1"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word2"></td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
-                    <legend>3. taldea</legend>
+                    <legend data-i18n="group3">3. taldea</legend>
                     <table class="pair-table">
                         <tr>
-                            <td><input type="text" class="classify-word" placeholder="1. hitza"></td>
-                            <td><input type="text" class="classify-word" placeholder="2. hitza"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word1"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word2"></td>
                         </tr>
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
-                    <legend>4. taldea</legend>
+                    <legend data-i18n="group4">4. taldea</legend>
                     <table class="pair-table">
                         <tr>
-                            <td><input type="text" class="classify-word" placeholder="1. hitza"></td>
-                            <td><input type="text" class="classify-word" placeholder="2. hitza"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word1"></td>
+                            <td><input type="text" class="classify-word" data-i18n-placeholder="word2"></td>
                         </tr>
                     </table>
                 </fieldset>
@@ -717,7 +717,7 @@
     </div>
 
     <!-- P6 -->
-    <div data-role="page" id="page-t-5" data-back="#page-t-1" data-back-label="Atzera" data-next="#page-t-6" data-next-label="Talde berria" data-next-icon="plus">
+    <div data-role="page" id="page-t-5" data-back="#page-t-1" data-back-label="back" data-next="#page-t-6" data-next-label="newGroup" data-next-icon="plus">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P6</h1>
             <p>Ikasle taldeen zerrenda erakutsiko da.</p>
@@ -731,10 +731,10 @@
                             <tbody>
                             <tr>
                                 <td>LH1-A</td>
-                                <td>Ikasle kopurua</td>
+                                <td data-i18n="studentCount">Ikasle kopurua</td>
                             </tr>
                             <tr>
-                                <td>Ariketa kopurua</td>
+                                <td data-i18n="exerciseCount">Ariketa kopurua</td>
                             </tr>
                             </tbody>
                         </table>
@@ -748,10 +748,10 @@
                             <tbody>
                             <tr>
                                 <td>LH1-B</td>
-                                <td>Ikasle kopurua</td>
+                                <td data-i18n="studentCount">Ikasle kopurua</td>
                             </tr>
                             <tr>
-                                <td>Ariketa kopurua</td>
+                                <td data-i18n="exerciseCount">Ariketa kopurua</td>
                             </tr>
                             </tbody>
                         </table>
@@ -761,22 +761,22 @@
     </div>
 
     <!-- P7 -->
-    <div data-role="page" id="page-t-6" data-back="#page-t-5" data-back-label="Atzera" data-next="#page-t-5" data-next-label="Gorde" data-next-icon="check">
+    <div data-role="page" id="page-t-6" data-back="#page-t-5" data-back-label="back" data-next="#page-t-5" data-next-label="save" data-next-icon="check">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P7</h1>
             <p>Talde barruko ikasle-zerrenda erakutsiko da, edo, erregistratutako ikasle guztien artean iragazteko menua.</p>
             <p><h2>LH-1 (Taldearen izena)</h2></p>
-            edo
-            <p><h2>Ikasle guztiak:</h2></p>
+            <span data-i18n="or">edo</span>
+            <p><h2 data-i18n="allStudents">Ikasle guztiak:</h2></p>
 
             <p>Botoi hau sakatuta berriz kargatuko da orri hau, baina taldearen kanpoan daudenak ere erakutsiz:</p>
-            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade">Ikasle bat gehitu (P7)</a>
+            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
 
         <div></div>
         <div class="ui-field-contain" style="text-align: left;">
-            <label for="student-search-in-class">Bilatu ikaslea talde barruan:</label>
+            <label for="student-search-in-class" data-i18n="searchInGroup">Bilatu ikaslea talde barruan:</label>
             <input type="search" name="student-search-in-class" id="student-search-in-class"
-                value="" placeholder="Ikasle izena...">
+                value="" data-i18n-placeholder="studentName">
         </div>
 
             <div id="Student-list">
@@ -788,10 +788,10 @@
                             <tbody>
                             <tr>
                                 <td>☺️</td>
-                                <td>Erabiltzaile Izena</td>
+                                <td data-i18n="studentNameP7">Erabiltzaile Izena</td>
                             </tr>
                             <tr>
-                                <td>Puntuazio totala</td>
+                                <td data-i18n="totalScore">Puntuazio totala</td>
                             </tr>
                             </tbody>
                         </table>
@@ -805,10 +805,10 @@
                             <tbody>
                             <tr>
                                 <td>😎</td>
-                                <td>Erabiltzaile Izena</td>
+                                <td data-i18n="studentNameP7">Erabiltzaile Izena</td>
                             </tr>
                             <tr>
-                                <td>Puntuazio totala</td>
+                                <td data-i18n="totalScore">Puntuazio totala</td>
                             </tr>
                             </tbody>
                         </table>
@@ -822,10 +822,10 @@
                             <tbody>
                             <tr>
                                 <td>🚋</td>
-                                <td>Erabiltzaile Izena</td>
+                                <td data-i18n="studentNameP7">Erabiltzaile Izena</td>
                             </tr>
                             <tr>
-                                <td>Puntuazio totala</td>
+                                <td data-i18n="totalScore">Puntuazio totala</td>
                             </tr>
                             </tbody>
                         </table>
@@ -836,7 +836,7 @@
     </div>
     
     <!-- P8 -->
-    <div data-role="page" id="page-t-7" data-back="#page-t-6" data-back-label="Atzera">
+    <div data-role="page" id="page-t-7" data-back="#page-t-6" data-back-label="back">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P8</h1>
             <p>Ikasle baten informazioa</p>
@@ -845,38 +845,38 @@
                 <tbody>
                 <tr>
                     <td>🚋</td>
-                    <td>Erabiltzaile Izena</td>
+                    <td data-i18n="studentNameP7">Erabiltzaile Izena</td>
                 </tr>
                 <tr>
-                    <td>Puntuazio totala</td>
+                    <td data-i18n="totalScore">Puntuazio totala</td>
                 </tr>
                 <tr>
-                    <td>Erantzundako galdera kop:</td>
+                    <td data-i18n="answeredCount">Erantzundako galdera kop:</td>
                     <td>#</td>
                 </tr>
                 <tr>
-                    <td>Erantzun zuzenak:</td>
+                    <td data-i18n="correctCount">Erantzun zuzenak:</td>
                     <td>#</td>
                 </tr>
                 <tr>
-                    <td>Akatsak:</td>
+                    <td data-i18n="mistakes">Akatsak:</td>
                     <td>#</td>
                 </tr>
                 <tr>
-                    <td>Erabilitako hizkuntza:</td>
+                    <td data-i18n="usedLanguage">Erabilitako hizkuntza:</td>
                     <td>[EUS/ES]</td>
                 </tr>
                 <tr>
-                    <td>Azkeneko erabilera:</td>
+                    <td data-i18n="lastUse">Azkeneko erabilera:</td>
                     <td>2026-10-11</td>
                 </tr>
                 </tbody>
             </table>
 
             <div class="ui-field-contain" style="text-align: left;">
-                <label for="student-group-select">Taldea aukeratu:</label>
+                <label for="student-group-select" data-i18n="chooseGroup">Taldea aukeratu:</label>
                 <select name="student-group" id="student-group-select">
-                    <option value="">Talderik gabe</option>
+                    <option value="" data-i18n="noGroup">Talderik gabe</option>
                     <option value="2026-2027-LHA">LH1-A</option>
                     <option value="2026-2027-LHB">LH1-B</option>
                     <option value="2026-2027-LHD">LH1-D</option>
@@ -890,15 +890,15 @@
     </div>
 
     <!-- P9 -->
-    <div data-role="page" id="page-t-8" data-back="#page-t-7" data-back-label="Atzera">
+    <div data-role="page" id="page-t-8" data-back="#page-t-7" data-back-label="back">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P9</h1>
             <p>Erregistratutako ikasle guztien artean bilatzeko pantaila, talde/klase baten gehitzeko.</p>
 
             <div class="ui-field-contain" style="text-align: left;">
-                <label for="student-search-full">Bilatu ikaslea taldean sartzeko:</label>
+                <label for="student-search-full" data-i18n="searchToAdd">Bilatu ikaslea taldean sartzeko:</label>
                 <input type="search" name="student-search-full" id="student-search-full"
-                    value="" placeholder="Ikasle izena...">
+                    value="" data-i18n-placeholder="studentName">
             </div>
         </div>
     </div>
@@ -972,7 +972,7 @@
 
                     <tr>
                         <td><strong>Bertsioa:</strong></td>
-                        <td>2026.11a</td>
+                        <td>2026.12a</td>
                     </tr>
 
                     <tr>
@@ -1001,6 +1001,14 @@
         <div data-role="content">
 
             <h1>Ezarpenak</h1>
+          
+            <div class="ui-field-contain" style="text-align: left;">
+                <label for="lang-select" data-i18n="language">Hizkuntza:</label>
+                <select name="lang-select" id="lang-select">
+                    <option value="eu">Euskara</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
 
             <!-- Current profile -->
             <div style="text-align:center; margin-bottom:20px;">
@@ -1114,7 +1122,6 @@
             class="ui-btn ui-icon-power ui-btn-icon-left ui-mini ui-corner-all">
                 Saioa itxi
             </a>
-
         </div>
 
     </div>
@@ -1122,6 +1129,7 @@
 	<script type="text/javascript" src="cordova.js"></script>
 	<script type="text/javascript" src="js/config.js"></script>
 	<script type="text/javascript" src="js/storage.js"></script>
+    <script type="text/javascript" src="js/language.js"></script>
 	<script type="text/javascript" src="js/objects.js"></script>
 	<script type="text/javascript" src="js/functions.js"></script>
 	<script type="text/javascript" src="js/index.js"></script>
@@ -1129,5 +1137,13 @@
     <script type="text/javascript" src="js/supabase/2.108.2/supabase-js.js"></script>
     <script type="text/javascript" src="js/supabase/config.js"></script>
     <script type="text/javascript" src="js/supabase/storage.js"></script>
+    <script type="text/javascript" src="js/supabase/auth.js"></script>
+    <script type="text/javascript" src="js/firebase/8.7.1/firebase-app.js"></script>
+	<script type="text/javascript" src="js/firebase/8.7.1/firebase-storage.js"></script>
+	<script type="text/javascript" src="js/firebase/8.7.1/firebase-auth.js"></script>
+	<script type="text/javascript" src="js/firebase/8.7.1/firebase-database.js"></script>
+	<script type="text/javascript" src="js/firebase/config.js"></script>
+	<script type="text/javascript" src="js/firebase/auth.js"></script>
+	<script type="text/javascript" src="js/firebase/database.js"></script>
 </body>
 </html>

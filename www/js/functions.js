@@ -166,15 +166,36 @@ $(document).on("pagecreate", "#page-t-4", function () {
 });
 
 function buildHeader() {
-    return $(
-        '<div data-role="header" data-position="fixed" data-id="app-header">' +
-        '  <table style="width:100%; table-layout:fixed;"><tbody><tr>' +
-        '    <td style="text-align:left;width:33%"><a href="#page-t-9" class="btn-info ui-btn ui-icon-info ui-btn-icon-left ui-mini ui-corner-all">Info</a></td>' +
-        '    <td style="text-align:center;width:34%">Logo</td>' +
-        '    <td style="text-align:right;width:33%"><a href="#page-t-10" class="btn-settings ui-btn ui-icon-gear ui-btn-icon-left ui-mini ui-corner-all">Ezarpenak</a></td>' +
-        '  </tr></tbody></table>' +
+    var header = $(
+        '<div data-role="header" data-position="fixed" data-id="app-header" class="app-header">' +
+          '<table class="app-header__table"><tbody><tr>' +
+            '<td class="app-header__left"></td>' +
+            '<td class="app-header__center">' +
+              '<img src="img/LOGO_letrak.png" alt="Logo" class="app-header__logo">' +
+            '</td>' +
+            '<td class="app-header__right"></td>' +
+          '</tr></tbody></table>' +
         '</div>'
     );
+
+    // Info button
+    var infoBtn = $(
+        '<a href="#page-t-9" class="app-header__btn ui-btn ui-mini ui-corner-all ui-icon-info ui-btn-icon-left" data-i18n="info">' +
+            t("info") +
+        '</a>'
+    );
+
+    // Settings button
+    var settingsBtn = $(
+        '<a href="#page-t-10" class="app-header__btn ui-btn ui-mini ui-corner-all ui-icon-gear ui-btn-icon-left" data-i18n="settings">' +
+            t("settings") +
+        '</a>'
+    );
+
+    header.find(".app-header__left").append(infoBtn);
+    header.find(".app-header__right").append(settingsBtn);
+
+    return header;
 }
 
 function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
@@ -200,17 +221,17 @@ function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
 
 function backBtn(target, label) {
     if (target === "exit") {
-        return '<a href="#" class="btn-exit ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all">Irten</a>';
+        return '<a href="#" class="btn-exit ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-i18n="exit">' + t("Irten") + '</a>';
     }
     if (target === "back") { // history back
-        return '<a href="#" data-rel="back" class="ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all">' + label + '</a>';
+        return '<a href="#" data-rel="back" class="ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-i18n="' + label + '">' + t(label) + '</a>';
     }
-    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="slidefade" data-direction="reverse">' + label + '</a>';
+    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="slidefade" data-direction="reverse" data-i18n="' + label + '">' + t(label) + '</a>';
 }
 
 function nextBtn(next, label, icon) {
     return next
-        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="slidefade">' + label + '</a>'
+        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="slidefade" data-i18n="' + label + '">' + t(label) + '</a>'
         : '';
 }
 
