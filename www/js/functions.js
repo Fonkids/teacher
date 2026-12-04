@@ -199,13 +199,23 @@ function buildHeader() {
 }
 
 function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
+
+    var backHtml = back
+        ? backBtn(back, backLabel)
+        : "";
+
+    var nextHtml = next
+        ? nextBtn(next, nextLabel, nextIcon)
+        : "";
+
     var html =
         '<div data-role="footer" data-position="fixed" data-id="app-footer">' +
         '<table style="width:100%; table-layout:fixed; text-align:center;"><tr>' +
-        '<td style="text-align:left;width:33%">' + backBtn(back, backLabel) + '</td>' +
-        '<td style="width:34%"><h4 style="margin:0">2026-2027</h4></td>' +
-        '<td style="text-align:right;width:33%">' + nextBtn(next, nextLabel, nextIcon) + '</td>' +
+        '<td style="text-align:left;width:45%">' + backHtml + '</td>' +
+        '<td style="width:10%"><p style="margin:0">2026<br/>2027</p></td>' +
+        '<td style="text-align:right;width:45%">' + nextHtml + '</td>' +
         '</tr></table></div>';
+
     return $(html);
 }
 
@@ -291,7 +301,7 @@ document.addEventListener("deviceready", function () {
             const blob = e.target.files[0];
             if (!blob) return;
 
-            const filename = `selfie_${Date.now()}.jpg`;
+            const filename = `pfp.jpeg`;
 
             try {
 
@@ -384,7 +394,7 @@ document.addEventListener("deviceready", function () {
 
                 const uploadResult =
                     await updateAvatar(
-                        user.uid,
+                        userSettings.uid,
                         filename,
                         blob,
                         blob.type
@@ -396,6 +406,8 @@ document.addEventListener("deviceready", function () {
                 );
 
                 alert("Upload successful");
+
+                await refreshProfilePages();
 
                 /* -------------------------
                  * 7. RESET INPUT
@@ -418,3 +430,195 @@ document.addEventListener("deviceready", function () {
         }
     );
 });
+
+// Login eta Login-a mantentzeko
+
+function saveSession() {
+
+    localStorage.setItem(
+        "fonkidsTeacherSettings",
+        JSON.stringify(userSettings)
+    );
+}
+
+function loadSession() {
+
+    const saved =
+        localStorage.getItem(
+            "fonkidsTeacherSettings"
+        );
+
+    if (!saved) {
+        return false;
+    }
+
+    try {
+
+        const settings =
+            JSON.parse(saved);
+
+        userSettings =
+            settings;
+
+        return true;
+
+    } catch(error) {
+
+        console.error(
+            "Session load error:",
+            error
+        );
+
+        return false;
+    }
+}
+
+document.addEventListener("deviceready", function() {
+
+        if (loadSession()) {
+
+            console.log(
+                "Previous session found:",
+                userSettings.uid
+            );
+
+            $.mobile.changePage(
+                "#page-t-1"
+            );
+
+        } else {
+
+            console.log(
+                "No previous session"
+            );
+
+            $.mobile.changePage(
+                "#page-t-0"
+            );
+        }
+
+    }
+);
+
+$(document).on("vclick", function (e) {
+    console.log("VCCLICK reached document, target id:", e.target.id);
+});
+
+$(document).on(
+    "vclick",
+    "#logout",
+    function() {
+
+        console.log("Saioa ixten!! Agur!! :(");
+
+        localStorage.removeItem(
+            "fonkidsTeacherSettings"
+        );
+
+        $.mobile.changePage(
+            "#page-t-0"
+        );
+    }
+);
+
+$(document).on(
+    "vclick",
+    "#login",
+    function() {
+
+        //FAKING THE LOGIN ALL EPIC STYLE LOL #LMAO
+
+        userSettings.uid = "tty4ThQOkCZs4iQhn6VW910n7VB3";
+    
+        userSettings.alias = "Erlantz";
+        
+        userSettings.email = "test@domain.tld";
+        
+        userSettings.lastLogin = new Date().toISOString();
+        
+        saveSession();
+
+        $.mobile.changePage(
+            "#page-t-1"
+        );
+    }
+);
+
+// PROFILAREN INFORMAZIOA ERAKUSTEN P10 eta P11-n!!
+
+async function refreshProfilePages() {
+
+    // ---------- TEXT ----------
+    $("#user-name").text(userSettings.alias);
+    $("#settings-username").text(userSettings.alias);
+
+    $("#user-email").text(userSettings.email);
+    $("#settings-email").text(userSettings.email);
+
+    $("#user-uid").text(userSettings.uid);
+
+    $("#user-last-login").text(
+        userSettings.lastLogin || "-"
+    );
+
+    $("#new-username").val(
+        userSettings.alias
+    );
+
+    // ---------- AVATAR ----------
+    try {
+
+        const avatarUrl =
+            await getAvatarUrl(
+                userSettings.uid,
+                userSettings.pfp
+            );
+
+        console.log(
+            "Avatar URL:",
+            avatarUrl
+        );
+
+        $("#user-avatar").attr(
+            "src",
+            avatarUrl + "?t=" + Date.now()
+        );
+
+        $("#settings-avatar").attr(
+            "src",
+            avatarUrl + "?t=" + Date.now()
+        );
+
+    }
+    catch(error) {
+
+        console.error(
+            "Avatar load failed:",
+            error
+        );
+    }
+}
+
+$(document).on(
+    "pageshow",
+    "#page-t-9,#page-t-10",
+    refreshProfilePages
+);
+
+
+//ERABILTZAILE IZENA ALDATZEN
+$(document).on(
+    "click",
+    "#save-profile-changes",
+    function() {
+
+        userSettings.alias =
+            $("#new-username").val();
+
+        saveSession();
+
+        refreshProfilePages();
+
+        alert("Profile saved");
+    }
+);
