@@ -1,0 +1,22 @@
+{
+  "prepare_queue": {
+    "installed": [],
+    "uninstalled": []
+  },
+  "config_munge": {
+    "files": {}
+  },
+  "installed_plugins": {
+    "cordova-plugin-file": {
+      "ANDROIDX_WEBKIT_VERSION": "1.4.0",
+      "PACKAGE_NAME": "eus.ehu.fonkidsTeacher"
+    },
+    "cordova-plugin-media-capture": {
+      "PACKAGE_NAME": "eus.ehu.fonkidsTeacher"
+    },
+    "cordova-plugin-media": {
+      "PACKAGE_NAME": "eus.ehu.fonkidsTeacher"
+    }
+  },
+  "dependent_plugins": {}
+}

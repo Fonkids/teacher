@@ -178,13 +178,23 @@ function buildHeader() {
 }
 
 function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
+
+    var backHtml = back
+        ? backBtn(back, backLabel)
+        : "";
+
+    var nextHtml = next
+        ? nextBtn(next, nextLabel, nextIcon)
+        : "";
+
     var html =
         '<div data-role="footer" data-position="fixed" data-id="app-footer">' +
         '<table style="width:100%; table-layout:fixed; text-align:center;"><tr>' +
-        '<td style="text-align:left;width:45%">' + backBtn(back, backLabel) + '</td>' +
-        '<td style="width:10%"><p style="margin:0">2026</br>2027</p></td>' +
-        '<td style="text-align:right;width:45%">' + nextBtn(next, nextLabel, nextIcon) + '</td>' +
+        '<td style="text-align:left;width:45%">' + backHtml + '</td>' +
+        '<td style="width:10%"><p style="margin:0">2026<br/>2027</p></td>' +
+        '<td style="text-align:right;width:45%">' + nextHtml + '</td>' +
         '</tr></table></div>';
+
     return $(html);
 }
 
@@ -469,10 +479,16 @@ document.addEventListener("deviceready", function() {
     }
 );
 
+$(document).on("vclick", function (e) {
+    console.log("VCCLICK reached document, target id:", e.target.id);
+});
+
 $(document).on(
-    "click",
+    "vclick",
     "#logout",
     function() {
+
+        console.log("Saioa ixten!! Agur!! :(");
 
         localStorage.removeItem(
             "fonkidsTeacherSettings"
@@ -485,7 +501,7 @@ $(document).on(
 );
 
 $(document).on(
-    "click",
+    "vclick",
     "#login",
     function() {
 
