@@ -170,6 +170,13 @@ body.ui-overlay-a,
 	box-shadow: 0 5px 0 var(--coral-dark) !important;
 }
 
+#remove-question{
+    background-color: var(--coral) !important;
+    border-color: var(--coral-dark) !important;
+    color: white !important;
+	box-shadow: 0 5px 0 var(--coral-dark) !important;
+}
+
 .kick-student {
     background-color: var(--coral) !important;
     border: 2px solid var(--coral-dark) !important;

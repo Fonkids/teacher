@@ -160,6 +160,64 @@ function updateExerciseForm() {
 
 $(document).on("change", "#exercise-type-select, #statement-type-select, #answer-type-select", updateExerciseForm);
 
+$(document).on(
+    "change",
+    "#activity-title",
+    async function() {
+        const newName =
+            $(this)
+                .val()
+                .trim();
+        if (!newName)
+            return;
+        try {
+            await updateAriketaDB_P(
+                userSettings.selectedActivity,
+                {
+                    izena:
+                        newName
+                }
+            );
+            console.log(
+                "Activity renamed:",
+                newName
+            );
+        }
+        catch(error) {
+            console.error(error);
+        }
+    }
+);
+
+$(document).on(
+    "change",
+    "#group-title",
+    async function() {
+        const newName =
+            $(this)
+                .val()
+                .trim();
+        if (!newName)
+            return;
+        try {
+            await updateGroupDB_P(
+                userSettings.selectedGroup,
+                {
+                    izena:
+                        newName
+                }
+            );
+            console.log(
+                "Group renamed:",
+                newName
+            );
+        }
+        catch(error) {
+            console.error(error);
+        }
+    }
+);
+
 $(document).on("pagecreate", "#page-t-4", function () {
     updateExerciseForm();
     updateAnswerButtons();
@@ -1039,179 +1097,61 @@ async function refreshTaldeak() {
 
 }
 
-async function refreshAriketak() {
-
-    const ariketak =
-        await getAriketakDB_P();
-
-    const grouped = {};
-
-    for (const q of ariketak) {
-
-        const parts =
-            q.id.split("_");
-
-        const activityId =
-            parts[0];
-
-        const questionId =
-            parts[1];
-
-        if (!grouped[activityId]) {
-
-            grouped[activityId] = {
-
-                id: activityId,
-
-                questions: new Set(),
-
-                entries: []
-
-            };
-
-        }
-
-        grouped[activityId]
-            .questions
-            .add(questionId);
-
-        grouped[activityId]
-            .entries
-            .push(q);
-
-    }
-
-    const activities =
-        Object.values(grouped)
-        .map(a => ({
-
-            id: a.id,
-
-            questionCount:
-                a.questions.size,
-
-            entryCount:
-                a.entries.length
-
-        }))
-        .sort((a, b) =>
-            a.id.localeCompare(
-                b.id,
-                undefined,
-                { numeric: true }
-            )
-        );
-
-    const block =
-        $("#lesson-list-block");
-
-    block.empty();
-
-    for (const a of activities) {
-
-        const btn = $(
-
-            '<a href="#page-t-3"' +
-            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
-            ' style="' +
-            'padding:0;' +
-            'display:block;' +
-            'width:100%;' +
-            'margin:8px 0;' +
-            'box-sizing:border-box;' +
-            'text-decoration:none;' +
-            '">'+
-
-            '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
-
-            '<tr>' +
-            '<td style="padding:6px 10px;">' +
-            a.id +
-            '</td>' +
-            '</tr>' +
-
-            '<tr>' +
-            '<td style="padding:6px 10px;">' +
-            a.questionCount +
-            ' galdera' +
-            '</td>' +
-            '</tr>' +
-
-            '</table>' +
-
-            '</a>'
-
-        );
-
-        btn.on("click", function() {
-
-            userSettings.selectedActivity =
-                a.id;
-        
-            saveSession();
-        
-            console.log(
-                "Klikatutako ariketa:",
-                a.id
-            );
-        
-        });
-
-        block.append(btn);
-
-    }
-
-}
-
 async function refreshGalderak() {
-
     console.log(
         "selectedActivity:",
         userSettings.selectedActivity
     );
+    const activityId = userSettings.selectedActivity;
 
-    const activityId =
-        userSettings.selectedActivity;
+    const ariketak = await getAriketakDB_P();
 
-    const questions =
-        await getGalderakAriketarenArabera(
-            activityId
+    const ariketa =
+        ariketak.find(
+            a => a.id === activityId
         );
 
-    const block =
-        $("#question-list-block");
-
-    block.empty();
-
-    const grouped = {};
-
-    for (const q of questions) {
-
-        const parts =
-            q.id.split("_");
-
-        const questionId =
-            parts[1];
-
-        if (!grouped[questionId]) {
-
-            grouped[questionId] = [];
-
-        }
-
-        grouped[questionId].push(q);
-
+    if (ariketa) {
+        $("#activity-title").val(
+            ariketa.izena || ariketa.id
+        );
     }
 
-    const uniqueQuestions =
-        Object.keys(grouped)
-        .sort();
-
-    for (const qId of uniqueQuestions) {
-
-        block.append(
-
+    const languageMode =
+        $("#question-language-view")
+            .val()
+        ||
+        "profile";
+    const questions =
+        await getGalderakDB_P(
+            activityId
+        );
+    const block = $("#question-list-block");
+    block.empty();
+    const teacherLang = userSettings.hizkuntza || "eu";
+    for (const q of questions) {
+        let questionData;
+        if (
+            languageMode === "profile"
+        ) {
+            questionData =
+                q.versions[
+                    teacherLang
+                ];
+        }
+        else {
+            questionData =
+                q.versions.eu
+                ||
+                q.versions.es;
+        }
+        if (!questionData)
+            continue;
+        const statement =
+            questionData.enuntziatua
+            ||
+            q.id;
+        const btn = $(
             '<a href="#page-t-4"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
             ' data-transition="slidefade"' +
@@ -1222,80 +1162,81 @@ async function refreshGalderak() {
             'margin:8px 0;' +
             'box-sizing:border-box;' +
             'text-decoration:none;' +
-            '">'+
-
+            '">' +
             '<table style="width:100%; text-align:left;">' +
-
             '<tr>' +
             '<td>' +
-            qId +
+            statement +
             '</td>' +
             '</tr>' +
-
             '<tr>' +
             '<td>' +
-            grouped[qId].length +
-            ' hizkuntza' +
+            q.id +
             '</td>' +
             '</tr>' +
-
             '</table>' +
-
             '</a>'
-
         );
-
+        btn.on(
+            "click",
+            function() {
+                userSettings.selectedQuestion =
+                    q.id;
+                saveSession();
+                console.log(
+                    "Selected question:",
+                    q.id
+                );
+            }
+        );
+        block.append(btn);
     }
-
 }
-
-//Talde-izena aldatzeko
-$(document).on(
-    "change",
-    "#group-title",
-    async function() {
-
-        const newName =
-            $(this).val()
-            .trim();
-
-        if (!newName)
-            return;
-
-        try {
-
-            await updateGroupDB_P(
-
-                userSettings.selectedGroup,
-
-                {
-                    izena:
-                        newName
-                }
-
-            );
-
-            console.log(
-                "Group renamed:",
-                newName
-            );
-
-        }
-        catch(error) {
-
-            console.error(error);
-
-        }
-
+async function refreshAriketak() {
+    const ariketak =
+        await getAriketakDB_P();
+    const block =
+        $("#lesson-list-block");
+    block.empty();
+    for (const a of ariketak) {
+        const btn = $(
+            '<a href="#page-t-3"' +
+            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
+            ' data-transition="slidefade"' +
+            ' style="' +
+            'padding:0;' +
+            'display:block;' +
+            'width:100%;' +
+            'margin:8px 0;' +
+            'box-sizing:border-box;' +
+            'text-decoration:none;' +
+            '">' +
+            '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
+                '<tr>' +
+                    '<td style="padding:6px 10px;">' +
+                    a.id +
+                    '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td style="padding:6px 10px;">' +
+                    a.questionCount +
+                    ' galdera' +
+                    '</td>' +
+                '</tr>' +
+            '</table>' +
+            '</a>'
+        );
+        btn.on("click", function() {
+            userSettings.selectedActivity =
+                a.id;
+            saveSession();
+        });
+        block.append(btn);
     }
-);
-
+}
 //Ikasle-zerrendak kudeatzeko
-
 async function refreshIkasleak() {
-
     const groupId = userSettings.selectedGroup;
-
     const taldeak = await getTaldeakDB_P();
 
     const taldea =
@@ -1304,20 +1245,15 @@ async function refreshIkasleak() {
         );
 
     if (taldea) {
-
         $("#group-title").val(
             taldea.izena
         );
-
     }
     else {
-
         $("#group-title").val(
             "Talde ezezaguna"
         );
-
     }
-
     let students;
 
     if (userSettings.addMode) {
@@ -1341,13 +1277,9 @@ async function refreshIkasleak() {
         students
     );
 
-    const block =
-        $("#Student-list");
-
+    const block = $("#Student-list");
     block.empty();
-
     for (const student of students) {
-
         console.log(
             "Rendering student:",
             student
@@ -1386,13 +1318,11 @@ async function refreshIkasleak() {
 
         }
         catch(error) {
-
             console.error(
                 "Avatar fetch failed:",
                 student.id,
                 error
             );
-
         }
 
         //ikasle bat gehitu nahi dugunean ez dugu P8-ra joan nahi
@@ -1413,74 +1343,46 @@ async function refreshIkasleak() {
             '">'+
 
             '<table style="width:100%; border-collapse:collapse;">' +
-
             '<tbody>' +
-
             '<tr>' +
-
-            '<td rowspan="2" style="width:60px; vertical-align:middle">' +
-
-            '<img src="' +
-            avatarUrl +
-            '" ' +
-
-            'style="' +
-            'width:48px;' +
-            'height:48px;' +
-            'border-radius:50%;' +
-            'object-fit:cover;' +
-            'border:1px solid #ccc;' +
-            '">' +
-
-            '</td>' +
-
-            '<td>' +
-
-            (student.username || "ALIASIK EZ DU!!") +
-
-            '</td>' +
-
-            (
-                userSettings.addMode
-                ? ''
-                :
-                '<td rowspan="2" style="width:50px;text-align:right;vertical-align:middle">' +
-
-                '<button ' +
-
-                'class="kick-student" ' +
-
-                'data-student-id="' + student.id + '" ' +
-
-                'data-student-name="' + (student.username || "") + '">' +
-
-                '✖' +
-
-                '</button>' +
-
-                '</td>'
-            ) +
-
+                '<td rowspan="2" style="width:60px; vertical-align:middle">' +
+                '<img src="' +
+                avatarUrl +
+                '" ' +
+                'style="' +
+                'width:48px;' +
+                'height:48px;' +
+                'border-radius:50%;' +
+                'object-fit:cover;' +
+                'border:1px solid #ccc;' +
+                '">' +
+                '</td>' +
+                '<td>' +
+                (student.username || "ALIASIK EZ DU!!") +
+                '</td>' +
+                (
+                    userSettings.addMode
+                    ? ''
+                    :
+                    '<td rowspan="2" style="width:50px;text-align:right;vertical-align:middle">' +
+                        '<button ' +
+                        'class="kick-student" ' +
+                        'data-student-id="' + student.id + '" ' +
+                        'data-student-name="' + (student.username || "") + '">' +
+                        '✖' +
+                        '</button>' +
+                    '</td>'
+                ) +
+                '</tr>' +
+                '<tr>' +
+                    '<td>' +
+                        'Puntuazioa: TBD' +
+                    '</td>' +
+                '<td></td>' +
             '</tr>' +
-
-            '<tr>' +
-
-            '<td>' +
-
-            'Puntuazioa: TBD' +
-
-            '</td>' +
-
-            '<td></td>' +
-
-            '</tr>' +
-
             '</tbody>' +
-
             '</table>' +
-
             '</a>'
-
         );
 
         btn.on(
@@ -1493,36 +1395,25 @@ async function refreshIkasleak() {
                         userSettings.selectedGroup,
                         student.id
                     );
-        
                     cancelAddMode();
-        
                     saveSession();
-        
                     await refreshIkasleak();
-        
                     return;
                 }
         
-                userSettings.selectedStudent =
-                    student.id;
-        
+                userSettings.selectedStudent = student.id;
                 saveSession();
         
             }
         );
-
         console.log(
             "Generated HTML:"
         );
-
         console.log(
             btn[0].outerHTML
         );
-
         block.append(btn);
-
     }
-
     console.log(
         "Student list rendered."
     );
@@ -1532,8 +1423,7 @@ async function refreshIkasleak() {
 //Ikasle baten profila erakusteko osotasunean
 async function refreshStudentProfile() {
 
-    const studentId =
-        userSettings.selectedStudent;
+    const studentId = userSettings.selectedStudent;
 
     if (!studentId)
         return;
@@ -1543,30 +1433,12 @@ async function refreshStudentProfile() {
             studentId
         );
 
-    $("#student-name").text(
-        student.username || "-"
-    );
-
-    $("#student-email").text(
-        student.email || "-"
-    );
-
-    $("#student-uid").text(
-        student.id || "-"
-    );
-
-    $("#student-role").text(
-        student.app_role || "-"
-    );
-
-    $("#student-language").text(
-        student.hizkuntza || "-"
-    );
-
-    $("#student-last-login").text(
-        student.lastLogin || "-"
-    );
-
+    $("#student-name").text(student.username || "-");
+    $("#student-email").text(student.email || "-");
+    $("#student-uid").text(student.id || "-");
+    $("#student-role").text(student.app_role || "-");
+    $("#student-language").text(student.hizkuntza || "-");
+    $("#student-last-login").text(student.lastLogin || "-");
     try {
 
         const avatarUrl =
@@ -1582,74 +1454,47 @@ async function refreshStudentProfile() {
 
     }
     catch(error) {
-
         console.log(
             "No avatar for student",
             student.id
         );
-
     }
 
 }
 
 //Ikasle bat taldetik kanporatzeko
 $(document).on(
-
     "click",
-
     ".kick-student",
-
     async function(e) {
 
         e.preventDefault();
         e.stopPropagation();
-
-        const studentId =
-            $(this).data("student-id");
-
-        const studentName =
-            $(this).data("student-name");
-
+        const studentId = $(this).data("student-id");
+        const studentName = $(this).data("student-name");
         if (
-
             !confirm(
                 studentName +
                 " taldetik kendu?"
             )
-
         ) {
-
             return;
-
         }
-
         try {
-
             await removeStudentFromGroupDB_P(
-
                 userSettings.selectedGroup,
-
                 studentId
-
             );
-
             await refreshIkasleak();
-
         }
         catch(error) {
-
             console.error(error);
-
             alert(
                 "Ezin izan da ikaslea kendu"
             );
-
         }
-
     }
-
 );
-
 
 //Ikasle zerrendan bilatzeko
 
@@ -1698,27 +1543,20 @@ $(document).on(
     function () {
 
         userSettings.addMode = true;
-
         $("#add-mode-banner").show();
         $("#ikasleGuztiak").show();
         $("#taldekoIkasleak").hide();
-
         saveSession();
-
         refreshIkasleak();
-
     }
 );
 
 async function getKanpokoIkasleakDB_P(groupId) {
-
     const queryResult =
         await dbRef
         .child("taldeak/" + groupId)
         .get();
-
     if (!queryResult.exists()) {
-
         return [];
 
     }
@@ -1740,11 +1578,8 @@ async function getKanpokoIkasleakDB_P(groupId) {
         !currentMembers.includes(
             s.id
         )
-
     );
-
 }
-
 
 // Orrien kargadoreak
 
@@ -1803,9 +1638,7 @@ $(document).on(
                     userSettings.uid
                 );
 
-            userSettings.selectedGroup =
-                taldea.id;
-
+            userSettings.selectedGroup = taldea.id;
             saveSession();
 
         }
@@ -1816,33 +1649,21 @@ $(document).on(
 //Zabaldutako taldea ezabatzeko
 
 $(document).on(
-
     "vclick",
-
     "#delete-group",
-
     async function(e) {
-
         e.preventDefault();
-
-        const groupName =
-            $("#group-title").val();
-
+        const groupName = $("#group-title").val();
         const answer =
             prompt(
                 '"' +
                 groupName +
                 '" idatzi taldea ezabatzeko'
             );
-
         if (
             answer !== groupName
         ) {
-
-            alert(
-                "Taldea EZ da ezabatu"
-            );
-
+            alert("Taldea EZ da ezabatu");
             return;
 
         }
@@ -1850,29 +1671,15 @@ $(document).on(
         try {
 
             await deleteGroupDB_P(
-
                 userSettings.selectedGroup
-
             );
-
-            userSettings.selectedGroup =
-                null;
-
+            userSettings.selectedGroup =null;
             saveSession();
-
-            alert(
-                "Taldea ezabatu da"
-            );
-
-            $.mobile.changePage(
-                "#page-t-5"
-            );
-
+            alert("Taldea ezabatu da");
+            $.mobile.changePage("#page-t-5");
         }
         catch(error) {
-
             console.error(error);
-
             alert(
                 "Errorea taldea ezabatzean"
             );
@@ -1929,3 +1736,641 @@ function cancelAddMode() {
     refreshIkasleak();
 
 }
+
+// GALDERA EDITOREAREN KODEA
+
+// ---------- Mota mapak (DB <-> UI) ----------
+var P5_MOTA_TO_UI = {
+	mp: "multiple-choice",
+	lz: "soup",
+	lt: "join",
+	ah: "classify"
+};
+
+var P5_UI_TO_MOTA = {
+    "multiple-choice": "mp",
+    "soup": "lz",
+    "join": "lt",
+    "classify": "ah"
+};
+
+// Editorearen egoera
+var P5 = {
+	activityId: null,
+	questionId: null,
+	lang: "eu",
+	versions: {}
+};
+
+// DBko enuntziatua audio-URL bat ote den begiratu
+function P5_isAudioUrl(value) {
+	return typeof value === "string" && /^https?:\/\//.test(value) &&
+		/\.(mp3|m4a|mp4|wav|ogg|aac|webm)(\?.*)?$/i.test(value);
+}
+
+// Grabatutako fitxategi lokal bat Blob bihurtu (Supabase-ra igotzeko)
+function P5_readLocalFileBlob(fileFullPath) {
+
+	return new Promise(function (resolve, reject) {
+
+		window.resolveLocalFileSystemURL(
+			fileFullPath,
+			function (fileEntry) {
+				fileEntry.file(resolve, reject);
+			},
+			reject
+		);
+	});
+}
+
+
+// Multimedia izena: {galderaId}_{hizkuntza}_{zer}.aac/.png
+function P5_mediaPath(fileBase, ext) {
+	return P5.questionId + "_" + P5.lang + "_" + fileBase + "." + ext;
+}
+
+// Grabagailu bat garbitu (existitzen den URLa erakutsi edo ezer ez)
+function P5_setRecorderSrc($rec, url) {
+
+	$rec.removeData("audioPath");
+
+	if (url) {
+		$rec.find(".rec-file-name").text("Existitzen den audioa");
+		$rec.find(".rec-source").attr("src", url);
+		$rec.find(".rec-player").show()[0].load();
+	}
+	else {
+		$rec.find(".rec-file-name").text("");
+		$rec.find(".rec-source").attr("src", "");
+		$rec.find(".rec-player").hide();
+	}
+
+	setEnabled($rec.find(".btn-rec-start"), true);
+	setEnabled($rec.find(".btn-rec-stop"), false);
+}
+
+// Grabaketa berria (lokala) Supabase-ra igo; bestela existitzen den URLa itzuli
+async function P5_flushRecorder($rec, fileBase) {
+
+	const localPath = $rec.data("audioPath");
+
+	if (localPath) {
+
+		const blob =
+			await P5_readLocalFileBlob(localPath);
+
+		const path =
+			P5_mediaPath(fileBase, "aac");
+
+		await updateMultimedia(
+			P5.activityId,
+			path,
+			blob,
+			blob.type || "audio/aac"
+		);
+
+		$rec.removeData("audioPath");
+		$rec.find(".rec-file-name").text(path + " (Supabase-n)");
+
+		return getMultimediaUrl(P5.activityId, path);
+	}
+
+	// Grabazio berririk ez: aurretik zegoen URLa (baldin badago)
+	const src = $rec.find(".rec-source").attr("src");
+
+	return (src && /^https?:/.test(src)) ? src : null;
+}
+
+// Aukeratutako irudia igo; bestela existitzen den URLa itzuli
+async function P5_flushImageInput($input, fileBase) {
+
+	const blob =
+		$input[0] && $input[0].files && $input[0].files[0];
+
+	if (blob) {
+
+		const ext =
+			blob.type.indexOf("png") >= 0 ? "png" : "jpg";
+
+		const path =
+			P5_mediaPath(fileBase, ext);
+
+		await updateMultimedia(
+			P5.activityId,
+			path,
+			blob,
+			blob.type
+		);
+
+		$input.val("");
+
+		return getMultimediaUrl(P5.activityId, path);
+	}
+
+	return $input.data("existingUrl") || null;
+}
+
+// ---------- DB-tik FORMULARIORA ----------
+
+async function refreshGalderaEditor() {
+
+	P5.activityId = userSettings.selectedActivity;
+	P5.questionId = userSettings.selectedQuestion;
+	P5.lang = userSettings.hizkuntza || "eu";
+
+	if (!P5.activityId || !P5.questionId) {
+		console.log("P5: ez dago galderarik hautatuta");
+		return;
+	}
+
+	P5.versions =
+		await getGalderaDB_P(
+			P5.activityId,
+			P5.questionId
+		);
+
+	const v =
+		P5.versions[P5.lang]
+		|| P5.versions.eu
+		|| P5.versions.es
+		|| {};
+
+	const mota = v.mota || "mp";
+
+	// 1. Ariketa mota (bloke egokia erakusten du updateExerciseForm-ek)
+	$("#exercise-type-select")
+		.val(P5_MOTA_TO_UI[mota] || "multiple-choice")
+		.trigger("change");
+
+	// 2. Enuntziatua: URLa bada audioa, bestela testua
+	if (P5_isAudioUrl(v.enuntziatua)) {
+		$("#statement-type-select").val("audio").trigger("change");
+		P5_setRecorderSrc($("#statement-audio .audio-recorder"), v.enuntziatua);
+	}
+	else {
+		$("#statement-type-select").val("text").trigger("change");
+		$("#enuntziatua").val(v.enuntziatua || "");
+		P5_setRecorderSrc($("#statement-audio .audio-recorder"), null);
+	}
+
+	// 3. Galdera (prompta): hitza / audioa / irudia
+	const g = v.galdera || {};
+	const gIsAudio = g.formatua === "audioa" || P5_isAudioUrl(g.edukia);
+
+	$("#galdera-text").val(gIsAudio ? "" : (g.edukia || ""));
+	P5_setRecorderSrc($("#galdera-audio-recorder"), gIsAudio ? g.edukia : null);
+	$("#galdera-irudia").val("").data("existingUrl", g.irudia || null);
+
+	// 4. Erantzunak motaren arabera
+	if (mota === "mp") {
+		P5_fillMp(v.erantzunak || []);
+	}
+	else if (mota === "lz") {
+		P5_fillSoup(v.erantzunak || []);
+	}
+	else if (mota === "lt") {
+		P5_fillJoin(g, v.erantzunak || []);
+	}
+	else if (mota === "ah") {
+		P5_fillClassify(v.erantzunak || []);
+	}
+
+	console.log(
+		"P5 kargatua:",
+		P5.questionId,
+		"(" + P5.lang + ", " + mota + ")"
+	);
+}
+
+// --- Multiple choice (mp) ---
+function P5_fillMp(answers) {
+
+	const $rows = $("#answers-block .answer-row");
+
+	$rows.addClass("is-active").show();
+	$rows.find("input[type=radio]").prop("checked", false);
+	$rows.find(".answer-text input").val("");
+	$rows.find("input[type=file]").val("").removeData("existingUrl");
+	$rows.find(".audio-recorder").each(function () {
+		P5_setRecorderSrc($(this), null);
+	});
+
+	answers.slice(0, MAX_ANSWERS).forEach(function (a, i) {
+
+		const $row = $rows.eq(i);
+
+		if (a.formatua === "testua") {
+			$row.find(".answer-text input").val(a.edukia || "");
+		}
+		else if (a.formatua === "audioa" && a.audioa) {
+			P5_setRecorderSrc($row.find(".audio-recorder"), a.audioa);
+		}
+
+		if (a.irudia) {
+			$row.find("input[type=file]").data("existingUrl", a.irudia);
+		}
+
+		if (a.zuzena) {
+			$row.find("input[type=radio]").prop("checked", true);
+		}
+	});
+
+	// gutxienez MIN_ANSWERS ikusgai
+	const n = Math.min(Math.max(answers.length, MIN_ANSWERS), MAX_ANSWERS);
+	$rows.slice(n).removeClass("is-active").hide();
+
+	// erantzun-mota lehenengo erantzunaren arabera
+	const first = answers[0] || {};
+	$("#answer-type-select")
+		.val(first.formatua === "audioa" ? "audio" : (first.irudia ? "image" : "text"))
+		.trigger("change");
+
+	updateExerciseForm();
+	updateAnswerButtons();
+	$("input[name='erantzun-zuzena']").checkboxradio("refresh");
+}
+
+// --- Letra zopa (lz): erantzunak = bilatu beharreko hitzak ---
+function P5_fillSoup(answers) {
+
+	const $words = $("#soup-block .soup-word").val("");
+
+	answers.forEach(function (a, i) {
+		if (i < $words.length) {
+			$words.eq(i).val(a.edukia || "");
+		}
+	});
+}
+
+// --- Lotu (lt): galdera = 1. bikotearen ezkerrekoa, erantzunak[0] = eskuinekoa ---
+function P5_fillJoin(galdera, answers) {
+
+	const $rows = $("#join-block .join-row");
+
+	$rows.find("input[type=text]").val("");
+	$rows.find("input[type=file]").val("").removeData("existingUrl");
+
+	// 1. bikotea dagoen datu bakarra (galdera bakoitzak bikote 1)
+	const $row1 = $rows.eq(0);
+	const left = galdera || {};
+	const right = answers[0] || {};
+
+	// HTML-ean klaseak erabiltzen dira (ID bakarrak ez), beraz errenkadaren arabera atzitzen da
+	$row1.find(".join-left-text").val(left.formatua === "testua" ? (left.edukia || "") : "");
+	if (left.irudia) {
+		$row1.find(".join-left-image").data("existingUrl", left.irudia);
+	}
+
+	$row1.find(".join-right-text").val(right.edukia || "");
+	if (right.irudia) {
+		$row1.find(".join-right-image").data("existingUrl", right.irudia);
+	}
+}
+
+// --- Klasifikazioa (ah): 8 erantzun ordenan, 2 talde bakoitzeko ---
+function P5_fillClassify(answers) {
+
+	const $words = $("#classify-block .classify-word").val("");
+
+	answers.forEach(function (a, i) {
+		if (i < $words.length) {
+			$words.eq(i).val(a.edukia || "");
+		}
+	});
+}
+
+// ---------- FORMULARIOTIK DB-ra ----------
+
+async function saveGalderaP5() {
+
+	if (!P5.activityId || !P5.questionId) {
+		alert("Ez dago galderarik hautatuta.");
+		return false;
+	}
+
+	const mota =
+		P5_UI_TO_MOTA[$("#exercise-type-select").val()] || "mp";
+
+	// Enuntziatua
+	let enuntziatua;
+
+	if ($("#statement-type-select").val() === "audio") {
+
+		enuntziatua =
+			await P5_flushRecorder(
+				$("#statement-audio .audio-recorder"),
+				"enuntziatua"
+			);
+
+		if (!enuntziatua) {
+			alert("Grabatu enuntziatuaren audioa edo aukeratu testua.");
+			return false;
+		}
+	}
+	else {
+
+		enuntziatua = $("#enuntziatua").val().trim();
+
+		if (!enuntziatua) {
+			alert("Idatzi enuntziatua.");
+			return false;
+		}
+	}
+
+	// Galdera (prompta): audioa > testua (+irudia) > irudia
+	const gUrl =
+		await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
+
+	const gText = $("#galdera-text").val().trim();
+	const gImg =
+		await P5_flushImageInput($("#galdera-irudia"), "galdera");
+
+	let galdera = null;
+
+	if (gUrl) {
+		galdera = { edukia: gUrl, formatua: "audioa" };
+	}
+	else if (gText) {
+		galdera = { edukia: gText, formatua: "testua" };
+		if (gImg) galdera.irudia = gImg;
+	}
+	else if (gImg) {
+		galdera = { edukia: "", formatua: "irudia", irudia: gImg };
+	}
+
+	// Erantzunak motaren arabera
+	let erantzunak;
+
+	if (mota === "mp") {
+		erantzunak = await P5_collectMp();
+	}
+	else if (mota === "lz") {
+		erantzunak = P5_collectSoup();
+	}
+	else if (mota === "lt") {
+		erantzunak = await P5_collectJoin(galdera);
+	}
+	else {
+		erantzunak = P5_collectClassify();
+	}
+
+	if (mota === "mp" && !erantzunak.some(a => a.zuzena)) {
+		alert("Aukeratu erantzun zuzena.");
+		return false;
+	}
+
+	if (mota === "lt" && erantzunak.length === 0) {
+		alert("Bete 1. bikotea.");
+		return false;
+	}
+
+	const version = {
+		enuntziatua: enuntziatua,
+		erantzunak: erantzunak,
+		language: P5.lang,
+		mota: mota
+	};
+
+	if (galdera) {
+		version.galdera = galdera;
+	}
+
+	await saveGalderaVersionDB_P(
+		P5.activityId,
+		P5.questionId,
+		P5.lang,
+		version
+	);
+
+	alert("Gordeta: " + P5.questionId + " (" + P5.lang + ")");
+	console.log("Saved version:", version);
+
+	return true;
+}
+
+// --- Multiple choice: ikusgai dauden errenkadak bakarrik ---
+async function P5_collectMp() {
+
+	const $rows = $("#answers-block .answer-row.is-active");
+	const out = [];
+
+	for (let i = 0; i < $rows.length; i++) {
+
+		const $row = $rows.eq(i);
+		const text = $row.find(".answer-text input").val().trim();
+		const $rec = $row.find(".audio-recorder");
+		const $img = $row.find("input[type=file]");
+
+		const audioUrl =
+			await P5_flushRecorder($rec, "erantzuna" + i);
+
+		const imgUrl =
+			await P5_flushImageInput($img, "erantzuna" + i);
+
+		let a;
+
+		if (audioUrl) {
+			a = { edukia: text, formatua: "audioa", audioa: audioUrl };
+		}
+		else if (imgUrl) {
+			a = { edukia: text, formatua: "irudia", irudia: imgUrl };
+		}
+		else if (text) {
+			a = { edukia: text, formatua: "testua" };
+		}
+		else {
+			continue; // errenkada hutsa -> baztertu
+		}
+
+		a.zuzena = $row.find("input[type=radio]").prop("checked");
+		out.push(a);
+	}
+
+	return out;
+}
+
+// --- Letra zopa ---
+function P5_collectSoup() {
+
+	const out = [];
+
+	$("#soup-block .soup-word").each(function () {
+
+		const w = $(this).val().trim();
+
+		if (w) {
+			out.push({
+				edukia: w,
+				formatua: "testua",
+				zuzena: true
+			});
+		}
+	});
+
+	return out;
+}
+
+// --- Lotu: 1. bikotea galdera+erantzunetan; gainerakoak erantzun gehigarri gisa ---
+async function P5_collectJoin(galdera) {
+
+	const out = [];
+	const $rows = $("#join-block .join-row");
+
+	for (let i = 0; i < $rows.length; i++) {
+
+		const $row = $rows.eq(i);
+		const leftText = $row.find(".join-left-text").val().trim();
+		const rightText = $row.find(".join-right-text").val().trim();
+
+		if (!leftText && !rightText) {
+			continue;
+		}
+
+		if (i === 0) {
+
+			// 1. bikotea: ezkerra galdera-n, eskuma erantzunetan
+			const leftImg =
+				await P5_flushImageInput($row.find(".join-left-image"), "bikote1_ezkerra");
+
+			if (galdera && leftImg) {
+				galdera.irudia = leftImg;
+			}
+			else if (leftImg) {
+				galdera = { edukia: leftText, formatua: "irudia", irudia: leftImg };
+			}
+			else if (leftText) {
+				galdera = { edukia: leftText, formatua: "testua" };
+			}
+
+			const rightImg =
+				await P5_flushImageInput($row.find(".join-right-image"), "bikote1_eskuma");
+
+			const r = {
+				edukia: rightText,
+				formatua: rightImg ? "irudia" : "testua",
+				zuzena: true
+			};
+
+			if (rightImg) {
+				r.irudia = rightImg;
+			}
+
+			out.push(r);
+		}
+		else {
+
+			// DB-eskemak bikote 1 bakarrik gordetzen du galdera bakoitzeko;
+			// gainerakoak erantzun gehigarri gisa gordetzen dira oraingoz
+			const lImg =
+				await P5_flushImageInput($row.find(".join-left-image"), "bikote" + (i + 1) + "_ezkerra");
+
+			const rImg =
+				await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
+
+			if (lImg) {
+				out.push({ edukia: leftText, formatua: "irudia", irudia: lImg, zuzena: true });
+			}
+			else if (leftText) {
+				out.push({ edukia: leftText, formatua: "testua", zuzena: true });
+			}
+
+			if (rImg) {
+				out.push({ edukia: rightText, formatua: "irudia", irudia: rImg, zuzena: true });
+			}
+			else if (rightText) {
+				out.push({ edukia: rightText, formatua: "testua", zuzena: true });
+			}
+		}
+	}
+
+	return out;
+}
+
+// --- Klasifikazioa: hitzak ordenan, item id-ekin ---
+function P5_collectClassify() {
+
+	const out = [];
+
+	$("#classify-block .classify-word").each(function (i) {
+
+		const w = $(this).val().trim();
+
+		if (!w) {
+			return;
+		}
+
+		out.push({
+			edukia: w,
+			formatua: "testua",
+			id: P5.questionId + "_item" + i + "_" + P5.lang
+		});
+	});
+
+	return out;
+}
+
+// ---------- Gertaerak ----------
+
+// Orria erakusten denean: Firebase-tik kargatu
+$(document).on("pageshow", "#page-t-4", refreshGalderaEditor);
+
+// Galdera blokearen ikusgarritasuna (updateExerciseForm-ek ez du hau kudeatzen)
+$(document).on("change", "#exercise-type-select", function () {
+	$("#galdera-block").toggle($(this).val() !== "");
+});
+
+// Hurrengoa botoia = GORDE (P5-ean bakarrik)
+$(document).on("vclick", ".btn-next", async function (e) {
+
+	if ($.mobile.activePage.attr("id") !== "page-t-4") {
+		return;
+	}
+
+	e.preventDefault();
+	e.stopPropagation();
+
+	try {
+
+		const saved =
+			await saveGalderaP5();
+
+		if (saved) {
+			$.mobile.changePage("#page-t-3", { transition: "slidefade" });
+		}
+
+	}
+	catch (error) {
+		console.error("Gordetzean errorea:", error);
+		alert("Errorea gordetzean:\n" + (error && error.message));
+	}
+});
+
+// Galdera osoa ezabatu (hizkuntza guztiak)
+$(document).on("vclick", "#remove-question", async function (e) {
+
+	e.preventDefault();
+	e.stopPropagation();
+
+	if (!P5.questionId) {
+		return;
+	}
+
+	if (!confirm("Galdera hau ezabatu? (" + P5.questionId + ")")) {
+		return;
+	}
+
+	try {
+
+		await dbRef
+			.child("ariketak/" + P5.activityId + "/" + P5.questionId)
+			.remove();
+
+		console.log("Question deleted:", P5.questionId);
+
+		$.mobile.changePage("#page-t-3", { transition: "slidefade" });
+	}
+	catch (error) {
+		console.error(error);
+		alert("Errorea ezabatzean");
+	}
+});

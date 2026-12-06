@@ -59,10 +59,6 @@
     "leftWord": "Ezkerreko hitza",
     "rightWord": "Eskuineko hitza",
     "classifyIntro": "4 talde, bakoitzean elkarrekin joan behar duten 2 hitz (adibidez, soinu berarekin hasten direnak):",
-    "group1": "1. taldea",
-    "group2": "2. taldea",
-    "group3": "3. taldea",
-    "group4": "4. taldea",
     "studentCount": "Ikasle kopurua",
     "exerciseCount": "Ariketa kopurua",
     "or": "edo",
@@ -94,5 +90,6 @@
     "alertRecRunning": "Grabazioa martxan dago erantzun honetan. Gelditu lehenengo.",
     "alertNoMedia": "Media plugina ez dago erabilgarri",
     "alertNoFilePlugin": "Cordova File plugina ez dago erabilgarri",
-    "alertStartFail": "Ezin izan da grabaketa hasi"
+    "alertStartFail": "Ezin izan da grabaketa hasi",
+    "questionList": "Galderen zerrenda"
   }

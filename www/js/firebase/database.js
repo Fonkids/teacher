@@ -43,38 +43,69 @@ async function getAriketakDB_P() {
 
     const queryResult =
         await dbRef
-        .child("ariketak")
-        .get();
+            .child("ariketak")
+            .get();
 
-    let registries = [];
-
-    if (queryResult.exists()) {
-
-        const nodes =
-            queryResult.val();
-
-        registries =
-            nodesToRegistries(nodes);
-
+    if (!queryResult.exists()) {
+        return [];
     }
 
-    return registries;
+    const nodes =
+        queryResult.val();
+
+    return Object.keys(nodes)
+        .map(id => ({
+            id: id,
+            questionCount:
+                Object.keys(
+                    nodes[id]
+                ).length
+        }));
 }
 
-async function getGalderakAriketarenArabera(activityId) {
+async function updateAriketaDB_P(
+    activityId,
+    changes
+) {
 
-    const ariketak =
-        await getAriketakDB_P();
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId
+        )
+        .update(changes);
 
-    return ariketak.filter(q => {
+}
 
-        const parts =
-            q.id.split("_");
+async function getGalderakDB_P(activityId) {
+    const queryResult =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId
+            )
+            .get();
 
-        return parts[0] === activityId;
+    if (!queryResult.exists()) {
+        return [];
+    }
 
-    });
+    const nodes = queryResult.val();
+    return Object.keys(nodes)
+        .map(id => ({
+            id: id,
+            versions:
+                nodes[id]
+        }));
+}
 
+async function getGalderaDB_P(activityId, questionId) {
+    const snap = await dbRef.child(`ariketak/${activityId}/${questionId}`).get();
+    return snap.exists() ? snap.val() : {};
+}
+
+async function saveGalderaVersionDB_P(activityId, questionId, lang, data) {
+    await dbRef.child(`ariketak/${activityId}/${questionId}/${lang}`).set(data);
 }
 
 async function getTaldeakDB_P() {

@@ -60,10 +60,6 @@
     "leftWord": "Palabra de la izquierda",
     "rightWord": "Palabra de la derecha",
     "classifyIntro": "4 grupos, cada uno con 2 palabras que van juntas (por ejemplo, las que empiezan por el mismo sonido):",
-    "group1": "Grupo 1",
-    "group2": "Grupo 2",
-    "group3": "Grupo 3",
-    "group4": "Grupo 4",
     "studentCount": "Número de alumnos",
     "exerciseCount": "Número de ejercicios",
     "or": "o",
@@ -95,5 +91,6 @@
     "alertRecRunning": "Hay una grabación en curso en esta respuesta. Detenla primero.",
     "alertNoMedia": "El plugin Media no está disponible",
     "alertNoFilePlugin": "El plugin Cordova File no está disponible",
-    "alertStartFail": "No se ha podido empezar la grabación"
+    "alertStartFail": "No se ha podido empezar la grabación",
+    "questionList": "Lista de preguntas"
   }
