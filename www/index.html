@@ -130,21 +130,6 @@
 		<div data-role="content">
 			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P2</h1>
 			<p> Irakaslearentzako aukerak emango dira: Ariketak kudeatzeko eta ikasleak kudeatzeko botoi nagusi birekin.</p>
-			
-            <hr>
-            DEBUG!
-            <hr>
-
-            <a href="#"
-                id="firebase-test"
-                class="ui-btn">
-                Firebase test botoia :3
-            </a>
-            
-            <hr>
-            DEBUG!
-            <hr>
-
             <a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageSets">Galdera-Sortak kudeatu (P3)</a>
             <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageStudents">Ikasleak kudeatu (P6)</a>
 		</div>
@@ -598,7 +583,9 @@
             <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
         </div>
 
-            <h2 data-i18n="groupStudents"></h2>
+            <h2 id="taldekoIkasleak"  data-i18n="groupStudents"></h2>
+            <h2 id="ikasleGuztiak"  data-i18n="allStudents"></h2>
+
             <div id="Student-list">
 
             </div>
@@ -643,7 +630,7 @@
                 </tr>
                 </tbody>
             </table>
-
+            
             <div class="ui-field-contain" style="text-align: left;">
                 <label for="student-group-select" data-i18n="chooseGroup">Taldea aukeratu:</label>
                 <select name="student-group" id="student-group-select">

@@ -1431,7 +1431,7 @@ async function refreshIkasleak() {
                         student.id
                     );
         
-                    userSettings.addMode = false;
+                    cancelAddMode();
         
                     saveSession();
         
@@ -1513,6 +1513,10 @@ $(document).on(
     function () {
 
         userSettings.addMode = true;
+
+        $("#add-mode-banner").show();
+        $("#ikasleGuztiak").show();
+        $("#taldekoIkasleak").hide();
 
         saveSession();
 
@@ -1628,6 +1632,10 @@ function cancelAddMode() {
 
     userSettings.addMode = false;
     $("#student-search-in-class").val("");
+    $("body").removeClass("add-mode");
+    $("#add-mode-banner").hide();
+    $("#ikasleGuztiak").hide();
+    $("#taldekoIkasleak").show();
     saveSession();
     refreshIkasleak();
 
