@@ -98,6 +98,21 @@ async function getUserInfoDB_P(pk) {
 	return registry;
 }
 
+async function updateUserDB_P(pk, changes) {
+
+    console.log(
+        "updateUserDB_P pk: " +
+        pk +
+        ", changes: " +
+        JSON.stringify(changes, null, "\t")
+    );
+
+    await dbRef.child(
+        "users/" + pk
+    ).update(changes);
+
+}
+
 async function getInitialDataDB_P(userId, lessonId) {
 	console.log("getInitialDataDB_P userId: " + userId + " lessonId:" + lessonId);
 

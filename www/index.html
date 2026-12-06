@@ -44,26 +44,83 @@
     <!-- P1 -->
 	<div data-role="page" id="page-t-0" data-back="exit">
         <div data-role="content">
-			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P1</h1>
-			<p> Hemen logeatzeko/erregistratzeko edukia egongo da. Saioa hasterakoan hurrengo pantailara (P2) joko da</p>
-			<a href="#" id="login" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all"> Saioa hasi </a>
-
-            <hr>
-            DEBUG!
-            <hr>
-
+			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">Kaixo berriz! :D</h1>
+			<div class="ui-field-contain">
+                <label for="login-email">Email:</label>
+                <input type="email"
+                       id="login-email"
+                       placeholder="teacher@test.com">
+            </div>
+            
+            <div class="ui-field-contain">
+                <label for="login-password">Pasahitza:</label>
+                <input type="password"
+                       id="login-password"
+                       placeholder="********">
+            </div>
+            
             <a href="#"
-                id="firebase-test"
-                class="ui-btn">
-                Firebase test botoia :3
+               id="fonkids-login"
+               class="ui-btn ui-icon-user ui-btn-icon-left">
+                Saioa hasi
             </a>
             
-            <p id="selfie-path"></p>
-
-            <img id="selfie-preview"
-                style="display:none; max-width:100%; width:auto; height:auto; border:1px solid black;"
-                data-i18n-alt="avatarAlt"/>
+            <a href="#page-t-0b"
+               id="fonkids-signup-redirect"
+               class="ui-btn ui-icon-plus ui-btn-icon-left">
+                Berria zara? Kontu bat sortu!
+            </a>
         
+        </div>
+	</div>
+
+    <!-- P1b -->
+    <div data-role="page" id="page-t-0b" data-back="exit">
+        <div data-role="content">
+			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">Ongi etorri! :)</h1>
+			
+			<div class="ui-field-contain">
+                <label for="signup-alias">Erabiltzaile izena:</label>
+                <input type="alias"
+                       id="signup-alias"
+                       placeholder="teacherName">
+            </div>
+
+			<div class="ui-field-contain">
+                <label for="signup-email">Email:</label>
+                <input type="email"
+                       id="signup-email"
+                       placeholder="teacher@test.com">
+            </div>
+            
+            <div class="ui-field-contain">
+                <label for="signup-password">Pasahitza:</label>
+                <input type="password"
+                       id="signup-password"
+                       placeholder="********">
+            </div>
+
+            <div class="ui-field-contain">
+                <label for="signup-password-dup">Pasahitza errepikatu:</label>
+                <input type="password"
+                       id="signup-password-dup"
+                       placeholder="********">
+            </div>
+            
+            Oharra: Pasahitzak gutxienez 6 karaktere behar ditu!
+            
+            <a href="#"
+               id="fonkids-signup"
+               class="ui-btn ui-icon-plus ui-btn-icon-left">
+                Kontua sortu!
+            </a>
+            
+            <a href="#page-t-0"
+               id="fonkids-login-redirect"
+               class="ui-btn ui-icon-user ui-btn-icon-left">
+                Kontu bat duzu? Saioa hasi!!
+            </a>
+
         </div>
 	</div>
 
@@ -955,7 +1012,7 @@
 
                     <tr>
                         <td><strong>Errola:</strong></td>
-                        <td>Irakaslea</td>
+                        <td id="user-role">Irakaslea</td>
                     </tr>
 
                     <tr>
@@ -965,7 +1022,7 @@
 
                     <tr>
                         <td><strong>Hizkuntza:</strong></td>
-                        <td>Euskara</td>
+                        <td id="user-language">Euskara</td>
                     </tr>
                 </tbody>
             </table>
@@ -1048,42 +1105,34 @@
                 <input type="text"
                     id="new-username"
                     placeholder="Erabiltzaile izen berria">
-            </div>
 
             <label for="new-avatar">
                 Profil-irudia:
             </label>
 
-            <input type="file"
-                id="selfie"
-                accept="image/*"
-                capture="user">
+                <input type="file"
+                    id="selfie"
+                    accept="image/*"
+                    capture="user">
 
-            <img id="new-avatar-preview"
-                style="
-                    display:none;
-                    margin-top:10px;
-                    max-width:100%;
-                    border:1px solid #ccc;
-                "
-                alt="Aurrebista">
+                <!-- Language -->
+                <div class="ui-field-contain" style="text-align: left;">
+                    <label for="lang-select" data-i18n="language">Hizkuntza:</label>
+                    <select name="lang-select" id="lang-select">
+                        <option value="eu">Euskara</option>
+                        <option value="es">Español</option>
+                    </select>
+                </div>
 
-            <a href="#"
-            id="save-profile-changes"
-            class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all">
-                Profilaren aldaketak gorde
-            </a>
+                <a href="#"
+                    id="save-profile-changes"
+                    class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all">
+                        Profilaren aldaketak gorde
+                </a>
+
+            </div>
 
             <hr/>
-
-            <!-- Language -->
-            <div class="ui-field-contain" style="text-align: left;">
-                <label for="lang-select" data-i18n="language">Hizkuntza:</label>
-                <select name="lang-select" id="lang-select">
-                    <option value="eu">Euskara</option>
-                    <option value="es">Español</option>
-                </select>
-            </div>
 
             <hr/>
 

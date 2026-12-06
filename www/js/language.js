@@ -64,9 +64,47 @@ function setLanguage(lang, done) {
         });
 }
 
-$(document).on("change", "#lang-select", function () {
-    setLanguage($(this).val());
-});
+$(document).on(
+    "change",
+    "#lang-select",
+    async function () {
+
+        const lang =
+            $(this).val();
+
+        setLanguage(lang);
+
+        userSettings.hizkuntza =
+            lang;
+
+        saveSession();
+
+        try {
+
+            await updateUserDB_P(
+                userSettings.uid,
+                {
+                    hizkuntza: lang
+                }
+            );
+
+            console.log(
+                "Language updated:",
+                lang
+            );
+
+        }
+        catch(error) {
+
+            console.error(
+                "Language sync failed:",
+                error
+            );
+
+        }
+
+    }
+);
 
 // Hasieran hizkuntza gordea (edo "eu") kargatu
 $(function () {

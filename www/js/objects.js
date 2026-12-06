@@ -43,10 +43,11 @@ var pageT = {//V3
 
 var userSettings = {
 	//TEMPORARILY HARD-CODED!
-    uid: 'h3EWHzURcFSekdcKGZatbWJJqbf2',
+    uid: '',
+	sid: '',
     alias: "",
     email: "",
-    language: "eu",
+    language: "",
 	//This just references what file to get from supabase's bucket where it'll be named like so: /uid/pfp
     pfp: "pfp.jpeg"
 };
