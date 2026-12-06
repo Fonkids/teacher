@@ -98,6 +98,31 @@ async function getTaldeakDB_P() {
     return registries;
 }
 
+async function getIkasleGuztiakDB_P() {
+
+    const queryResult =
+        await dbRef
+        .child("users")
+        .get();
+
+    let registries = [];
+
+    if (queryResult.exists()) {
+
+        registries =
+            nodesToRegistries(
+                queryResult.val()
+            );
+
+    }
+
+    return registries.filter(
+        u =>
+        u.app_role === "student"
+    );
+
+}
+
 async function getIkasleakTaldeArabera(groupId) {
 
     const queryResult =
@@ -131,6 +156,41 @@ async function getIkasleakTaldeArabera(groupId) {
     }
 
     return students;
+
+}
+
+async function getKanpokoIkasleakDB_P(groupId) {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak/" + groupId)
+        .get();
+
+    if (!queryResult.exists()) {
+
+        return [];
+
+    }
+
+    const taldea =
+        queryResult.val();
+
+    const currentMembers =
+        Object.keys(
+            taldea.kideak || {}
+        );
+
+    const allStudents =
+        await getIkasleGuztiakDB_P();
+
+    return allStudents.filter(
+
+        s =>
+        !currentMembers.includes(
+            s.id
+        )
+
+    );
 
 }
 
@@ -192,79 +252,18 @@ async function updateUserDB_P(pk, changes) {
 
 }
 
-async function getInitialDataDB_P(userId, lessonId) {
-	console.log("getInitialDataDB_P userId: " + userId + " lessonId:" + lessonId);
+async function addStudentToGroupDB_P(
+    groupId,
+    studentId
+) {
 
-	var exerRegs = [];
-	var solRegs = [];
+    await dbRef
+        .child(
+            "taldeak/" +
+            groupId +
+            "/kideak/" +
+            studentId
+        )
+        .set(true);
 
-	var queryResult = await dbRef.child("exercises").orderByChild("lesson").equalTo(lessonId).get();
-
-	if (queryResult.exists()) {
-		var exerNodes = queryResult.val();
-		exerRegs = nodesToRegistries(exerNodes);
-
-		for (let i in exerRegs) {
-			var queryResult = await dbRef.child("solutions").orderByChild("student|exercise").equalTo(userId + "|" + exerRegs[i].id).get();
-
-			var registries = [];
-			if (queryResult.exists()) {
-				var nodes = queryResult.val();
-				registries = nodesToRegistries(nodes);
-			}
-
-			var solReg = { id: 0 };
-			if (registries.length != 0)
-				solReg = registries[0];
-
-			solRegs.push(solReg);
-			console.log("getInitialDataDB_P solRegs: " + JSON.stringify(solRegs));
-		}
-	}
-
-	var initialData = {};
-	initialData.appExercises = exerRegs;
-	initialData.appSolutions = solRegs;
-
-	console.log("	initialData: " + JSON.stringify(initialData, null, "\t\t"));
-
-	return initialData;
-}
-
-async function insertNewSolutionDB_P(nodeData) {
-	console.log("insertNewSolution_P nodeData: " + JSON.stringify(nodeData, null, "\t\t"));
-
-	var pk = await dbRef.child("solutions").push(nodeData).key;
-
-	var registry = nodeToRegistry(pk, nodeData);
-
-	console.log("insertNewSolution_P registry: " + JSON.stringify(registry));
-
-	return registry;
-}
-
-async function updateSolutionDB_P(pk, changes) {
-	console.log("updateSolution_P pk: " + pk + ", changes: " + JSON.stringify(changes, null, "\t"));
-
-	await dbRef.child("solutions/" + pk).update(changes);
-
-	console.log("updateSolution_P 2");
-}
-
-async function getMarkDB_P(pk) {
-	console.log("getMarkDB_P pk:" + pk);
-
-	var queryResult = await dbRef.child("solutions/" + pk).get();
-
-	var mark;
-	if (queryResult.exists()) {
-		var nodeData = queryResult.val();
-		mark = nodeData.mark;
-	}
-	else
-		mark = "-";
-
-	console.log("	mark: " + mark);
-
-	return mark;
 }

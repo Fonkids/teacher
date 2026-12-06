@@ -1259,10 +1259,24 @@ async function refreshIkasleak() {
         groupId
     );
 
-    const students =
-        await getIkasleakTaldeArabera(
-            groupId
-        );
+    let students;
+
+    if (userSettings.addMode) {
+    
+        students =
+            await getKanpokoIkasleakDB_P(
+                groupId
+            );
+    
+    }
+    else {
+    
+        students =
+            await getIkasleakTaldeArabera(
+                groupId
+            );
+    
+    }
 
     console.log(
         "Students returned:",
@@ -1323,9 +1337,12 @@ async function refreshIkasleak() {
 
         }
 
+        //ikasle bat gehitu nahi dugunean ez dugu P8-ra joan nahi
+        const href = userSettings.addMode ? "#" : "#page-t-7";
+
         const btn = $(
 
-            '<a href="#page-t-7"' +
+            '<a href="' + href + '"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
             ' data-transition="slidefade"' +
             ' style="' +
@@ -1387,6 +1404,34 @@ async function refreshIkasleak() {
 
         );
 
+        btn.on(
+            "click",
+            async function() {
+        
+                if (userSettings.addMode) {
+        
+                    await addStudentToGroupDB_P(
+                        userSettings.selectedGroup,
+                        student.id
+                    );
+        
+                    userSettings.addMode = false;
+        
+                    saveSession();
+        
+                    await refreshIkasleak();
+        
+                    return;
+                }
+        
+                userSettings.selectedStudent =
+                    student.id;
+        
+                saveSession();
+        
+            }
+        );
+
         console.log(
             "Generated HTML:"
         );
@@ -1444,6 +1489,58 @@ $(document).on(
     }
 );
 
+// Ikasle berriak taldetara gehitzeko
+
+$(document).on(
+    "vclick",
+    "#ikasle-gehitu",
+    function () {
+
+        userSettings.addMode = true;
+
+        saveSession();
+
+        refreshIkasleak();
+
+    }
+);
+
+async function getKanpokoIkasleakDB_P(groupId) {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak/" + groupId)
+        .get();
+
+    if (!queryResult.exists()) {
+
+        return [];
+
+    }
+
+    const taldea =
+        queryResult.val();
+
+    const currentMembers =
+        Object.keys(
+            taldea.kideak || {}
+        );
+
+    const allStudents =
+        await getIkasleGuztiakDB_P();
+
+    return allStudents.filter(
+
+        s =>
+        !currentMembers.includes(
+            s.id
+        )
+
+    );
+
+}
+
+
 // Orrien kargadoreak
 
 
@@ -1476,3 +1573,46 @@ $(document).on(
     "#page-t-5",
     refreshTaldeak
 );
+
+//Egindako orrian-bertako opzio tenporalak desegiten dituen atzerakako botoiak
+
+$(document).on(
+    "vclick",
+    ".btn-back",
+    function(e) {
+        if (
+            userSettings.addMode &&
+            $.mobile.activePage.attr("id") === "page-t-6"
+        ) {
+            e.preventDefault();
+            cancelAddMode();
+            return false;
+        }
+    }
+);
+
+document.addEventListener(
+    "backbutton",
+    function(e) {
+        if (
+            userSettings.addMode &&
+            $.mobile.activePage.attr("id") === "page-t-6"
+        ) {
+            e.preventDefault();
+            cancelAddMode();
+            return;
+        }
+
+        navigator.app.backHistory();
+    },
+    false
+);
+
+function cancelAddMode() {
+
+    userSettings.addMode = false;
+    $("#student-search-in-class").val("");
+    saveSession();
+    refreshIkasleak();
+
+}
