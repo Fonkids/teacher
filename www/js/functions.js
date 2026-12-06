@@ -1418,7 +1418,7 @@ async function refreshIkasleak() {
 
             '<tr>' +
 
-            '<td style="width:60px;">' +
+            '<td rowspan="2" style="width:60px; vertical-align:middle">' +
 
             '<img src="' +
             avatarUrl +
@@ -1444,7 +1444,7 @@ async function refreshIkasleak() {
                 userSettings.addMode
                 ? ''
                 :
-                '<td style="width:50px;text-align:right;">' +
+                '<td rowspan="2" style="width:50px;text-align:right;vertical-align:middle">' +
 
                 '<button ' +
 
@@ -1465,13 +1465,13 @@ async function refreshIkasleak() {
 
             '<tr>' +
 
-            '<td></td>' +
-
             '<td>' +
 
             'Puntuazioa: TBD' +
 
             '</td>' +
+
+            '<td></td>' +
 
             '</tr>' +
 
