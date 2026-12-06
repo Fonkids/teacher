@@ -590,22 +590,15 @@
     <!-- P7 -->
     <div data-role="page" id="page-t-6" data-back="#page-t-5" data-back-label="back" data-next="#page-t-5" data-next-label="save" data-next-icon="check">
         <div data-role="content">
-            <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P7</h1>
-            <p>Talde barruko ikasle-zerrenda erakutsiko da, edo, erregistratutako ikasle guztien artean iragazteko menua.</p>
-            <p><h2>LH-1 (Taldearen izena)</h2></p>
-            <span data-i18n="or">edo</span>
-            <p><h2 data-i18n="allStudents">Ikasle guztiak:</h2></p>
+            <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;" id="group-title"></h1>
 
-            <p>Botoi hau sakatuta berriz kargatuko da orri hau, baina taldearen kanpoan daudenak ere erakutsiz:</p>
-            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
-
-        <div></div>
         <div class="ui-field-contain" style="text-align: left;">
             <label for="student-search-in-class" data-i18n="searchInGroup">Bilatu ikaslea talde barruan:</label>
-            <input type="search" name="student-search-in-class" id="student-search-in-class"
-                value="" data-i18n-placeholder="studentName">
+            <input type="search" name="student-search-in-class" id="student-search-in-class" value="" data-i18n-placeholder="studentName">
+            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
         </div>
 
+            <h2 data-i18n="groupStudents"></h2>
             <div id="Student-list">
 
             </div>

@@ -1251,13 +1251,29 @@ async function refreshGalderak() {
 
 async function refreshIkasleak() {
 
-    const groupId =
-        userSettings.selectedGroup;
+    const groupId = userSettings.selectedGroup;
 
-    console.log(
-        "Loading students for group:",
-        groupId
-    );
+    const taldeak = await getTaldeakDB_P();
+
+    const taldea =
+        taldeak.find(
+            t => t.id === groupId
+        );
+
+    if (taldea) {
+
+        $("#group-title").text(
+            taldea.izena
+        );
+
+    }
+    else {
+
+        $("#group-title").text(
+            "Talde ezezaguna"
+        );
+
+    }
 
     let students;
 
