@@ -572,59 +572,85 @@
     </div>
     
     <!-- P8 -->
-    <div data-role="page" id="page-t-7" data-back="#page-t-6" data-back-label="back">
+<!-- P8 -->
+    <div data-role="page"
+        id="page-t-7"
+        data-back="#page-t-6"
+        data-back-label="back">
         <div data-role="content">
-            <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P8</h1>
-            <p>Ikasle baten informazioa</p>
-
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <h1>Ikaslearen profila</h1>
+            <div
+                style="
+                    text-align:center;
+                    margin-bottom:20px;
+                ">
+                <img id="student-avatar"
+                    src="img/default-avatar.png"
+                    alt="Ikaslea"
+                    style="
+                        width:120px;
+                        height:120px;
+                        border-radius:50%;
+                        border:2px solid #ccc;
+                        object-fit:cover;
+                    ">
+                <h2 id="student-name">
+                    Erabiltzaile Izena
+                </h2>
+                <p id="student-email"
+                style="
+                        margin-top:0;
+                        color:gray;
+                ">
+                    email@domain.tld
+                </p>
+            </div>
+            <hr/>
+            <h3>Ikaslearen informazioa</h3>
+            <table style="width:100%;">
                 <tbody>
-                <tr>
-                    <td>🚋</td>
-                    <td data-i18n="studentNameP7">Erabiltzaile Izena</td>
-                </tr>
-                <tr>
-                    <td data-i18n="totalScore">Puntuazio totala</td>
-                </tr>
-                <tr>
-                    <td data-i18n="answeredCount">Erantzundako galdera kop:</td>
-                    <td>#</td>
-                </tr>
-                <tr>
-                    <td data-i18n="correctCount">Erantzun zuzenak:</td>
-                    <td>#</td>
-                </tr>
-                <tr>
-                    <td data-i18n="mistakes">Akatsak:</td>
-                    <td>#</td>
-                </tr>
-                <tr>
-                    <td data-i18n="usedLanguage">Erabilitako hizkuntza:</td>
-                    <td>[EUS/ES]</td>
-                </tr>
-                <tr>
-                    <td data-i18n="lastUse">Azkeneko erabilera:</td>
-                    <td>2026-10-11</td>
-                </tr>
+                    <tr>
+                        <td><strong>UID:</strong></td>
+                        <td id="student-uid"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Errola:</strong></td>
+                        <td id="student-role"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hizkuntza:</strong></td>
+                        <td id="student-language"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Azken saioa:</strong></td>
+                        <td id="student-last-login"></td>
+                    </tr>
                 </tbody>
             </table>
-            
-            <div class="ui-field-contain" style="text-align: left;">
-                <label for="student-group-select" data-i18n="chooseGroup">Taldea aukeratu:</label>
-                <select name="student-group" id="student-group-select">
-                    <option value="" data-i18n="noGroup">Talderik gabe</option>
-                    <option value="2026-2027-LHA">LH1-A</option>
-                    <option value="2026-2027-LHB">LH1-B</option>
-                    <option value="2026-2027-LHD">LH1-D</option>
-                    <option value="2025-2026-LHA">LH2-A</option>
-                    <option value="2025-2026-LHB">LH2-B</option>
-                    <option value="2025-2026-LHD">LH2-D</option>
-                </select>
-            </div>
-
+            <hr/>
+            <h3>Estatistikak</h3>
+            <table style="width:100%;">
+                <tbody>
+                    <tr>
+                        <td><strong>Puntuazioa:</strong></td>
+                        <td id="student-score">TBD</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Erantzundako galderak:</strong></td>
+                        <td id="student-answered">TBD</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Zuzenak:</strong></td>
+                        <td id="student-correct">TBD</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Akatsak:</strong></td>
+                        <td id="student-mistakes">TBD</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-
     <!-- P9 -->
     <div data-role="page" id="page-t-8" data-back="#page-t-7" data-back-label="back">
         <div data-role="content">

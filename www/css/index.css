@@ -248,11 +248,7 @@ body.ui-overlay-a,
 
 /* enhanced by jQuery Mobile */
 .ui-page-theme-a .ui-input-text {
-	background: var(--white);
-	border: 3px solid var(--sky);
-	border-radius: 999px;
 	box-shadow: none;
-	margin: 0.6em auto;
 	max-width: 420px;
 }
 
@@ -264,7 +260,6 @@ body.ui-overlay-a,
 .ui-page-theme-a .ui-input-text input {
 	color: var(--ink);
 	font-size: 1.05em;
-	padding: 0.8em 1.2em;
 	min-height: 0;
 }
 

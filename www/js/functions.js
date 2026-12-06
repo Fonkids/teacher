@@ -1529,6 +1529,69 @@ async function refreshIkasleak() {
 
 }
 
+//Ikasle baten profila erakusteko osotasunean
+async function refreshStudentProfile() {
+
+    const studentId =
+        userSettings.selectedStudent;
+
+    if (!studentId)
+        return;
+
+    const student =
+        await getUserInfoDB_P(
+            studentId
+        );
+
+    $("#student-name").text(
+        student.username || "-"
+    );
+
+    $("#student-email").text(
+        student.email || "-"
+    );
+
+    $("#student-uid").text(
+        student.id || "-"
+    );
+
+    $("#student-role").text(
+        student.app_role || "-"
+    );
+
+    $("#student-language").text(
+        student.hizkuntza || "-"
+    );
+
+    $("#student-last-login").text(
+        student.lastLogin || "-"
+    );
+
+    try {
+
+        const avatarUrl =
+            await getAvatarUrl(
+                student.id,
+                "pfp.jpeg"
+            );
+
+        $("#student-avatar").attr(
+            "src",
+            avatarUrl + "?t=" + Date.now()
+        );
+
+    }
+    catch(error) {
+
+        console.log(
+            "No avatar for student",
+            student.id
+        );
+
+    }
+
+}
+
 //Ikasle bat taldetik kanporatzeko
 $(document).on(
 
@@ -1714,6 +1777,12 @@ $(document).on(
     "pageshow",
     "#page-t-5",
     refreshTaldeak
+);
+
+$(document).on(
+    "pageshow",
+    "#page-t-7",
+    refreshStudentProfile
 );
 
 //Orrien arteko trantzisioetan funtzioak deitzeko
