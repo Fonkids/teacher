@@ -594,13 +594,6 @@ async function refreshProfilePages() {
     }
 }
 
-$(document).on(
-    "pageshow",
-    "#page-t-9,#page-t-10",
-    refreshProfilePages
-);
-
-
 //ERABILTZAILE IZENA ALDATZEN
 $(document).on(
     "click",
@@ -616,6 +609,8 @@ $(document).on(
         alert("Profile saved");
     }
 );
+
+//SAIOEN HASIERA/SORRERA
 
 $(document).on(
     "vclick",
@@ -823,24 +818,337 @@ $(document).on(
     }
 );
 
-$(document).on("vclick", "#firebase-test", async function() {
+//Firebaserako proba botoia
 
-    try {
+// Firebaserako proba botoia
 
-        const uid = await signinFB_P(
-            "erlantzekaitz@gmail.com",
-            "t3l3k35"
+$(document).on(
+
+    "vclick",
+
+    "#firebase-test",
+
+    async function() {
+
+        const ariketak =
+            await getAriketakDB_P();
+
+        const grouped = {};
+
+        for (const q of ariketak) {
+
+            const parts =
+                q.id.split("_");
+
+            const activityId =
+                parts[0];  // A1, A2...
+
+            const questionId =
+                parts[1];  // g01, g02...
+
+            if (!grouped[activityId]) {
+
+                grouped[activityId] = {
+
+                    id: activityId,
+
+                    questions: new Set(),
+
+                    entries: []
+
+                };
+
+            }
+
+            grouped[activityId]
+                .questions
+                .add(questionId);
+
+            grouped[activityId]
+                .entries
+                .push(q);
+
+        }
+
+        const activities =
+            Object.values(grouped)
+                .map(a => ({
+
+                    id: a.id,
+
+                    questionCount:
+                        a.questions.size,
+
+                    entryCount:
+                        a.entries.length
+
+                }))
+                .sort((a, b) =>
+                    a.id.localeCompare(
+                        b.id,
+                        undefined,
+                        { numeric: true }
+                    )
+                );
+
+        console.log(
+            "Activities:",
+            activities
         );
 
-        console.log("LOGIN OK");
-        console.log("UID:", uid);
+        for (const a of activities) {
 
-        alert("Firebase login OK");
+            console.log(
+                `${a.id}: ${a.questionCount} galdera (${a.entryCount} hizkuntza-erregistro)`
+            );
 
-    } catch(error) {
+        }
 
-        console.error(error);
+        alert(
+            "Aurkitutako ariketak: " +
+            activities.length
+        );
 
-        alert("Firebase login failed");
     }
-});
+
+);
+
+//Firebasetik datuak lortzeko funtzio laguntzaileak
+
+async function refreshTaldeak() {
+
+    const taldeak =
+        await getTaldeakDB_P();
+
+    const myTaldeak =
+        taldeak.filter(
+            t =>
+            t.irakasleaId ===
+            userSettings.uid
+        );
+
+    console.log(myTaldeak);
+
+}
+
+// esta función si tenemos 4327894 grupos va a echar el freno madaleno porque estamos polleando los irakasleIDs uno a uno contra users en busca del username del irakasle
+// baina oraingoz dana de #telekotzil
+
+async function refreshTaldeak() {
+
+    const taldeak =
+        await getTaldeakDB_P();
+
+    const block =
+        $("#Student-group-list");
+
+    block.empty();
+
+    for (const taldea of taldeak) {
+
+        let teacherName =
+            taldea.irakasleaId;
+
+        try {
+
+            const teacher =
+                await getUserInfoDB_P(
+                    taldea.irakasleaId
+                );
+
+            teacherName =
+                teacher.username ||
+                taldea.irakasleaId;
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+        }
+
+        const memberCount =
+            Object.keys(
+                taldea.kideak || {}
+            ).length;
+
+        block.append(
+
+            '<a href="#page-t-6"' +
+            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
+            ' data-transition="slidefade"' +
+            ' style="' +
+            'padding:0;' +
+            'display:block;' +
+            'width:100%;' +
+            'margin:8px 0;' +
+            'box-sizing:border-box;' +
+            'text-decoration:none;' +
+            '">'+
+
+            '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
+
+            '<tbody>' +
+
+            '<tr>' +
+
+            '<td>' +
+            taldea.izena +
+            '</td>' +
+
+            '<td>' +
+            memberCount +
+            ' ikasle' +
+            '</td>' +
+
+            '</tr>' +
+
+            '<tr>' +
+
+            '<td colspan="2">' +
+            teacherName +
+            '</td>' +
+
+            '</tr>' +
+
+            '</tbody>' +
+
+            '</table>' +
+
+            '</a>'
+
+        );
+
+    }
+
+}
+
+async function refreshAriketak() {
+
+    const ariketak =
+        await getAriketakDB_P();
+
+    const grouped = {};
+
+    for (const q of ariketak) {
+
+        const parts =
+            q.id.split("_");
+
+        const activityId =
+            parts[0];
+
+        const questionId =
+            parts[1];
+
+        if (!grouped[activityId]) {
+
+            grouped[activityId] = {
+
+                id: activityId,
+
+                questions: new Set(),
+
+                entries: []
+
+            };
+
+        }
+
+        grouped[activityId]
+            .questions
+            .add(questionId);
+
+        grouped[activityId]
+            .entries
+            .push(q);
+
+    }
+
+    const activities =
+        Object.values(grouped)
+        .map(a => ({
+
+            id: a.id,
+
+            questionCount:
+                a.questions.size,
+
+            entryCount:
+                a.entries.length
+
+        }))
+        .sort((a, b) =>
+            a.id.localeCompare(
+                b.id,
+                undefined,
+                { numeric: true }
+            )
+        );
+
+    const block =
+        $("#lesson-list-block");
+
+    block.empty();
+
+    for (const a of activities) {
+
+        block.append(
+
+            '<a href="#page-t-3"' +
+            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
+            ' data-transition="slidefade"' +
+            ' style="' +
+            'padding:0;' +
+            'display:block;' +
+            'width:100%;' +
+            'margin:8px 0;' +
+            'box-sizing:border-box;' +
+            'text-decoration:none;' +
+            '">'+
+
+            '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
+
+            '<tr>' +
+            '<td style="padding:6px 10px;">' +
+            a.id +
+            '</td>' +
+            '</tr>' +
+
+            '<tr>' +
+            '<td style="padding:6px 10px;">' +
+            a.questionCount +
+            ' galdera' +
+            '</td>' +
+            '</tr>' +
+
+            '</table>' +
+
+            '</a>'
+
+        );
+
+    }
+
+}
+
+// Orrien kargadoreak
+
+
+$(document).on(
+    "pageshow",
+    "#page-t-9,#page-t-10",
+    refreshProfilePages
+);
+
+$(document).on(
+    "pageshow",
+    "#page-t-2",
+    refreshAriketak
+);
+
+$(document).on(
+    "pageshow",
+    "#page-t-5",
+    refreshTaldeak
+);

@@ -39,20 +39,47 @@ function nodesToRegistries(nodes) {
 	return registries;
 }
 
-async function getLessonsDB_P() {
-	console.log("getAllRegistriesFromTable_P table: lessons");
+async function getAriketakDB_P() {
 
-	var queryResult = await dbRef.child("lessons").get();
+    const queryResult =
+        await dbRef
+        .child("ariketak")
+        .get();
 
-	var registries = [];
-	if (queryResult.exists()) {
-		var nodes = queryResult.val();
-		registries = nodesToRegistries(nodes, registries);
-	}
+    let registries = [];
 
-	console.log("	registries: " + JSON.stringify(registries, null, "\t\t"));
+    if (queryResult.exists()) {
 
-	return registries;
+        const nodes =
+            queryResult.val();
+
+        registries =
+            nodesToRegistries(nodes);
+
+    }
+
+    return registries;
+}
+
+async function getTaldeakDB_P() {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak")
+        .get();
+
+    let registries = [];
+
+    if (queryResult.exists()) {
+
+        registries =
+            nodesToRegistries(
+                queryResult.val()
+            );
+
+    }
+
+    return registries;
 }
 
 async function insertNewUserDB_P(pk, nodeData) {
