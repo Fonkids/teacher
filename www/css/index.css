@@ -162,6 +162,28 @@ body.ui-overlay-a,
 	box-shadow: 0 1px 0 var(--btn-dark) !important;
 }
 
+/*Scary buttons oooOOOOooOOOo spooky :O*/
+#delete-group {
+    background-color: var(--coral) !important;
+    border-color: var(--coral-dark) !important;
+    color: white !important;
+	box-shadow: 0 5px 0 var(--coral-dark) !important;
+}
+
+.kick-student {
+    background-color: var(--coral) !important;
+    border: 2px solid var(--coral-dark) !important;
+    color: white !important;
+    box-shadow: 0 3px 0 var(--coral-dark) !important;
+    border-radius: 50% !important;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    min-width: 32px;
+    line-height: 24px;
+    font-weight: bold;
+}
+
 /* icon bubbles inside buttons (arrows, camera...) */
 .ui-page-theme-a .ui-btn-icon-left:not([for]):after,
 .ui-page-theme-a .ui-btn-icon-right:not([for]):after,

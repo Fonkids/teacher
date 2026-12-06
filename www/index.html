@@ -155,36 +155,6 @@
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P4</h1>
             <p>Ariketa bat editatu edo sortzeko pantaila.</p>
         
-            <form>
-                <fieldset data-role="controlgroup">
-                    <legend data-i18n="allowedGroups">Baimendutako ikasle taldeak:</legend>
-                    <label for="g1">
-                        <input type="checkbox" name="g1" id="g1" value="1">
-                        LH 1-A
-                    </label>
-                    <label for="g2">
-                        <input type="checkbox" name="g2" id="g2" value="2">
-                        LH 1-B
-                    </label>
-                    <label for="g3">
-                        <input type="checkbox" name="g3" id="g3" value="3">
-                        LH 1-D
-                    </label>
-                    <label for="g4">
-                        <input type="checkbox" name="g4" id="g4" value="4">
-                        LH 2-A
-                    </label>
-                    <label for="g5">
-                        <input type="checkbox" name="g5" id="g5" value="5">
-                        LH 2-B
-                    </label>
-                    <label for="g6">
-                        <input type="checkbox" name="g6" id="g6" value="6">
-                        LH 2-D
-                    </label>
-                </fieldset>
-            </form>
-
             <div id="question-list-block">
                 
             </div>       
@@ -575,7 +545,8 @@
     <!-- P7 -->
     <div data-role="page" id="page-t-6" data-back="#page-t-5" data-back-label="back" data-next="#page-t-5" data-next-label="save" data-next-icon="check">
         <div data-role="content">
-            <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;" id="group-title"></h1>
+            <!-- <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;" id="group-title"></h1> -->
+            <input type="text" id="group-title" placeholder="Taldearen izena">
 
         <div class="ui-field-contain" style="text-align: left;">
             <label for="student-search-in-class" data-i18n="searchInGroup">Bilatu ikaslea talde barruan:</label>
@@ -590,7 +561,14 @@
 
             </div>
 
+            <a href="#"
+                id="delete-group"
+                class="ui-btn ui-icon-delete ui-btn-icon-left"
+                data-i18n="deleteGroup">
+            </a>
+
         </div>
+
     </div>
     
     <!-- P8 -->

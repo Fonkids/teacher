@@ -267,3 +267,74 @@ async function addStudentToGroupDB_P(
         .set(true);
 
 }
+
+async function removeStudentFromGroupDB_P(
+    groupId,
+    studentId
+) {
+
+    await dbRef
+        .child(
+            "taldeak/" +
+            groupId +
+            "/kideak/" +
+            studentId
+        )
+        .remove();
+
+}
+
+async function insertNewGroupDB_P(irakasleaId) {
+
+    const nodeData = {
+
+        izena: "Talde berria / Grupo Nuevo",
+
+        ikasturtea: "2026-2027",
+
+        irakasleaId: irakasleaId,
+
+        kideak: {}
+
+    };
+
+    const pk =
+        await dbRef
+            .child("taldeak")
+            .push(nodeData)
+            .key;
+
+    return nodeToRegistry(
+        pk,
+        nodeData
+    );
+
+}
+
+async function deleteGroupDB_P(groupId) {
+
+    console.log(
+        "deleteGroupDB_P:",
+        groupId
+    );
+
+    await dbRef
+        .child(
+            "taldeak/" + groupId
+        )
+        .remove();
+
+}
+
+async function updateGroupDB_P(
+    pk,
+    changes
+) {
+
+    await dbRef
+        .child(
+            "taldeak/" + pk
+        )
+        .update(changes);
+
+}

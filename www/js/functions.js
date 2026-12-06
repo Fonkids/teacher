@@ -1249,6 +1249,49 @@ async function refreshGalderak() {
 
 }
 
+//Talde-izena aldatzeko
+$(document).on(
+    "change",
+    "#group-title",
+    async function() {
+
+        const newName =
+            $(this).val()
+            .trim();
+
+        if (!newName)
+            return;
+
+        try {
+
+            await updateGroupDB_P(
+
+                userSettings.selectedGroup,
+
+                {
+                    izena:
+                        newName
+                }
+
+            );
+
+            console.log(
+                "Group renamed:",
+                newName
+            );
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+        }
+
+    }
+);
+
+//Ikasle-zerrendak kudeatzeko
+
 async function refreshIkasleak() {
 
     const groupId = userSettings.selectedGroup;
@@ -1262,14 +1305,14 @@ async function refreshIkasleak() {
 
     if (taldea) {
 
-        $("#group-title").text(
+        $("#group-title").val(
             taldea.izena
         );
 
     }
     else {
 
-        $("#group-title").text(
+        $("#group-title").val(
             "Talde ezezaguna"
         );
 
@@ -1279,18 +1322,17 @@ async function refreshIkasleak() {
 
     if (userSettings.addMode) {
     
-        students =
-            await getKanpokoIkasleakDB_P(
-                groupId
-            );
+        $("#ikasleGuztiak").show();
+        $("#taldekoIkasleak").hide();
+        $("#ikasle-gehitu").addClass("ui-disabled");
+        students = await getKanpokoIkasleakDB_P(groupId);
     
     }
     else {
-    
-        students =
-            await getIkasleakTaldeArabera(
-                groupId
-            );
+        $("#ikasleGuztiak").hide();
+        $("#taldekoIkasleak").show();
+        $("#ikasle-gehitu").removeClass("ui-disabled");
+        students = await getIkasleakTaldeArabera(groupId);
     
     }
 
@@ -1398,6 +1440,27 @@ async function refreshIkasleak() {
 
             '</td>' +
 
+            (
+                userSettings.addMode
+                ? ''
+                :
+                '<td style="width:50px;text-align:right;">' +
+
+                '<button ' +
+
+                'class="kick-student" ' +
+
+                'data-student-id="' + student.id + '" ' +
+
+                'data-student-name="' + (student.username || "") + '">' +
+
+                '✖' +
+
+                '</button>' +
+
+                '</td>'
+            ) +
+
             '</tr>' +
 
             '<tr>' +
@@ -1465,6 +1528,65 @@ async function refreshIkasleak() {
     );
 
 }
+
+//Ikasle bat taldetik kanporatzeko
+$(document).on(
+
+    "click",
+
+    ".kick-student",
+
+    async function(e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const studentId =
+            $(this).data("student-id");
+
+        const studentName =
+            $(this).data("student-name");
+
+        if (
+
+            !confirm(
+                studentName +
+                " taldetik kendu?"
+            )
+
+        ) {
+
+            return;
+
+        }
+
+        try {
+
+            await removeStudentFromGroupDB_P(
+
+                userSettings.selectedGroup,
+
+                studentId
+
+            );
+
+            await refreshIkasleak();
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+            alert(
+                "Ezin izan da ikaslea kendu"
+            );
+
+        }
+
+    }
+
+);
+
 
 //Ikasle zerrendan bilatzeko
 
@@ -1592,6 +1714,104 @@ $(document).on(
     "pageshow",
     "#page-t-5",
     refreshTaldeak
+);
+
+//Orrien arteko trantzisioetan funtzioak deitzeko
+
+$(document).on(
+    "vclick",
+    ".btn-next",
+    async function() {
+
+        //P6-ren hurrengoa botoiak talde bat sortzen du!
+        if (
+            $.mobile.activePage.attr("id")
+            === "page-t-5"
+        ) {
+
+            const taldea =
+                await insertNewGroupDB_P(
+                    userSettings.uid
+                );
+
+            userSettings.selectedGroup =
+                taldea.id;
+
+            saveSession();
+
+        }
+
+    }
+);
+
+//Zabaldutako taldea ezabatzeko
+
+$(document).on(
+
+    "vclick",
+
+    "#delete-group",
+
+    async function(e) {
+
+        e.preventDefault();
+
+        const groupName =
+            $("#group-title").val();
+
+        const answer =
+            prompt(
+                '"' +
+                groupName +
+                '" idatzi taldea ezabatzeko'
+            );
+
+        if (
+            answer !== groupName
+        ) {
+
+            alert(
+                "Taldea EZ da ezabatu"
+            );
+
+            return;
+
+        }
+
+        try {
+
+            await deleteGroupDB_P(
+
+                userSettings.selectedGroup
+
+            );
+
+            userSettings.selectedGroup =
+                null;
+
+            saveSession();
+
+            alert(
+                "Taldea ezabatu da"
+            );
+
+            $.mobile.changePage(
+                "#page-t-5"
+            );
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+            alert(
+                "Errorea taldea ezabatzean"
+            );
+
+        }
+
+    }
+
 );
 
 //Egindako orrian-bertako opzio tenporalak desegiten dituen atzerakako botoiak
