@@ -1405,6 +1405,45 @@ async function refreshIkasleak() {
 
 }
 
+//Ikasle zerrendan bilatzeko
+
+$(document).on(
+    "input keyup",
+    "#student-search-in-class",
+    function () {
+
+        const filter =
+            $(this)
+            .val()
+            .toLowerCase();
+
+        console.log(
+            "Search filter:",
+            filter
+        );
+
+        $("#Student-list a").each(function () {
+
+            const text =
+                $(this)
+                .text()
+                .toLowerCase();
+
+            const match =
+                text.includes(filter);
+
+            console.log(
+                text,
+                match
+            );
+
+            $(this).toggle(match);
+
+        });
+
+    }
+);
+
 // Orrien kargadoreak
 
 
