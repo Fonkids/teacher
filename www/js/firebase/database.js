@@ -61,6 +61,22 @@ async function getAriketakDB_P() {
     return registries;
 }
 
+async function getGalderakAriketarenArabera(activityId) {
+
+    const ariketak =
+        await getAriketakDB_P();
+
+    return ariketak.filter(q => {
+
+        const parts =
+            q.id.split("_");
+
+        return parts[0] === activityId;
+
+    });
+
+}
+
 async function getTaldeakDB_P() {
 
     const queryResult =
@@ -80,6 +96,42 @@ async function getTaldeakDB_P() {
     }
 
     return registries;
+}
+
+async function getIkasleakTaldeArabera(groupId) {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak/" + groupId)
+        .get();
+
+    if (!queryResult.exists()) {
+
+        return [];
+
+    }
+
+    const taldea =
+        queryResult.val();
+
+    const memberIds =
+        Object.keys(
+            taldea.kideak || {}
+        );
+
+    const students = [];
+
+    for (const uid of memberIds) {
+
+        const user =
+            await getUserInfoDB_P(uid);
+
+        students.push(user);
+
+    }
+
+    return students;
+
 }
 
 async function insertNewUserDB_P(pk, nodeData) {

@@ -972,7 +972,7 @@ async function refreshTaldeak() {
                 taldea.kideak || {}
             ).length;
 
-        block.append(
+        const btn = $(
 
             '<a href="#page-t-6"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
@@ -985,39 +985,55 @@ async function refreshTaldeak() {
             'box-sizing:border-box;' +
             'text-decoration:none;' +
             '">'+
-
+        
             '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
-
+        
             '<tbody>' +
-
+        
             '<tr>' +
-
+        
             '<td>' +
             taldea.izena +
             '</td>' +
-
+        
             '<td>' +
             memberCount +
             ' ikasle' +
             '</td>' +
-
+        
             '</tr>' +
-
+        
             '<tr>' +
-
+        
             '<td colspan="2">' +
-            teacherName +
+            "Irakaslea:" + teacherName +
             '</td>' +
-
+        
             '</tr>' +
-
+        
             '</tbody>' +
-
+        
             '</table>' +
-
+        
             '</a>'
-
+        
         );
+        
+        btn.on("click", function() {
+        
+            userSettings.selectedGroup =
+                taldea.id;
+        
+            saveSession();
+        
+            console.log(
+                "Selected group:",
+                taldea.id
+            );
+        
+        });
+        
+        block.append(btn);
 
     }
 
@@ -1093,7 +1109,7 @@ async function refreshAriketak() {
 
     for (const a of activities) {
 
-        block.append(
+        const btn = $(
 
             '<a href="#page-t-3"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
@@ -1128,7 +1144,264 @@ async function refreshAriketak() {
 
         );
 
+        btn.on("click", function() {
+
+            userSettings.selectedActivity =
+                a.id;
+        
+            saveSession();
+        
+            console.log(
+                "Klikatutako ariketa:",
+                a.id
+            );
+        
+        });
+
+        block.append(btn);
+
     }
+
+}
+
+async function refreshGalderak() {
+
+    console.log(
+        "selectedActivity:",
+        userSettings.selectedActivity
+    );
+
+    const activityId =
+        userSettings.selectedActivity;
+
+    const questions =
+        await getGalderakAriketarenArabera(
+            activityId
+        );
+
+    const block =
+        $("#question-list-block");
+
+    block.empty();
+
+    const grouped = {};
+
+    for (const q of questions) {
+
+        const parts =
+            q.id.split("_");
+
+        const questionId =
+            parts[1];
+
+        if (!grouped[questionId]) {
+
+            grouped[questionId] = [];
+
+        }
+
+        grouped[questionId].push(q);
+
+    }
+
+    const uniqueQuestions =
+        Object.keys(grouped)
+        .sort();
+
+    for (const qId of uniqueQuestions) {
+
+        block.append(
+
+            '<a href="#page-t-4"' +
+            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
+            ' data-transition="slidefade"' +
+            ' style="' +
+            'padding:0;' +
+            'display:block;' +
+            'width:100%;' +
+            'margin:8px 0;' +
+            'box-sizing:border-box;' +
+            'text-decoration:none;' +
+            '">'+
+
+            '<table style="width:100%; text-align:left;">' +
+
+            '<tr>' +
+            '<td>' +
+            qId +
+            '</td>' +
+            '</tr>' +
+
+            '<tr>' +
+            '<td>' +
+            grouped[qId].length +
+            ' hizkuntza' +
+            '</td>' +
+            '</tr>' +
+
+            '</table>' +
+
+            '</a>'
+
+        );
+
+    }
+
+}
+
+async function refreshIkasleak() {
+
+    const groupId =
+        userSettings.selectedGroup;
+
+    console.log(
+        "Loading students for group:",
+        groupId
+    );
+
+    const students =
+        await getIkasleakTaldeArabera(
+            groupId
+        );
+
+    console.log(
+        "Students returned:",
+        students
+    );
+
+    const block =
+        $("#Student-list");
+
+    block.empty();
+
+    for (const student of students) {
+
+        console.log(
+            "Rendering student:",
+            student
+        );
+
+        console.log(
+            "Student ID:",
+            student.id
+        );
+
+        console.log(
+            "Student username:",
+            student.username
+        );
+
+        console.log(
+            "Student pfp:",
+            student.pfp
+        );
+
+        let avatarUrl =
+            "img/default-avatar.png";
+
+        try {
+
+            avatarUrl =
+                await getAvatarUrl(
+                    student.id,
+                    "pfp.jpeg"
+                );
+
+            console.log(
+                "Avatar URL:",
+                avatarUrl
+            );
+
+        }
+        catch(error) {
+
+            console.error(
+                "Avatar fetch failed:",
+                student.id,
+                error
+            );
+
+        }
+
+        const btn = $(
+
+            '<a href="#page-t-7"' +
+            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
+            ' data-transition="slidefade"' +
+            ' style="' +
+            'padding:0;' +
+            'display:block;' +
+            'width:100%;' +
+            'margin:8px 0;' +
+            'box-sizing:border-box;' +
+            'text-decoration:none;' +
+            '">'+
+
+            '<table style="width:100%; border-collapse:collapse;">' +
+
+            '<tbody>' +
+
+            '<tr>' +
+
+            '<td style="width:60px;">' +
+
+            '<img src="' +
+            avatarUrl +
+            '" ' +
+
+            'style="' +
+            'width:48px;' +
+            'height:48px;' +
+            'border-radius:50%;' +
+            'object-fit:cover;' +
+            'border:1px solid #ccc;' +
+            '">' +
+
+            '</td>' +
+
+            '<td>' +
+
+            (student.username || "ALIASIK EZ DU!!") +
+
+            '</td>' +
+
+            '</tr>' +
+
+            '<tr>' +
+
+            '<td></td>' +
+
+            '<td>' +
+
+            'Puntuazioa: TBD' +
+
+            '</td>' +
+
+            '</tr>' +
+
+            '</tbody>' +
+
+            '</table>' +
+
+            '</a>'
+
+        );
+
+        console.log(
+            "Generated HTML:"
+        );
+
+        console.log(
+            btn[0].outerHTML
+        );
+
+        block.append(btn);
+
+    }
+
+    console.log(
+        "Student list rendered."
+    );
 
 }
 
@@ -1143,8 +1416,20 @@ $(document).on(
 
 $(document).on(
     "pageshow",
+    "#page-t-6",
+    refreshIkasleak
+);
+
+$(document).on(
+    "pageshow",
     "#page-t-2",
     refreshAriketak
+);
+
+$(document).on(
+    "pageshow",
+    "#page-t-3",
+    refreshGalderak
 );
 
 $(document).on(
