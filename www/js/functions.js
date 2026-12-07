@@ -157,7 +157,29 @@ function updateExerciseForm(type) {
     if (type === "multiple-choice") updateAnswerButtons();
 }
 
-$(document).on("change", "#statement-type-select, #answer-type-select", updateExerciseForm);
+$(document).on(
+    "change",
+    "#statement-type-select, #answer-type-select",
+    function() {
+
+        if ($("#answers-block").is(":visible")) {
+
+            const answer =
+                $("#answer-type-select").val();
+
+            $("#answers-block .answer-text")
+                .toggle(answer === "text");
+
+            $("#answers-block .answer-audio")
+                .toggle(answer === "audio");
+
+            $("#answers-block .answer-image")
+                .toggle(answer === "image");
+
+        }
+
+    }
+);
 
 $(document).on(
     "change",
@@ -1891,6 +1913,28 @@ async function refreshGalderaEditor() {
 	updateGalderaForm();
 
 	// 4. Erantzunak motaren arabera
+
+    console.log(
+        "typeof erantzunak",
+        typeof v.erantzunak
+    );
+    
+    console.log(
+        "Array?",
+        Array.isArray(v.erantzunak)
+    );
+    
+    console.log(
+        "Raw erantzunak:",
+        v.erantzunak
+    );
+
+    let answers = v.erantzunak || [];
+
+    if (!Array.isArray(answers)) {
+        answers = [answers];
+    }
+
 	if (mota === "mp") {
 		P5_fillMp(v.erantzunak || []);
 	}
@@ -1990,38 +2034,90 @@ function P5_fillSoup(answers) {
 // --- Lotu (lt): galdera = 1. bikotearen ezkerrekoa, erantzunak[0] = eskuinekoa ---
 function P5_fillJoin(galdera, answers) {
 
-	const $rows = $("#join-block .join-row");
+    const $rows =
+        $("#join-block .join-row");
 
-	$rows.find("input[type=text]").val("");
-	$rows.find("input[type=file]").val("").removeData("existingUrl");
+    $rows.find("input[type=text]").val("");
 
-	// 1. bikotea dagoen datu bakarra (galdera bakoitzak bikote 1)
-	const $row1 = $rows.eq(0);
-	const left = galdera || {};
-	const right = answers[0] || {};
+    $rows.find("input[type=file]")
+        .val("")
+        .removeData("existingUrl");
 
-	// HTML-ean klaseak erabiltzen dira (ID bakarrak ez), beraz errenkadaren arabera atzitzen da
-	$row1.find(".join-left-text").val(left.formatua === "testua" ? (left.edukia || "") : "");
-	if (left.irudia) {
-		$row1.find(".join-left-image").data("existingUrl", left.irudia);
-	}
+    const $row1 =
+        $rows.eq(0);
 
-	$row1.find(".join-right-text").val(right.edukia || "");
-	if (right.irudia) {
-		$row1.find(".join-right-image").data("existingUrl", right.irudia);
-	}
+    const left =
+        galdera || {};
+
+    const right =
+        answers[0] || {};
+
+    // TEXTS
+
+    $row1.find(".join-left-text")
+         .val(left.edukia || "");
+
+    $row1.find(".join-right-text")
+         .val(right.edukia || "");
+
+    // IMAGES
+
+    if (left.irudia) {
+
+        $row1.find(".join-left-image")
+             .data("existingUrl", left.irudia);
+
+        $row1.find(".join-left-preview")
+             .attr("src", left.irudia.replace(/^\[/, ""))
+             .show();
+
+    }
+
+    if (right.irudia) {
+
+        $row1.find(".join-right-image")
+             .data("existingUrl", right.irudia);
+
+        $row1.find(".join-right-preview")
+             .attr("src", right.irudia.replace(/^\[/, ""))
+             .show();
+
+    }
+
+    console.log(
+        "Loaded join pair:",
+        left,
+        right
+    );
+
 }
 
 // --- Klasifikazioa (ah): 8 erantzun ordenan, 2 talde bakoitzeko ---
 function P5_fillClassify(answers) {
 
-	const $words = $("#classify-block .classify-word").val("");
+    const $words =
+        $("#classify-block .classify-word");
 
-	answers.forEach(function (a, i) {
-		if (i < $words.length) {
-			$words.eq(i).val(a.edukia || "");
-		}
-	});
+    $words.val("");
+
+    answers.forEach(function(a, i) {
+
+        if (i < $words.length) {
+
+            $words.eq(i)
+                .val(a.edukia || "");
+
+        }
+
+    });
+
+    console.log(
+        "Classify loaded:",
+        $words.map(function() {
+            return $(this).val();
+        }).get()
+    );
+
 }
 
 // Dekorazio translator-a
