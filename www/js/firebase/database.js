@@ -40,27 +40,22 @@ function nodesToRegistries(nodes) {
 }
 
 async function getAriketakDB_P() {
-
-    const queryResult =
-        await dbRef
-            .child("ariketak")
-            .get();
-
-    if (!queryResult.exists()) {
-        return [];
-    }
-
-    const nodes =
-        queryResult.val();
+    const snap = await dbRef.child("ariketak").get();
+    if (!snap.exists()) return [];
+    const nodes = snap.val();
 
     return Object.keys(nodes)
-        .map(id => ({
-            id: id,
-            questionCount:
-                Object.keys(
-                    nodes[id]
-                ).length
-        }));
+        .filter(id => nodes[id] && typeof nodes[id] === "object")
+        .map(id => {
+            const a = nodes[id];
+            return {
+                id: id,
+                izena: typeof a.izena === "string" ? a.izena : "",
+                questionCount: Object.keys(a)
+                    .filter(k => a[k] && typeof a[k] === "object").length
+            };
+        })
+        .sort((x, y) => x.id.localeCompare(y.id, undefined, { numeric: true }));
 }
 
 async function updateAriketaDB_P(
@@ -78,25 +73,13 @@ async function updateAriketaDB_P(
 }
 
 async function getGalderakDB_P(activityId) {
-    const queryResult =
-        await dbRef
-            .child(
-                "ariketak/" +
-                activityId
-            )
-            .get();
+    const snap = await dbRef.child("ariketak/" + activityId).get();
+    if (!snap.exists()) return [];
+    const nodes = snap.val();
 
-    if (!queryResult.exists()) {
-        return [];
-    }
-
-    const nodes = queryResult.val();
     return Object.keys(nodes)
-        .map(id => ({
-            id: id,
-            versions:
-                nodes[id]
-        }));
+        .filter(id => nodes[id] && typeof nodes[id] === "object")
+        .map(id => ({ id: id, versions: nodes[id] }));
 }
 
 async function getGalderaDB_P(
@@ -472,4 +455,28 @@ async function updateGroupDB_P(
         )
         .update(changes);
 
+}
+
+async function insertNewActivityDB_P(izena) {
+    const snap = await dbRef.child("ariketak").get();
+    let max = 0;
+
+    if (snap.exists()) {
+        Object.keys(snap.val()).forEach(function (id) {
+            const m = id.match(/^A(\d+)$/);
+            if (m) max = Math.max(max, parseInt(m[1], 10));
+        });
+    }
+
+    const activityId = "A" + (max + 1);
+
+    await dbRef.child("ariketak/" + activityId).set({
+        izena: izena || "Ariketa berria / Ejercicio nuevo"
+    });
+
+    return activityId;
+}
+
+async function deleteAriketaDB_P(activityId) {
+    await dbRef.child("ariketak/" + activityId).remove();
 }

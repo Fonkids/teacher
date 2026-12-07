@@ -1913,13 +1913,24 @@ async function refreshGalderaEditor() {
 		P5_setRecorderSrc($("#statement-audio .audio-recorder"), null);
 	}
 
-	// 3. Galdera (prompta): hitza / audioa / irudia
+	// 3. Galdera: solo el tipo elegido
 	const g = v.galdera || {};
-	const gIsAudio = g.formatua === "audioa" || P5_isAudioUrl(g.edukia);
+	const gAudioUrl = g.audioa || (P5_isAudioUrl(g.edukia) ? g.edukia : null);
+	const gIsAudio = !!gAudioUrl;
+	const gIsImage = !gIsAudio && g.formatua === "irudia";
 
-	$("#galdera-text").val(gIsAudio ? "" : (g.edukia || ""));
-	P5_setRecorderSrc($("#galdera-audio-recorder"), gIsAudio ? g.edukia : null);
+	P5_setSelect("#galdera-type-select", gIsAudio ? "audio" : (gIsImage ? "image" : "text"));
+	$("#galdera-text").val(gIsAudio || gIsImage ? "" : (g.edukia || ""));
+	P5_setRecorderSrc($("#galdera-audio-recorder"), gIsAudio ? gAudioUrl : null);
 	$("#galdera-irudia").val("").data("existingUrl", g.irudia || null);
+
+	if (g.irudia) {
+		$("#galdera-irudia-preview").attr("src", g.irudia).show();
+	} else {
+		$("#galdera-irudia-preview").attr("src", "").hide();
+	}
+
+	updateGalderaForm();
 
 	// 4. Erantzunak motaren arabera
 	if (mota === "mp") {
@@ -2077,25 +2088,26 @@ async function saveGalderaP5() {
 		}
 	}
 
-	// Galdera (prompta): audioa > testua (+irudia) > irudia
-	const gUrl =
-		await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
-
-	const gText = $("#galdera-text").val().trim();
-	const gImg =
-		await P5_flushImageInput($("#galdera-irudia"), "galdera");
-
+	// Galdera: solo el tipo elegido
+	const gType = $("#galdera-type-select").val();
 	let galdera = null;
 
-	if (gUrl) {
-		galdera = { edukia: gUrl, formatua: "audioa" };
+	if (gType === "audio") {
+		const gUrl = await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
+		if (gUrl) galdera = { edukia: gUrl, formatua: "audioa" };
 	}
-	else if (gText) {
-		galdera = { edukia: gText, formatua: "testua" };
-		if (gImg) galdera.irudia = gImg;
+	else if (gType === "image") {
+		const gImg = await P5_flushImageInput($("#galdera-irudia"), "galdera");
+		if (gImg) galdera = { edukia: "", formatua: "irudia", irudia: gImg };
 	}
-	else if (gImg) {
-		galdera = { edukia: "", formatua: "irudia", irudia: gImg };
+	else {
+		const gText = $("#galdera-text").val().trim();
+		if (gText) galdera = { edukia: gText, formatua: "testua" };
+	}
+
+	if (mota === "mp" && !galdera) {
+		alert("Bete galdera: testua, audioa edo irudia.");
+		return false;
 	}
 
 	// Erantzunak motaren arabera
@@ -2373,4 +2385,59 @@ $(document).on("vclick", "#remove-question", async function (e) {
 		console.error(error);
 		alert("Errorea ezabatzean");
 	}
+});
+
+function P5_setSelect(sel, value) {
+    const $s = $(sel).val(value);
+    try { $s.selectmenu("refresh"); } catch (e) {}
+}
+
+function updateGalderaForm() {
+    const t = $("#galdera-type-select").val();
+    $("#galdera-text-wrap").toggle(t === "text");
+    $("#galdera-audio-wrap").toggle(t === "audio");
+    $("#galdera-image-wrap").toggle(t === "image");
+}
+
+$(document).on("change", "#galdera-type-select", updateGalderaForm);
+$(document).on("pagecreate", "#page-t-4", updateGalderaForm);
+
+// vista previa de la imagen elegida
+$(document).on("change", "#galdera-irudia", function () {
+    const f = this.files && this.files[0];
+    if (f) {
+        $("#galdera-irudia-preview").attr("src", URL.createObjectURL(f)).show();
+    }
+});
+
+$(document).on("vclick", ".btn-next", async function (e) {
+
+    const page = $.mobile.activePage.attr("id");
+
+    if (page === "page-t-2") {          // P3: ariketa berria
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+            userSettings.selectedActivity = await insertNewActivityDB_P();
+            userSettings.selectedQuestion = null;
+            saveSession();
+            $.mobile.changePage("#page-t-3", { transition: "slidefade" });
+        } catch (error) {
+            console.error(error);
+            alert("Ezin izan da ariketa sortu:\n" + (error.code || error.message));
+        }
+    }
+    else if (page === "page-t-3") {     // P4: galdera berria
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+            userSettings.selectedQuestion =
+                await insertNewQuestionDB_P(userSettings.selectedActivity);
+            saveSession();
+            $.mobile.changePage("#page-t-4", { transition: "slidefade" });
+        } catch (error) {
+            console.error(error);
+            alert("Ezin izan da galdera sortu:\n" + (error.code || error.message));
+        }
+    }
 });

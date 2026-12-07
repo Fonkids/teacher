@@ -217,18 +217,22 @@
 
             <div id="galdera-block">
 
-                <label for="galdera-text">
-                    Galderaren testua:
-                </label>
-
-                <input
-                    type="text"
-                    id="galdera-text">
-
-                <label>
-                    Galderaren audioa:
-                </label>
-
+                <div class="ui-field-contain">
+                    <label for="galdera-type-select">Galdera mota:</label>
+                    <select id="galdera-type-select">
+                        <option value="text" data-i18n="typeText">Testua</option>
+                        <option value="audio" data-i18n="typeAudio">Audioa</option>
+                        <option value="image" data-i18n="typeImage">Irudia</option>
+                    </select>
+                </div>
+            
+                <div id="galdera-text-wrap">
+                    <label for="galdera-text">Galderaren testua:</label>
+                    <input type="text" id="galdera-text">
+                </div>
+            
+                <div id="galdera-audio-wrap" style="display:none;">
+                    <label>Galderaren audioa:</label>
                 <div
                     id="galdera-audio-recorder"
                     class="audio-recorder">
@@ -266,17 +270,15 @@
 
                 </div>
 
-                <label for="galdera-irudia">
-                    Galderaren irudia:
-                </label>
-
-                <input
-                    type="file"
-                    id="galdera-irudia"
-                    accept="image/*">
-
+                <div id="galdera-image-wrap" style="display:none;">
+                    <label for="galdera-irudia">Galderaren irudia:</label>
+                    <input type="file" id="galdera-irudia" accept="image/*">
+                    <img id="galdera-irudia-preview" alt=""
+                         style="display:none; max-width:100%; margin-top:10px;">
+                </div>
+            
             </div>
-
+        
             <div class="ui-field-contain" id="answer-type-container">
                 <label for="answer-type-select" data-i18n="answers">Erantzunak:</label>
                 <select name="answer-type" id="answer-type-select">
