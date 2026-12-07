@@ -211,6 +211,72 @@
                 </div>
             </div>
 
+            <hr>
+
+            <h3>Galdera</h3>
+
+            <div id="galdera-block">
+
+                <label for="galdera-text">
+                    Galderaren testua:
+                </label>
+
+                <input
+                    type="text"
+                    id="galdera-text">
+
+                <label>
+                    Galderaren audioa:
+                </label>
+
+                <div
+                    id="galdera-audio-recorder"
+                    class="audio-recorder">
+
+                    <button
+                        type="button"
+                        class="btn-rec-start">
+
+                        Grabazioa hasi
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-rec-stop"
+                        disabled>
+
+                        Grabazioa gelditu
+
+                    </button>
+
+                    <p class="rec-file-name"></p>
+
+                    <audio
+                        class="rec-player"
+                        controls
+                        style="display:none">
+
+                        <source
+                            class="rec-source"
+                            src=""
+                            type="audio/aac">
+
+                    </audio>
+
+                </div>
+
+                <label for="galdera-irudia">
+                    Galderaren irudia:
+                </label>
+
+                <input
+                    type="file"
+                    id="galdera-irudia"
+                    accept="image/*">
+
+            </div>
+
             <div class="ui-field-contain" id="answer-type-container">
                 <label for="answer-type-select" data-i18n="answers">Erantzunak:</label>
                 <select name="answer-type" id="answer-type-select">

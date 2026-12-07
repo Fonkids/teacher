@@ -99,17 +99,121 @@ async function getGalderakDB_P(activityId) {
         }));
 }
 
-async function getGalderaDB_P(activityId, questionId) {
-    const snap = await dbRef.child(`ariketak/${activityId}/${questionId}`).get();
-    return snap.exists() ? snap.val() : {};
+async function getGalderaDB_P(
+    activityId,
+    questionId
+) {
+
+    const queryResult =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId +
+                "/" +
+                questionId
+            )
+            .get();
+
+    if (!queryResult.exists()) {
+
+        return {};
+
+    }
+
+    return queryResult.val();
+
 }
 
-async function saveGalderaVersionDB_P(activityId, questionId, lang, data) {
-    await dbRef.child(`ariketak/${activityId}/${questionId}/${lang}`).set(data);
+async function saveGalderaVersionDB_P(
+    activityId,
+    questionId,
+    language,
+    version
+) {
+
+    console.log(
+        "saveGalderaVersionDB_P:",
+        activityId,
+        questionId,
+        language
+    );
+
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId +
+            "/" +
+            questionId +
+            "/" +
+            language
+        )
+        .set(version);
+}
+
+async function insertNewQuestionDB_P(
+    activityId
+) {
+
+    const activity =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId
+            )
+            .get();
+
+    let nextNumber = 1;
+    if (activity.exists()) {
+        const ids =
+            Object.keys(
+                activity.val()
+            );
+        const nums =
+            ids
+            .map(id =>
+                parseInt(
+                    id.replace(
+                        "g",
+                        ""
+                    ),
+                    10
+                )
+            )
+            .filter(
+                n => !isNaN(n)
+            );
+        if (nums.length) {
+            nextNumber =
+                Math.max(...nums) + 1;
+        }
+    }
+    const questionId =
+        "g" +
+        String(nextNumber)
+            .padStart(2, "0");
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId +
+            "/" +
+            questionId
+        )
+        .set({
+            eu: {
+                mota: "mp",
+                enuntziatua: "",
+                erantzunak: []
+            },
+            es: {
+                mota: "mp",
+                enuntziatua: "",
+                erantzunak: []
+            }
+        });
+    return questionId;
 }
 
 async function getTaldeakDB_P() {
-
     const queryResult =
         await dbRef
         .child("taldeak")
