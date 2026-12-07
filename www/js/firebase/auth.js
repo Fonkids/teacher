@@ -38,6 +38,18 @@ async function signinFB_P(email, password) {
   return authUser.user.uid;
 }
 
+async function getCurrentFirebaseUid_P() {
+    return new Promise(resolve => {
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                resolve(user.uid);
+            } else {
+                resolve(null);
+            }
+        });
+    });
+}
+
 async function signoutFB_P() {
 	await auth.signOut();
   //console.log("user out!");

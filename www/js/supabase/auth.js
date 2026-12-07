@@ -21,48 +21,43 @@
 const authSB = supabaseProj.auth;
 
 async function signupSB_P(email, password) {
-//	console.log("signupSB_P email: " + email + " password: " + password);
 
 	var result = await authSB.signUp({ email: email, password: password });
 
 	if (result.error)
 		throw result.error;
 
-//	console.log("\tSUPABASE USER CREATED! " + JSON.stringify(result.data, null, "\t"));
 	return result.data.user.id;
 }
 
 async function signinSB_P(email, password) {
-//	console.log("signinSB_P email: " + email + " password: " + password);
 
 	var result = await authSB.signInWithPassword({ email: email, password: password });
 
 	if (result.error)
 		throw result.error;
 
-//	console.log("\tSUPABASE USER IN! " + JSON.stringify(result, null, "\t"));
-
 	return result.data.user.id;
 }
 
-async function signoutSB_P() {
-//	console.log("signoutSB_P");
+async function getCurrentSupabaseUid_P() {
+    const result = await authSB.getUser();
+    if (!result.data.user) {
+        return null;
+    }
+    return result.data.user.id;
+}
 
+async function signoutSB_P() {
 	var result = await authSB.signOut();
 
 	if (result.error)
 		throw result.error;
-
-//	console.log("\tSUPABASE USER SIGNED OUT!");
 }
 
 async function resetPasswordEmailSB_P(email) {
-	//console.log("signupFB_P resetPasswordEmailSB_P: "+email);
-
 	var result = await supabaseProj.auth.resetPasswordForEmail(email);
 
 	if (result.error)
 		throw result.error;
-
-//	console.log("Password reset email sent! ");
 }

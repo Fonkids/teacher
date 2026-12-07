@@ -484,6 +484,88 @@ document.addEventListener("deviceready", function () {
 
 // Login eta Login-a mantentzeko
 
+async function autoLogin_P() {
+
+    try {
+
+        if (!loadSession()) {
+
+            console.log(
+                "No saved local session"
+            );
+
+            return false;
+        }
+
+        const firebaseUid =
+            await getCurrentFirebaseUid_P();
+
+        const supabaseUid =
+            await getCurrentSupabaseUid_P();
+
+        if (!firebaseUid) {
+
+            console.log(
+                "Firebase session missing"
+            );
+
+            return false;
+        }
+
+        if (!supabaseUid) {
+
+            console.log(
+                "Supabase session missing"
+            );
+
+            return false;
+        }
+
+        const userData =
+            await getUserInfoDB_P(
+                firebaseUid
+            );
+
+        if (!userData) {
+
+            console.log(
+                "RTDB user not found"
+            );
+
+            return false;
+        }
+
+        userSettings.fbuid = firebaseUid;
+        userSettings.sbuid = supabaseUid;
+        userSettings.email = userData.email;
+        userSettings.alias = userData.username;
+        userSettings.app_role = userData.app_role;
+        userSettings.hizkuntza = userData.hizkuntza;
+        userSettings.pfp = userData.pfp || "pfp.jpeg";
+        userSettings.lastLogin = new Date().toISOString();
+
+        saveSession();
+
+        console.log(
+            "Auto-login successful"
+        );
+
+        return true;
+
+    }
+    catch(error) {
+
+        console.error(
+            "Auto-login failed",
+            error
+        );
+
+        return false;
+
+    }
+
+}
+
 function saveSession() {
 
     localStorage.setItem(
@@ -524,51 +606,63 @@ function loadSession() {
     }
 }
 
-document.addEventListener("deviceready", function() {
-
-        if (loadSession()) {
-
-            console.log(
-                "Previous session found:",
-                userSettings.fb-uid
-            );
-
+document.addEventListener(
+    "deviceready",
+    async function() {
+   
+        const logged = await autoLogin_P();
+        if (logged) {
             $.mobile.changePage(
                 "#page-t-1"
             );
-
         } else {
-
-            console.log(
-                "No previous session"
-            );
-
             $.mobile.changePage(
                 "#page-t-0"
             );
         }
-
     }
 );
+
 
 $(document).on("vclick", function (e) {
     console.log("VCCLICK reached document, target id:", e.target.id);
 });
 
+async function logout_P() {
+    
+    await auth.signOut();
+    await authSB.signOut();
+    localStorage.removeItem(
+        "fonkidsTeacherSettings"
+    );
+
+    userSettings = {
+
+        fbuid: "",
+        sbuid: "",
+        alias: "",
+        email: "",
+        language: "",
+        pfp: "pfp.jpeg"
+    
+    };
+
+}
+
 $(document).on(
     "vclick",
     "#logout",
-    function() {
+    async function() {
 
         console.log("Saioa ixten!! Agur!! :(");
 
-        localStorage.removeItem(
-            "fonkidsTeacherSettings"
-        );
-
-        $.mobile.changePage(
-            "#page-t-0"
-        );
+        try {
+            await logout_P();
+            $.mobile.changePage("#page-t-0");
+        }
+        catch(error) {
+            console.error("Logout failed:",error);
+        }
     }
 );
 
@@ -2385,3 +2479,4 @@ $(document).on("vclick", ".btn-next", async function (e) {
         }
     }
 });
+
