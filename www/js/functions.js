@@ -441,7 +441,7 @@ document.addEventListener("deviceready", function () {
 
                 const uploadResult =
                     await updateAvatar(
-                        userSettings.uid,
+                        userSettings.sbuid,
                         filename,
                         blob,
                         blob.type
@@ -453,6 +453,8 @@ document.addEventListener("deviceready", function () {
                 );
 
                 alert("Upload successful");
+
+                userSettings.pfp = "pfp.jpeg";
 
                 await refreshProfilePages();
 
@@ -528,7 +530,7 @@ document.addEventListener("deviceready", function() {
 
             console.log(
                 "Previous session found:",
-                userSettings.uid
+                userSettings.fb-uid
             );
 
             $.mobile.changePage(
@@ -570,28 +572,6 @@ $(document).on(
     }
 );
 
-$(document).on(
-    "vclick",
-    "#login",
-    function() {
-
-        //FAKING THE LOGIN ALL EPIC STYLE LOL #LMAO
-
-        userSettings.uid = "tty4ThQOkCZs4iQhn6VW910n7VB3";
-    
-        userSettings.alias = "Erlantz";
-        
-        userSettings.email = "test@domain.tld";
-        
-        userSettings.lastLogin = new Date().toISOString();
-        
-        saveSession();
-
-        $.mobile.changePage(
-            "#page-t-1"
-        );
-    }
-);
 
 // PROFILAREN INFORMAZIOA ERAKUSTEN P10 eta P11-n!!
 
@@ -604,7 +584,8 @@ async function refreshProfilePages() {
     $("#user-email").text(userSettings.email);
     $("#settings-email").text(userSettings.email);
 
-    $("#user-uid").text(userSettings.uid);
+    $("#user-fbuid").text(userSettings.fbuid);
+    $("#user-sbuid").text(userSettings.sbuid);
 
     $("#user-role").text(userSettings.app_role);
     $("#user-language").text(userSettings.hizkuntza);
@@ -623,7 +604,7 @@ async function refreshProfilePages() {
 
         const avatarUrl =
             await getAvatarUrl(
-                userSettings.uid,
+                userSettings.sbuid,
                 userSettings.pfp
             );
 
@@ -682,7 +663,7 @@ $(document).on(
             const password = $("#login-password").val();
 
             // FIREBASE LOGIN
-            const uid =
+            const firebaseUid =
                 await signinFB_P(
                     email,
                     password
@@ -690,7 +671,7 @@ $(document).on(
 
             console.log(
                 "Logged in:",
-                uid
+                firebaseUid
             );
 
             // SUPABASE PROFILE
@@ -705,74 +686,41 @@ $(document).on(
                 supabaseUid
             );
 
-            // LOCAL SESSION
-            userSettings.uid =
-                uid;
-
-                let userData =
-                await getUserInfoDB_P(uid);
+            let userData = await getUserInfoDB_P(firebaseUid);
             
             if (!userData) {
             
                 userData = {
-            
-                    username:
-                        email.split("@")[0],
-            
-                    email:
-                        email,
-            
-                    app_role:
-                        "teacher",
-            
-                    hizkuntza:
-                        "eu",
-            
-                    pfp:
-                        "pfp.jpeg",
-            
-                    role:
-                        "authenticated",
-            
-                    createdAt:
-                        Date.now()
-            
+                    username: email.split("@")[0],
+                    email: email,
+                    app_role: "teacher",
+                    hizkuntza: "eu",
+                    pfp: "pfp.jpeg",
+                    role: "authenticated",
+                    sbuid: supabaseUid,
+                    createdAt: Date.now()
                 };
             
                 await insertNewUserDB_P(
-                    uid,
+                    firebaseUid,
                     userData
                 );
             
                 console.log(
                     "Created missing RTDB user:",
-                    uid
+                    firebaseUid
                 );
             }
-            
-            userSettings.uid =
-                uid;
-            
-            userSettings.email =
-                userData.email;
-            
-            userSettings.alias =
-                userData.username;
-            
-            userSettings.app_role =
-                userData.app_role;
-            
-            userSettings.hizkuntza =
-                userData.hizkuntza;
-            
-            userSettings.pfp =
-                userData.pfp;
-            
-            userSettings.lastLogin =
-                new Date().toISOString();
-            
-            userSettings.lastLogin =
-                new Date().toISOString();
+        
+            // LOCAL SESSION
+            userSettings.fbuid = firebaseUid;
+            userSettings.sbuid = supabaseUid;
+            userSettings.email = userData.email;
+            userSettings.alias = userData.username;
+            userSettings.app_role = userData.app_role;
+            userSettings.hizkuntza = userData.hizkuntza;
+            userSettings.pfp = userData.pfp;
+            userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
             alert("FETCHED DATA SAMPLE:\n" + userData.username + "\n" + userData.app_role);
@@ -803,17 +751,13 @@ $(document).on(
 
         try {
 
-            const email =
-                $("#signup-email").val();
-
-            const password =
-                $("#signup-password").val();
-
+            const email = $("#signup-email").val();
+            const password = $("#signup-password").val();
             const alias =
                 $("#signup-alias").val();
 
             // 1. FIREBASE AUTH
-            const uid =
+            const firebaseUid =
                 await signupFB_P(
                     email,
                     password
@@ -821,7 +765,7 @@ $(document).on(
 
             console.log(
                 "Firebase UID:",
-                uid
+                firebaseUid
             );
 
             // 2. SUPABASE PROFILE
@@ -836,30 +780,29 @@ $(document).on(
                 supabaseUid
             );
 
-            await insertNewUserDB_P(uid, {
+            await insertNewUserDB_P(firebaseUid, {
                 username:  alias,
                 email:     email,
                 app_role:  "teacher",
                 hizkuntza: "eu",
                 pfp:       "",
                 role:      "authenticated",
+                sbuid: supabaseUid,
                 createdAt: Date.now()
             });
 
             // 3. LOCAL SESSION
-            userSettings.uid = uid;
+            userSettings.fbuid = firebaseUid;
+            userSettings.sbuid = supabaseUid;
             userSettings.email = email;
             userSettings.alias = alias;
-            userSettings.lastLogin =
-                new Date().toISOString();
+            userSettings.pfp = "pfp.jpeg";
+            userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
 
             alert("Kontua sortuta!");
-
-            $.mobile.changePage(
-                "#page-t-1"
-            );
+            $.mobile.changePage("#page-t-1");
 
         }
         catch(error) {
@@ -982,7 +925,7 @@ async function refreshTaldeak() {
         taldeak.filter(
             t =>
             t.irakasleaId ===
-            userSettings.uid
+            userSettings.fb-uid
         );
 
     console.log(myTaldeak);
@@ -1307,7 +1250,7 @@ async function refreshIkasleak() {
 
             avatarUrl =
                 await getAvatarUrl(
-                    student.id,
+                    student.sbuid,
                     "pfp.jpeg"
                 );
 
@@ -1320,7 +1263,7 @@ async function refreshIkasleak() {
         catch(error) {
             console.error(
                 "Avatar fetch failed:",
-                student.id,
+                student.sbuid,
                 error
             );
         }
@@ -1435,7 +1378,8 @@ async function refreshStudentProfile() {
 
     $("#student-name").text(student.username || "-");
     $("#student-email").text(student.email || "-");
-    $("#student-uid").text(student.id || "-");
+    $("#student-fbuid").text(student.fbuid || "-");
+    $("#student-sbuid").text(student.sbuid || "-");
     $("#student-role").text(student.app_role || "-");
     $("#student-language").text(student.hizkuntza || "-");
     $("#student-last-login").text(student.lastLogin || "-");
@@ -1443,7 +1387,7 @@ async function refreshStudentProfile() {
 
         const avatarUrl =
             await getAvatarUrl(
-                student.id,
+                student.sbuid,
                 "pfp.jpeg"
             );
 
@@ -1470,7 +1414,7 @@ $(document).on(
 
         e.preventDefault();
         e.stopPropagation();
-        const studentId = $(this).data("student-id");
+        const studentFBId = $(this).data("student-fbuid");
         const studentName = $(this).data("student-name");
         if (
             !confirm(
@@ -1483,7 +1427,7 @@ $(document).on(
         try {
             await removeStudentFromGroupDB_P(
                 userSettings.selectedGroup,
-                studentId
+                studentFBId
             );
             await refreshIkasleak();
         }
@@ -1635,7 +1579,7 @@ $(document).on(
 
             const taldea =
                 await insertNewGroupDB_P(
-                    userSettings.uid
+                    userSettings.fb-uid
                 );
 
             userSettings.selectedGroup = taldea.id;

@@ -29,7 +29,6 @@ async function signupSB_P(email, password) {
 		throw result.error;
 
 //	console.log("\tSUPABASE USER CREATED! " + JSON.stringify(result.data, null, "\t"));
-
 	return result.data.user.id;
 }
 
