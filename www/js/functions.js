@@ -1935,9 +1935,25 @@ function P5_fillMp(answers) {
 			P5_setRecorderSrc($row.find(".audio-recorder"), a.audioa);
 		}
 
-		if (a.irudia) {
-			$row.find("input[type=file]").data("existingUrl", a.irudia);
-		}
+        console.log(a);
+
+        if (a.irudia) {
+
+            $row.find("input[type=file]")
+                .data("existingUrl", a.irudia);
+        
+            $row.find(".answer-image-preview")
+                .attr("src", a.irudia)
+                .show();
+        
+        }
+        else {
+        
+            $row.find(".answer-image-preview")
+                .attr("src", "")
+                .hide();
+        
+        }
 
 		if (a.zuzena) {
 			$row.find("input[type=radio]").prop("checked", true);
