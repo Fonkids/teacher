@@ -133,8 +133,7 @@ $(document).on("click", ".btn-rec-stop", function () {
 });
 
 // ---------- Ariketa formularioa (P5) ----------
-function updateExerciseForm() {
-    var type = $("#exercise-type-select").val();
+function updateExerciseForm(type) {
     var statement = $("#statement-type-select").val();
     var answer = $("#answer-type-select").val();
 
@@ -158,7 +157,7 @@ function updateExerciseForm() {
     if (type === "multiple-choice") updateAnswerButtons();
 }
 
-$(document).on("change", "#exercise-type-select, #statement-type-select, #answer-type-select", updateExerciseForm);
+$(document).on("change", "#statement-type-select, #answer-type-select", updateExerciseForm);
 
 $(document).on(
     "change",
@@ -219,7 +218,6 @@ $(document).on(
 );
 
 $(document).on("pagecreate", "#page-t-4", function () {
-    updateExerciseForm();
     updateAnswerButtons();
 });
 
@@ -913,101 +911,6 @@ $(document).on(
     }
 );
 
-//Firebaserako proba botoia
-
-// Firebaserako proba botoia
-
-$(document).on(
-
-    "vclick",
-
-    "#firebase-test",
-
-    async function() {
-
-        const ariketak =
-            await getAriketakDB_P();
-
-        const grouped = {};
-
-        for (const q of ariketak) {
-
-            const parts =
-                q.id.split("_");
-
-            const activityId =
-                parts[0];  // A1, A2...
-
-            const questionId =
-                parts[1];  // g01, g02...
-
-            if (!grouped[activityId]) {
-
-                grouped[activityId] = {
-
-                    id: activityId,
-
-                    questions: new Set(),
-
-                    entries: []
-
-                };
-
-            }
-
-            grouped[activityId]
-                .questions
-                .add(questionId);
-
-            grouped[activityId]
-                .entries
-                .push(q);
-
-        }
-
-        const activities =
-            Object.values(grouped)
-                .map(a => ({
-
-                    id: a.id,
-
-                    questionCount:
-                        a.questions.size,
-
-                    entryCount:
-                        a.entries.length
-
-                }))
-                .sort((a, b) =>
-                    a.id.localeCompare(
-                        b.id,
-                        undefined,
-                        { numeric: true }
-                    )
-                );
-
-        console.log(
-            "Activities:",
-            activities
-        );
-
-        for (const a of activities) {
-
-            console.log(
-                `${a.id}: ${a.questionCount} galdera (${a.entryCount} hizkuntza-erregistro)`
-            );
-
-        }
-
-        alert(
-            "Aurkitutako ariketak: " +
-            activities.length
-        );
-
-    }
-
-);
-
 //Firebasetik datuak lortzeko funtzio laguntzaileak
 
 async function refreshTaldeak() {
@@ -1254,6 +1157,12 @@ async function refreshAriketak() {
                     a.id +
                     '</td>' +
                 '</tr>' +
+                '<tr>' +
+                    '<td style="padding:6px 10px;">' +
+                    motaLabel(a.mota) +
+                    '</td>' +
+                '</tr>' +
+
                 '<tr>' +
                     '<td style="padding:6px 10px;">' +
                     a.questionCount +
@@ -1920,12 +1829,21 @@ async function refreshGalderaEditor() {
 		console.log("P5: ez dago galderarik hautatuta");
 		return;
 	}
-
+    
 	P5.versions =
 		await getGalderaDB_P(
 			P5.activityId,
 			P5.questionId
 		);
+
+    console.log(
+        "P5 versions:",
+        JSON.stringify(
+            P5.versions,
+            null,
+            2
+        )
+    );
 
 	const v =
 		P5.versions[P5.lang]
@@ -1933,12 +1851,14 @@ async function refreshGalderaEditor() {
 		|| P5.versions.es
 		|| {};
 
-	const mota = v.mota || "mp";
+    const activity =
+        await getAriketaDB_P(
+            P5.activityId
+        );
+    
+    const mota = activity.mota || "mp";
 
-	// 1. Ariketa mota (bloke egokia erakusten du updateExerciseForm-ek)
-	$("#exercise-type-select")
-		.val(P5_MOTA_TO_UI[mota] || "multiple-choice")
-		.trigger("change");
+    updateExerciseForm(P5_MOTA_TO_UI[mota]);
 
 	// 2. Enuntziatua: URLa bada audioa, bestela testua
 	if (P5_isAudioUrl(v.enuntziatua)) {
@@ -2034,7 +1954,7 @@ function P5_fillMp(answers) {
 		.val(first.formatua === "audioa" ? "audio" : (first.irudia ? "image" : "text"))
 		.trigger("change");
 
-	updateExerciseForm();
+    updateExerciseForm("multiple-choice");
 	updateAnswerButtons();
 	$("input[name='erantzun-zuzena']").checkboxradio("refresh");
 }
@@ -2088,6 +2008,33 @@ function P5_fillClassify(answers) {
 	});
 }
 
+// Dekorazio translator-a
+// Hau gero hizkuntzen konturako erabili daiteke ere, i18n string-a ematen badu eta ez testua zuzenean
+// Baino cada cosa en su momento
+// -Master oogway
+
+function motaLabel(mota) {
+
+    switch(mota) {
+
+        case "mp":
+            return "Multiple Choice";
+
+        case "lz":
+            return "Letra Zopa";
+
+        case "lt":
+            return "Lotu";
+
+        case "ah":
+            return "Klasifikazioa";
+
+        default:
+            return mota;
+    }
+
+}
+
 // ---------- FORMULARIOTIK DB-ra ----------
 
 async function saveGalderaP5() {
@@ -2097,8 +2044,13 @@ async function saveGalderaP5() {
 		return false;
 	}
 
-	const mota =
-		P5_UI_TO_MOTA[$("#exercise-type-select").val()] || "mp";
+    const activity =
+        await getAriketaDB_P(
+            P5.activityId
+        );
+
+    const mota =
+        activity.mota || "mp";
 
 	// Enuntziatua
 	let enuntziatua;
@@ -2164,21 +2116,10 @@ async function saveGalderaP5() {
 		erantzunak = P5_collectClassify();
 	}
 
-	if (mota === "mp" && !erantzunak.some(a => a.zuzena)) {
-		alert("Aukeratu erantzun zuzena.");
-		return false;
-	}
-
-	if (mota === "lt" && erantzunak.length === 0) {
-		alert("Bete 1. bikotea.");
-		return false;
-	}
-
 	const version = {
 		enuntziatua: enuntziatua,
 		erantzunak: erantzunak,
 		language: P5.lang,
-		mota: mota
 	};
 
 	if (galdera) {
@@ -2363,11 +2304,6 @@ function P5_collectClassify() {
 
 // Orria erakusten denean: Firebase-tik kargatu
 $(document).on("pageshow", "#page-t-4", refreshGalderaEditor);
-
-// Galdera blokearen ikusgarritasuna (updateExerciseForm-ek ez du hau kudeatzen)
-$(document).on("change", "#exercise-type-select", function () {
-	$("#galdera-block").toggle($(this).val() !== "");
-});
 
 // Hurrengoa botoia = GORDE (P5-ean bakarrik)
 $(document).on("vclick", ".btn-next", async function (e) {

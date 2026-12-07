@@ -39,6 +39,20 @@ function nodesToRegistries(nodes) {
 	return registries;
 }
 
+async function getAriketaDB_P(activityId) {
+    const queryResult =
+        await dbRef
+            .child(
+                "ariketak/" + activityId
+            )
+            .get();
+    if (!queryResult.exists()) {
+        return null;
+    }
+    return queryResult.val();
+}
+
+
 async function getAriketakDB_P() {
     const snap = await dbRef.child("ariketak").get();
     if (!snap.exists()) return [];
@@ -50,10 +64,16 @@ async function getAriketakDB_P() {
             const a = nodes[id];
             return {
                 id: id,
-                izena: typeof a.izena === "string" ? a.izena : "",
-                questionCount: Object.keys(a)
-                    .filter(k => a[k] && typeof a[k] === "object").length
-            };
+                izena:
+                    typeof a.izena === "string"
+                        ? a.izena
+                        : "",
+                mota: a.mota || "mp",
+                questionCount:
+                    Object.keys(
+                        a.galderak || {}
+                    ).length
+               };
         })
         .sort((x, y) => x.id.localeCompare(y.id, undefined, { numeric: true }));
 }
@@ -73,39 +93,57 @@ async function updateAriketaDB_P(
 }
 
 async function getGalderakDB_P(activityId) {
-    const snap = await dbRef.child("ariketak/" + activityId).get();
-    if (!snap.exists()) return [];
-    const nodes = snap.val();
 
-    return Object.keys(nodes)
-        .filter(id => nodes[id] && typeof nodes[id] === "object")
-        .map(id => ({ id: id, versions: nodes[id] }));
-}
-
-async function getGalderaDB_P(
-    activityId,
-    questionId
-) {
-
-    const queryResult =
+    const snap =
         await dbRef
             .child(
                 "ariketak/" +
                 activityId +
-                "/" +
-                questionId
+                "/galderak"
             )
             .get();
 
-    if (!queryResult.exists()) {
-
-        return {};
-
+    if (!snap.exists()) {
+        return [];
     }
 
-    return queryResult.val();
+    const nodes =
+        snap.val();
+
+    return Object.keys(nodes)
+        .map(id => ({
+
+            id: id,
+            versions:
+                nodes[id]
+
+        }))
+        .sort((a, b) =>
+            a.id.localeCompare(
+                b.id,
+                undefined,
+                { numeric: true }
+            )
+        );
 
 }
+
+async function getGalderaDB_P(activityId,questionId)
+{   
+    const queryResult =
+       await dbRef
+            .child(
+            "ariketak/" +
+            activityId +
+            "/galderak/" +
+            questionId
+            ).get();
+   
+    if (!queryResult.exists()) {
+        return {};
+    }
+    return queryResult.val();
+   }
 
 async function saveGalderaVersionDB_P(
     activityId,
