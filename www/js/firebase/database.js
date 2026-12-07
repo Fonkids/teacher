@@ -39,20 +39,294 @@ function nodesToRegistries(nodes) {
 	return registries;
 }
 
-async function getLessonsDB_P() {
-	console.log("getAllRegistriesFromTable_P table: lessons");
+async function getAriketakDB_P() {
 
-	var queryResult = await dbRef.child("lessons").get();
+    const queryResult =
+        await dbRef
+            .child("ariketak")
+            .get();
 
-	var registries = [];
-	if (queryResult.exists()) {
-		var nodes = queryResult.val();
-		registries = nodesToRegistries(nodes, registries);
-	}
+    if (!queryResult.exists()) {
+        return [];
+    }
 
-	console.log("	registries: " + JSON.stringify(registries, null, "\t\t"));
+    const nodes =
+        queryResult.val();
 
-	return registries;
+    return Object.keys(nodes)
+        .map(id => ({
+            id: id,
+            questionCount:
+                Object.keys(
+                    nodes[id]
+                ).length
+        }));
+}
+
+async function updateAriketaDB_P(
+    activityId,
+    changes
+) {
+
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId
+        )
+        .update(changes);
+
+}
+
+async function getGalderakDB_P(activityId) {
+    const queryResult =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId
+            )
+            .get();
+
+    if (!queryResult.exists()) {
+        return [];
+    }
+
+    const nodes = queryResult.val();
+    return Object.keys(nodes)
+        .map(id => ({
+            id: id,
+            versions:
+                nodes[id]
+        }));
+}
+
+async function getGalderaDB_P(
+    activityId,
+    questionId
+) {
+
+    const queryResult =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId +
+                "/" +
+                questionId
+            )
+            .get();
+
+    if (!queryResult.exists()) {
+
+        return {};
+
+    }
+
+    return queryResult.val();
+
+}
+
+async function saveGalderaVersionDB_P(
+    activityId,
+    questionId,
+    language,
+    version
+) {
+
+    console.log(
+        "saveGalderaVersionDB_P:",
+        activityId,
+        questionId,
+        language
+    );
+
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId +
+            "/" +
+            questionId +
+            "/" +
+            language
+        )
+        .set(version);
+}
+
+async function insertNewQuestionDB_P(
+    activityId
+) {
+
+    const activity =
+        await dbRef
+            .child(
+                "ariketak/" +
+                activityId
+            )
+            .get();
+
+    let nextNumber = 1;
+    if (activity.exists()) {
+        const ids =
+            Object.keys(
+                activity.val()
+            );
+        const nums =
+            ids
+            .map(id =>
+                parseInt(
+                    id.replace(
+                        "g",
+                        ""
+                    ),
+                    10
+                )
+            )
+            .filter(
+                n => !isNaN(n)
+            );
+        if (nums.length) {
+            nextNumber =
+                Math.max(...nums) + 1;
+        }
+    }
+    const questionId =
+        "g" +
+        String(nextNumber)
+            .padStart(2, "0");
+    await dbRef
+        .child(
+            "ariketak/" +
+            activityId +
+            "/" +
+            questionId
+        )
+        .set({
+            eu: {
+                mota: "mp",
+                enuntziatua: "",
+                erantzunak: []
+            },
+            es: {
+                mota: "mp",
+                enuntziatua: "",
+                erantzunak: []
+            }
+        });
+    return questionId;
+}
+
+async function getTaldeakDB_P() {
+    const queryResult =
+        await dbRef
+        .child("taldeak")
+        .get();
+
+    let registries = [];
+
+    if (queryResult.exists()) {
+
+        registries =
+            nodesToRegistries(
+                queryResult.val()
+            );
+
+    }
+
+    return registries;
+}
+
+async function getIkasleGuztiakDB_P() {
+
+    const queryResult =
+        await dbRef
+        .child("users")
+        .get();
+
+    let registries = [];
+
+    if (queryResult.exists()) {
+
+        registries =
+            nodesToRegistries(
+                queryResult.val()
+            );
+
+    }
+
+    return registries.filter(
+        u =>
+        u.app_role === "student"
+    );
+
+}
+
+async function getIkasleakTaldeArabera(groupId) {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak/" + groupId)
+        .get();
+
+    if (!queryResult.exists()) {
+
+        return [];
+
+    }
+
+    const taldea =
+        queryResult.val();
+
+    const memberIds =
+        Object.keys(
+            taldea.kideak || {}
+        );
+
+    const students = [];
+
+    for (const uid of memberIds) {
+
+        const user =
+            await getUserInfoDB_P(uid);
+
+        students.push(user);
+
+    }
+
+    return students;
+
+}
+
+async function getKanpokoIkasleakDB_P(groupId) {
+
+    const queryResult =
+        await dbRef
+        .child("taldeak/" + groupId)
+        .get();
+
+    if (!queryResult.exists()) {
+
+        return [];
+
+    }
+
+    const taldea =
+        queryResult.val();
+
+    const currentMembers =
+        Object.keys(
+            taldea.kideak || {}
+        );
+
+    const allStudents =
+        await getIkasleGuztiakDB_P();
+
+    return allStudents.filter(
+
+        s =>
+        !currentMembers.includes(
+            s.id
+        )
+
+    );
+
 }
 
 async function insertNewUserDB_P(pk, nodeData) {
@@ -113,79 +387,89 @@ async function updateUserDB_P(pk, changes) {
 
 }
 
-async function getInitialDataDB_P(userId, lessonId) {
-	console.log("getInitialDataDB_P userId: " + userId + " lessonId:" + lessonId);
+async function addStudentToGroupDB_P(
+    groupId,
+    studentId
+) {
 
-	var exerRegs = [];
-	var solRegs = [];
+    await dbRef
+        .child(
+            "taldeak/" +
+            groupId +
+            "/kideak/" +
+            studentId
+        )
+        .set(true);
 
-	var queryResult = await dbRef.child("exercises").orderByChild("lesson").equalTo(lessonId).get();
-
-	if (queryResult.exists()) {
-		var exerNodes = queryResult.val();
-		exerRegs = nodesToRegistries(exerNodes);
-
-		for (let i in exerRegs) {
-			var queryResult = await dbRef.child("solutions").orderByChild("student|exercise").equalTo(userId + "|" + exerRegs[i].id).get();
-
-			var registries = [];
-			if (queryResult.exists()) {
-				var nodes = queryResult.val();
-				registries = nodesToRegistries(nodes);
-			}
-
-			var solReg = { id: 0 };
-			if (registries.length != 0)
-				solReg = registries[0];
-
-			solRegs.push(solReg);
-			console.log("getInitialDataDB_P solRegs: " + JSON.stringify(solRegs));
-		}
-	}
-
-	var initialData = {};
-	initialData.appExercises = exerRegs;
-	initialData.appSolutions = solRegs;
-
-	console.log("	initialData: " + JSON.stringify(initialData, null, "\t\t"));
-
-	return initialData;
 }
 
-async function insertNewSolutionDB_P(nodeData) {
-	console.log("insertNewSolution_P nodeData: " + JSON.stringify(nodeData, null, "\t\t"));
+async function removeStudentFromGroupDB_P(
+    groupId,
+    studentId
+) {
 
-	var pk = await dbRef.child("solutions").push(nodeData).key;
+    await dbRef
+        .child(
+            "taldeak/" +
+            groupId +
+            "/kideak/" +
+            studentId
+        )
+        .remove();
 
-	var registry = nodeToRegistry(pk, nodeData);
-
-	console.log("insertNewSolution_P registry: " + JSON.stringify(registry));
-
-	return registry;
 }
 
-async function updateSolutionDB_P(pk, changes) {
-	console.log("updateSolution_P pk: " + pk + ", changes: " + JSON.stringify(changes, null, "\t"));
+async function insertNewGroupDB_P(irakasleaId) {
 
-	await dbRef.child("solutions/" + pk).update(changes);
+    const nodeData = {
 
-	console.log("updateSolution_P 2");
+        izena: "Talde berria / Grupo Nuevo",
+
+        ikasturtea: "2026-2027",
+
+        irakasleaId: irakasleaId,
+
+        kideak: {}
+
+    };
+
+    const pk =
+        await dbRef
+            .child("taldeak")
+            .push(nodeData)
+            .key;
+
+    return nodeToRegistry(
+        pk,
+        nodeData
+    );
+
 }
 
-async function getMarkDB_P(pk) {
-	console.log("getMarkDB_P pk:" + pk);
+async function deleteGroupDB_P(groupId) {
 
-	var queryResult = await dbRef.child("solutions/" + pk).get();
+    console.log(
+        "deleteGroupDB_P:",
+        groupId
+    );
 
-	var mark;
-	if (queryResult.exists()) {
-		var nodeData = queryResult.val();
-		mark = nodeData.mark;
-	}
-	else
-		mark = "-";
+    await dbRef
+        .child(
+            "taldeak/" + groupId
+        )
+        .remove();
 
-	console.log("	mark: " + mark);
+}
 
-	return mark;
+async function updateGroupDB_P(
+    pk,
+    changes
+) {
+
+    await dbRef
+        .child(
+            "taldeak/" + pk
+        )
+        .update(changes);
+
 }
