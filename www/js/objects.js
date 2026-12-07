@@ -43,8 +43,8 @@ var pageT = {//V3
 
 var userSettings = {
 	//TEMPORARILY HARD-CODED!
-    uid: '',
-	sid: '',
+    fbuid: '',
+	sbuid: '',
     alias: "",
     email: "",
     language: "",
