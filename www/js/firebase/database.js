@@ -56,6 +56,7 @@ async function getAriketaDB_P(activityId) {
 
 async function getAriketakDB_P() {
     const snap = await dbRef.child("ariketak").get();
+
     if (!snap.exists()) return [];
 
     const nodes = snap.val();
@@ -64,17 +65,13 @@ async function getAriketakDB_P() {
         .filter(id => nodes[id] && typeof nodes[id] === "object")
         .map(id => {
             const a = nodes[id];
-
-            // Si existe galderak, usamos el formato antiguo.
-            // Si no, contamos las preguntas del formato nuevo.
             const questions = a.galderak || a;
 
-            const questionIds = Object.keys(questions)
-                .filter(key =>
-                    /^g\d+$/i.test(key) &&
-                    questions[key] &&
-                    typeof questions[key] === "object"
-                );
+            const questionIds = Object.keys(questions).filter(key =>
+                /^g\d+(?:-\d{8}-\d{6})?$/i.test(key) &&
+                questions[key] &&
+                typeof questions[key] === "object"
+            );
 
             return {
                 id: id,
@@ -111,14 +108,11 @@ async function getGalderakDB_P(activityId) {
     if (!activitySnap.exists()) return [];
 
     const activity = activitySnap.val();
-
-    // Formato antiguo: ariketak/A1/galderak/g01
-    // Formato nuevo: ariketak/A17/g01
     const nodes = activity.galderak || activity;
 
     return Object.keys(nodes)
         .filter(id =>
-            /^g\d+$/i.test(id) &&
+            /^g\d+(?:-\d{8}-\d{6})?$/i.test(id) &&
             nodes[id] &&
             typeof nodes[id] === "object"
         )
@@ -126,9 +120,14 @@ async function getGalderakDB_P(activityId) {
             id: id,
             versions: nodes[id]
         }))
-        .sort((a, b) =>
-            a.id.localeCompare(b.id, undefined, { numeric: true })
-        );
+        .sort((a, b) => {
+            const numA = parseInt(a.id.match(/^g(\d+)/i)[1], 10);
+            const numB = parseInt(b.id.match(/^g(\d+)/i)[1], 10);
+
+            if (numA !== numB) return numA - numB;
+
+            return a.id.localeCompare(b.id);
+        });
 }
 
 
@@ -204,7 +203,20 @@ async function insertNewQuestionDB_P(activityId) {
         ? Math.max(...nums) + 1
         : 1;
 
-    const questionId = "g" + String(nextNumber).padStart(2, "0");
+    const now = new Date();
+
+    const timestamp =
+        now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") +
+        "-" +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0") +
+        String(now.getSeconds()).padStart(2, "0");
+    
+    const questionId =
+        "g" + String(nextNumber).padStart(2, "0") +
+        "-" + timestamp;
 
     const emptyVersion = {
         enuntziatua: "",
