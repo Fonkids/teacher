@@ -153,9 +153,13 @@ function updateExerciseForm(type) {
     $("#answers-block .answer-image").toggle(answer === "image");
 
     // Beste motak
+    // Beste motak
     $("#soup-block").toggle(type === "soup");
     $("#join-block").toggle(type === "join");
     $("#classify-block").toggle(type === "classify");
+
+    // Lotu-n galdera orokorra ez da erabiltzen: bikoteek ordezkatzen dute
+    $("#galdera-block").toggle(type !== "join");
 
     if (type === "multiple-choice") updateAnswerButtons();
 }
@@ -2224,6 +2228,9 @@ async function saveGalderaP5() {
 
 	// Enuntziatua
 	let enuntziatua;
+    // Erantzunak motaren arabera
+
+    let extraPairs = [];
 
 	if ($("#statement-type-select").val() === "audio") {
 
@@ -2249,21 +2256,24 @@ async function saveGalderaP5() {
 	}
 
 	// Galdera: solo el tipo elegido
-	const gType = $("#galdera-type-select").val();
-	let galdera = null;
+        const gType = $("#galdera-type-select").val();
+    let galdera = null;
 
-	if (gType === "audio") {
-		const gUrl = await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
-		if (gUrl) galdera = { edukia: gUrl, formatua: "audioa" };
-	}
-	else if (gType === "image") {
-		const gImg = await P5_flushImageInput($("#galdera-irudia"), "galdera");
-		if (gImg) galdera = { edukia: "", formatua: "irudia", irudia: gImg };
-	}
-	else {
-		const gText = $("#galdera-text").val().trim();
-		if (gText) galdera = { edukia: gText, formatua: "testua" };
-	}
+    if (mota === "lt") {
+        // lotu: galdera bikoteetatik dator (P5_collectJoin)
+    }
+    else if (gType === "audio") {
+        const gUrl = await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
+        if (gUrl) galdera = { edukia: gUrl, formatua: "audioa" };
+    }
+    else if (gType === "image") {
+        const gImg = await P5_flushImageInput($("#galdera-irudia"), "galdera");
+        if (gImg) galdera = { edukia: "", formatua: "irudia", irudia: gImg };
+    }
+    else {
+        const gText = $("#galdera-text").val().trim();
+        if (gText) galdera = { edukia: gText, formatua: "testua" };
+    }
 
 	if (mota === "mp" && !galdera) {
 		alert("Bete galdera: testua, audioa edo irudia.");
@@ -2280,8 +2290,13 @@ async function saveGalderaP5() {
 		erantzunak = P5_collectSoup();
 	}
 	else if (mota === "lt") {
-		erantzunak = await P5_collectJoin(galdera);
-	}
+        const pairs = await P5_collectJoin();
+        if (!pairs) return false;
+    
+        galdera    = pairs[0].galdera;       // 1. bikotea -> galdera honetan
+        erantzunak = pairs[0].erantzunak;
+        extraPairs = pairs.slice(1);         // gainerakoak -> galdera berriak
+    }
 	else {
 		erantzunak = P5_collectClassify();
 	}
@@ -2313,7 +2328,28 @@ async function saveGalderaP5() {
 		version
 	);
 
-	alert("Gordeta: " + P5.questionId + " (" + P5.lang + ")");
+    // Gainerako bikoteak: bakoitza galdera berri bat
+for (const p of extraPairs) {
+
+	const newId =
+		await insertNewQuestionDB_P(P5.activityId);
+
+	await saveGalderaVersionDB_P(
+		P5.activityId,
+		newId,
+		P5.lang,
+		{
+			mota: mota,
+			enuntziatua: enuntziatua,
+			erantzunak: p.erantzunak,
+			galdera: p.galdera,
+			language: P5.lang
+		}
+	);
+}
+
+    alert("Gordeta: " + P5.questionId + " (" + P5.lang + ")" +
+	(extraPairs.length ? "\n+ " + extraPairs.length + " galdera berri" : ""));
 	console.log("Saved version:", version);
 
 	return true;
@@ -2381,82 +2417,68 @@ function P5_collectSoup() {
 	return out;
 }
 
-// --- Lotu: 1. bikotea galdera+erantzunetan; gainerakoak erantzun gehigarri gisa ---
-async function P5_collectJoin(galdera) {
 
-	const out = [];
+// galdera       = lado izquierdo
+// erantzunak[0] = lado derecho (zuzena: true)
+// Formato: texto en edukia, formatua "testua" y, si hay imagen, campo irudia
+// --- Lotu: devuelve UNA pareja por cada fila rellenada ---
+// pareja = { galdera: lado izquierdo, erantzunak: [lado derecho con zuzena:true] }
+async function P5_collectJoin() {
+
 	const $rows = $("#join-block .join-row");
+	const pairs = [];
+
+	// Gakoen ordena JSON-ean bezala: edukia, formatua, irudia, zuzena
+	function side(text, img) {
+		const o = {
+			edukia:   text,
+			formatua: text ? "testua" : "irudia"
+		};
+		if (img) o.irudia = img;
+		return o;
+	}
 
 	for (let i = 0; i < $rows.length; i++) {
 
 		const $row = $rows.eq(i);
-		const leftText = $row.find(".join-left-text").val().trim();
+
+		const leftText  = $row.find(".join-left-text").val().trim();
 		const rightText = $row.find(".join-right-text").val().trim();
 
-		if (!leftText && !rightText) {
-			continue;
+		const leftFile  = $row.find(".join-left-image")[0];
+		const rightFile = $row.find(".join-right-image")[0];
+
+		const hasLeft  = !!leftText  || !!(leftFile  && leftFile.files  && leftFile.files[0])  || !!$row.find(".join-left-image").data("existingUrl");
+		const hasRight = !!rightText || !!(rightFile && rightFile.files && rightFile.files[0]) || !!$row.find(".join-right-image").data("existingUrl");
+
+		// Errenkada guztiz hutsa -> saltatu
+		if (!hasLeft && !hasRight) continue;
+
+		// Erdi beteta -> errorea
+		if (!hasLeft || !hasRight) {
+			alert((i + 1) + ". bikotea osatu gabe dago: bete bi aldeak (testua edo irudia).");
+			return null;
 		}
 
-		if (i === 0) {
+		const leftImg  = await P5_flushImageInput($row.find(".join-left-image"),  "bikote" + (i + 1) + "_ezkerra");
+		const rightImg = await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
 
-			// 1. bikotea: ezkerra galdera-n, eskuma erantzunetan
-			const leftImg =
-				await P5_flushImageInput($row.find(".join-left-image"), "bikote1_ezkerra");
+		const answer = side(rightText, rightImg);
+		answer.zuzena = true;
 
-			if (galdera && leftImg) {
-				galdera.irudia = leftImg;
-			}
-			else if (leftImg) {
-				galdera = { edukia: leftText, formatua: "irudia", irudia: leftImg };
-			}
-			else if (leftText) {
-				galdera = { edukia: leftText, formatua: "testua" };
-			}
-
-			const rightImg =
-				await P5_flushImageInput($row.find(".join-right-image"), "bikote1_eskuma");
-
-			const r = {
-				edukia: rightText,
-				formatua: rightImg ? "irudia" : "testua",
-				zuzena: true
-			};
-
-			if (rightImg) {
-				r.irudia = rightImg;
-			}
-
-			out.push(r);
-		}
-		else {
-
-			// DB-eskemak bikote 1 bakarrik gordetzen du galdera bakoitzeko;
-			// gainerakoak erantzun gehigarri gisa gordetzen dira oraingoz
-			const lImg =
-				await P5_flushImageInput($row.find(".join-left-image"), "bikote" + (i + 1) + "_ezkerra");
-
-			const rImg =
-				await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
-
-			if (lImg) {
-				out.push({ edukia: leftText, formatua: "irudia", irudia: lImg, zuzena: true });
-			}
-			else if (leftText) {
-				out.push({ edukia: leftText, formatua: "testua", zuzena: true });
-			}
-
-			if (rImg) {
-				out.push({ edukia: rightText, formatua: "irudia", irudia: rImg, zuzena: true });
-			}
-			else if (rightText) {
-				out.push({ edukia: rightText, formatua: "testua", zuzena: true });
-			}
-		}
+		pairs.push({
+			galdera:    side(leftText, leftImg),
+			erantzunak: [answer]
+		});
 	}
 
-	return out;
-}
+	if (!pairs.length) {
+		alert("Bete gutxienez bikote bat.");
+		return null;
+	}
 
+	return pairs;
+}
 // --- Klasifikazioa: hitzak ordenan, item id-ekin ---
 function P5_collectClassify() {
 

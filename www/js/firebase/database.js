@@ -236,6 +236,9 @@ async function insertNewQuestionDB_P(activityId) {
 }
 
 
+
+
+
 async function getTaldeakDB_P() {
     const queryResult =
         await dbRef
