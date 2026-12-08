@@ -1,25 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="eus.ehu.fonkidsTeacher" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>FonKids</name>
+    <name>fonkidsTeacher</name>
     <description>Sample Apache Cordova App</description>
     <author email="dev@cordova.apache.org" href="https://cordova.apache.org">
         Apache Cordova Team
     </author>
-    <content src="index.html" />
-    <allow-intent href="http://*/*" />
-    <allow-intent href="https://*/*" />
+    <icon src="www/img/FonKids.png" />
     <platform name="android">
 	  <preference name="AndroidInsecureFileModeEnabled" value="true" />
 	</platform>
-    <plugin name="cordova-plugin-file" spec="^6.0.2" />
-    <plugin name="cordova-plugin-media" spec="^7.0.0" />
 
-    <platform name="android">
-    <config-file target="AndroidManifest.xml" parent="/*"
-                 xmlns:android="http://schemas.android.com/apk/res/android">
-        <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    </config-file>
-</platform>
-
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
 </widget>
 

@@ -113,5 +113,6 @@
     "QuestionType": "Tipo de pregunta",
     "QuestionText": "Pregunta en texto",
     "QuestionAudio": "Pregunta en audio",
-    "QuestionImage": "Pregunta en imagen"
+    "QuestionImage": "Pregunta en imagen",
+    "Publish": "Publicar ejercicio"
   }
