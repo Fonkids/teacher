@@ -54,17 +54,31 @@ async function getAriketaDB_P(activityId) {
 
 
 
+
 async function getAriketakDB_P() {
-    const snap = await dbRef.child("ariketak").get();
+    try {
+        const snap = await dbRef.child("ariketak").get();
 
-    if (!snap.exists()) return [];
+        if (!snap.exists()) {
+            console.log("Firebase: no existe el nodo ariketak.");
+            return [];
+        }
 
-    const nodes = snap.val();
+        const nodes = snap.val();
 
-    return Object.keys(nodes)
-        .filter(id => nodes[id] && typeof nodes[id] === "object")
-        .map(id => {
+        console.log("Contenido recibido de Firebase /ariketak:", nodes);
+
+        const ariketak = [];
+
+        for (const id of Object.keys(nodes)) {
             const a = nodes[id];
+
+            if (!a || typeof a !== "object" || Array.isArray(a)) {
+                continue;
+            }
+
+            // Las preguntas pueden estar dentro de galderak
+            // o directamente bajo la actividad (formato antiguo).
             const questions = a.galderak || a;
 
             const questionIds = Object.keys(questions).filter(key =>
@@ -73,17 +87,28 @@ async function getAriketakDB_P() {
                 typeof questions[key] === "object"
             );
 
-            return {
+            ariketak.push({
                 id: id,
                 izena: typeof a.izena === "string" ? a.izena : "",
                 mota: a.mota || "mp",
                 questionCount: questionIds.length
-            };
-        })
-        .sort((x, y) =>
+            });
+        }
+
+        ariketak.sort((x, y) =>
             x.id.localeCompare(y.id, undefined, { numeric: true })
         );
+
+        console.log("Actividades preparadas para mostrar:", ariketak);
+
+        return ariketak;
+
+    } catch (error) {
+        console.error("Error leyendo /ariketak en Firebase:", error);
+        throw error;
+    }
 }
+
 
 async function updateAriketaDB_P(
     activityId,
