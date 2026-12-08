@@ -1,6 +1,7 @@
 
 {
     "info": "Info",
+    "Other": "Otras opciones",
     "settings": "Ajustes",
     "exit": "Salir",
     "back": "Atrás",
@@ -29,6 +30,17 @@
     "typeText": "Texto",
     "typeAudio": "Audio",
     "typeImage": "Imagen",
+    "Profile": "Perfil",
+    "editP": "Editar perfil",
+    "PImage": "Avatar",
+    "SaveChange": "Guardar cambios del perfil",
+    "Username": "Nombre del usuario",
+    "CountInfo": "Información de la cuenta",
+    "Role": "Rol",
+    "Teacher": "Profesor",
+    "LastSesion": "Ultima sesión",
+    "Lang": "Idioma",
+    "Version": "Versión",
     "statementText": "Texto del enunciado:",
     "statementAudio": "Audio del enunciado:",
     "recStart": "Empezar a grabar",
@@ -92,5 +104,9 @@
     "alertNoMedia": "El plugin Media no está disponible",
     "alertNoFilePlugin": "El plugin Cordova File no está disponible",
     "alertStartFail": "No se ha podido empezar la grabación",
-    "questionList": "Lista de preguntas"
+    "questionList": "Lista de preguntas",
+    "Stats": "Estadísticas",
+    "Punt": "Puntuación",
+    "Student": "Info del estudiante",
+    "Iprofile": "Perfil del estudiante"
   }

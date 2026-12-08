@@ -1936,17 +1936,17 @@ async function refreshGalderaEditor() {
     }
 
 	if (mota === "mp") {
-		P5_fillMp(v.erantzunak || []);
-	}
-	else if (mota === "lz") {
-		P5_fillSoup(v.erantzunak || []);
-	}
-	else if (mota === "lt") {
-		P5_fillJoin(g, v.erantzunak || []);
-	}
-	else if (mota === "ah") {
-		P5_fillClassify(v.erantzunak || []);
-	}
+        P5_fillMp(answers);
+    }
+    else if (mota === "lz") {
+        P5_fillSoup(answers);
+    }
+    else if (mota === "lt") {
+        P5_fillJoin(g, answers);
+    }
+    else if (mota === "ah") {
+        P5_fillClassify(answers);
+    }
 
 	console.log(
 		"P5 kargatua:",
@@ -2228,15 +2228,25 @@ async function saveGalderaP5() {
 		erantzunak = P5_collectClassify();
 	}
 
-	const version = {
-		enuntziatua: enuntziatua,
-		erantzunak: erantzunak,
-		language: P5.lang,
-	};
+	// Recuperar la versión anterior de este idioma
+    const previousVersion =
+    P5.versions[P5.lang] || {};
 
-	if (galdera) {
-		version.galdera = galdera;
-	}
+    // Construir la nueva versión conservando
+    // los campos anteriores que no se hayan modificado
+    const version = {
+    ...previousVersion,
+    mota: mota,
+    enuntziatua: enuntziatua,
+    erantzunak: erantzunak,
+    language: P5.lang
+    };
+
+    // Si hay una galdera nueva, sustituir la anterior.
+    // Si no, conservar la que ya estaba guardada.
+    if (galdera) {
+    version.galdera = galdera;
+    }
 
 	await saveGalderaVersionDB_P(
 		P5.activityId,

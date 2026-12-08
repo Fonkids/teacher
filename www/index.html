@@ -702,7 +702,7 @@
         data-back="#page-t-6"
         data-back-label="back">
         <div data-role="content">
-            <h1>Ikaslearen profila</h1>
+            <h1 data-i18n="Iprofile">Ikaslearen profila</h1>
             <div
                 style="
                     text-align:center;
@@ -718,7 +718,7 @@
                         border:2px solid #ccc;
                         object-fit:cover;
                     ">
-                <h2 id="student-name">
+                <h2 id="student-name" data-i18n="Username">
                     Erabiltzaile Izena
                 </h2>
                 <p id="student-email"
@@ -730,7 +730,7 @@
                 </p>
             </div>
             <hr/>
-            <h3>Ikaslearen informazioa</h3>
+            <h3 data-i18n="Student">Ikaslearen informazioa</h3>
             <table style="width:100%;">
                 <tbody>
                     <tr>
@@ -742,37 +742,43 @@
                         <td id="student-sbuid"></td>
                     </tr>
                     <tr>
-                        <td><strong>Errola:</strong></td>
+                        <td data-i18n="Role">
+                            <strong>Errola:</strong>
+                        </td>
                         <td id="student-role"></td>
                     </tr>
                     <tr>
-                        <td><strong>Hizkuntza:</strong></td>
+                        <td data-i18n="Lang">
+                            <strong>Hizkuntza:</strong>
+                        </td>
                         <td id="student-language"></td>
                     </tr>
                     <tr>
-                        <td><strong>Azken saioa:</strong></td>
+                        <td data-i18n="logout">
+                            <strong>Azken saioa:</strong>
+                        </td>
                         <td id="student-last-login"></td>
                     </tr>
                 </tbody>
             </table>
             <hr/>
-            <h3>Estatistikak</h3>
+            <h3 data-i18n="Stats">Estatistikak</h3>
             <table style="width:100%;">
                 <tbody>
                     <tr>
-                        <td><strong>Puntuazioa:</strong></td>
+                        <td data-i18n="Punt"><strong>Puntuazioa:</strong></td>
                         <td id="student-score">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Erantzundako galderak:</strong></td>
+                        <td data-i18n="answeredCount"><strong>Erantzundako galderak:</strong></td>
                         <td id="student-answered">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Zuzenak:</strong></td>
+                        <td data-i18n="correctCount"><strong>Zuzenak:</strong></td>
                         <td id="student-correct">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Akatsak:</strong></td>
+                        <td data-i18n="mistakes"><strong>Akatsak:</strong></td>
                         <td id="student-mistakes">TBD</td>
                     </tr>
                 </tbody>
@@ -794,11 +800,11 @@
     </div>
 
     <!-- P10 -->
-    <div data-role="page" id="page-t-9" data-back="back" data-back-label="Atzera">
+    <div data-role="page" id="page-t-9" data-back="back" data-back-label="back">
 
         <div data-role="content">
 
-            <h1>Profila</h1>
+            <h1 data-i18n="Profile">Profila</h1>
 
             <!-- User profile -->
             <div style="text-align:center; margin-bottom:20px;">
@@ -826,7 +832,7 @@
             <hr/>
 
             <!-- User information -->
-            <h3>Kontuaren informazioa</h3>
+            <h3 data-i18n="CountInfo">Kontuaren informazioa</h3>
 
             <table style="width:100%;">
                 <tbody>
@@ -841,17 +847,17 @@
                     </tr>
 
                     <tr>
-                        <td><strong>Errola:</strong></td>
-                        <td id="user-role">Irakaslea</td>
+                        <td data-i18n="Role"><strong>Errola:</strong></td>
+                        <td id="user-role" data-i18n="Teacher">Irakaslea</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Azken saioa:</strong></td>
+                        <td data-i18n="LastSesion"><strong>Azken saioa:</strong></td>
                         <td id="user-last-login">2026-11-20</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Hizkuntza:</strong></td>
+                        <td data-i18n="Lang"><strong>Hizkuntza:</strong></td>
                         <td id="user-language">Euskara</td>
                     </tr>
                 </tbody>
@@ -866,12 +872,12 @@
                 <tbody>
 
                     <tr>
-                        <td><strong>Bertsioa:</strong></td>
+                        <td data-i18n="Version"><strong>Bertsioa:</strong></td>
                         <td>2026.12d</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Egileak:</strong></td>
+                        <td data-i18n="authors"><strong>Egileak:</strong></td>
                         <td>
                             Erlantz Alonso<br>
                             Irati Zuazo
@@ -891,11 +897,11 @@
     </div>
 
     <!-- P11 -->
-    <div data-role="page" id="page-t-10" data-back="back" data-back-label="Atzera">
+    <div data-role="page" id="page-t-10" data-back="back" data-back-label="back">
 
         <div data-role="content">
 
-            <h1>Ezarpenak</h1>
+            <h1 data-i18n="settings">Ezarpenak</h1>
           
             <!-- Current profile -->
             <div style="text-align:center; margin-bottom:20px;">
@@ -925,10 +931,10 @@
             <hr/>
 
             <!-- Profile editing -->
-            <h3>Profila editatu</h3>
+            <h3 data-i18n="editP">Profila editatu</h3>
 
             <div class="ui-field-contain">
-                <label for="new-username">
+                <label for="new-username" data-i18n="Username">
                     Erabiltzaile izena:
                 </label>
 
@@ -936,7 +942,7 @@
                     id="new-username"
                     placeholder="Erabiltzaile izen berria">
 
-            <label for="new-avatar">
+            <label for="new-avatar" data-i18n="PImage">
                 Profil-irudia:
             </label>
 
@@ -956,7 +962,7 @@
 
                 <a href="#"
                     id="save-profile-changes"
-                    class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all">
+                    class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all" data-i18n="SaveChange">
                         Profilaren aldaketak gorde
                 </a>
 
@@ -967,11 +973,11 @@
             <hr/>
 
             <!-- Miscellaneous -->
-            <h3>Beste aukerak</h3>
+            <h3 data-i18n="Other">Beste aukerak</h3>
 
             <a href="#"
             id="logout"
-            class="ui-btn ui-icon-power ui-btn-icon-left ui-mini ui-corner-all">
+            class="ui-btn ui-icon-power ui-btn-icon-left ui-mini ui-corner-all" data-i18n="logout">
                 Saioa itxi
             </a>
         </div>
