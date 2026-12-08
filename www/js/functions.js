@@ -1990,10 +1990,65 @@ async function refreshGalderaEditor() {
 
 	if (mota === "mp") {
         P5_fillMp(answers);
+    } 
+    // LZ: crear una galdera independiente por cada palabra
+else if (mota === "lz") {
+
+    if (!erantzunak || erantzunak.length === 0) {
+        alert("Introduce al menos una palabra.");
+        return false;
     }
-    else if (mota === "lz") {
-        P5_fillSoup(answers);
+
+    for (let i = 0; i < erantzunak.length; i++) {
+
+        const palabra = erantzunak[i].edukia.trim();
+
+        if (!palabra) continue;
+
+        // La primera palabra utiliza la pregunta actual.
+        // Las siguientes crean nuevos nodos en Firebase.
+        const questionId = (i === 0)
+            ? P5.questionId
+            : await insertNewQuestionDB_P(P5.activityId);
+
+        const previousVersion = (i === 0)
+            ? (P5.versions[P5.lang] || {})
+            : {};
+
+        const version = {
+            ...previousVersion,
+            mota: "lz",
+            enuntziatua: enuntziatua,
+
+            // Una galdera por palabra
+            galdera: {
+                edukia: palabra,
+                formatua: "testua"
+            },
+
+            // Una única erantzuna por galdera
+            erantzunak: [
+                {
+                    edukia: palabra,
+                    formatua: "testua",
+                    zuzena: true
+                }
+            ],
+
+            language: P5.lang
+        };
+
+        await saveGalderaVersionDB_P(
+            P5.activityId,
+            questionId,
+            P5.lang,
+            version
+        );
     }
+
+    alert("Palabras guardadas correctamente.");
+    return true;
+}
     else if (mota === "lt") {
         P5_fillJoin(g, answers);
     }
@@ -2213,146 +2268,199 @@ function motaLabel(mota) {
 
 async function saveGalderaP5() {
 
-	if (!P5.activityId || !P5.questionId) {
-		alert("Ez dago galderarik hautatuta.");
-		return false;
-	}
+    if (!P5.activityId || !P5.questionId) {
+        alert("Ez dago galderarik hautatuta.");
+        return false;
+    }
 
-    const activity =
-        await getAriketaDB_P(
+    const activity = await getAriketaDB_P(P5.activityId);
+    const mota = activity.mota || "mp";
+
+    let enuntziatua;
+    let erantzunak;
+    let galdera = null;
+    let extraQuestions = [];
+
+    // ENUNTZIATUA
+    if ($("#statement-type-select").val() === "audio") {
+
+        enuntziatua = await P5_flushRecorder(
+            $("#statement-audio .audio-recorder"),
+            "enuntziatua"
+        );
+
+        if (!enuntziatua) {
+            alert("Grabatu enuntziatuaren audioa edo aukeratu testua.");
+            return false;
+        }
+
+    } else {
+
+        enuntziatua = $("#enuntziatua").val().trim();
+
+        if (!enuntziatua) {
+            alert("Idatzi enuntziatua.");
+            return false;
+        }
+    }
+
+    // ERANTZUNAK ETA GALDERA MOTAREN ARABERA
+    if (mota === "mp") {
+
+        const gType = $("#galdera-type-select").val();
+
+        if (gType === "audio") {
+            const url = await P5_flushRecorder(
+                $("#galdera-audio-recorder"),
+                "galdera"
+            );
+
+            if (url) {
+                galdera = {
+                    edukia: url,
+                    formatua: "audioa"
+                };
+            }
+
+        } else if (gType === "image") {
+
+            const img = await P5_flushImageInput(
+                $("#galdera-irudia"),
+                "galdera"
+            );
+
+            if (img) {
+                galdera = {
+                    edukia: "",
+                    formatua: "irudia",
+                    irudia: img
+                };
+            }
+
+        } else {
+
+            const text = $("#galdera-text").val().trim();
+
+            if (text) {
+                galdera = {
+                    edukia: text,
+                    formatua: "testua"
+                };
+            }
+        }
+
+        if (!galdera) {
+            alert("Bete galdera: testua, audioa edo irudia.");
+            return false;
+        }
+
+        erantzunak = await P5_collectMp();
+
+    } else if (mota === "lz") {
+
+        const words = P5_collectSoup();
+
+        if (!words.length) {
+            alert("Sartu gutxienez hitz bat.");
+            return false;
+        }
+
+        // Lehenengo hitza uneko galderan (P5.questionId) gordetzen da
+        galdera = {
+            edukia: words[0].edukia,
+            formatua: "testua"
+        };
+        erantzunak = [
+            {
+                edukia: words[0].edukia,
+                formatua: "testua",
+                zuzena: true
+            }
+        ];
+
+        // Gainerako hitzak galdera berri banatan (g02, g03...)
+        for (let i = 1; i < words.length; i++) {
+            extraQuestions.push({
+                galdera: {
+                    edukia: words[i].edukia,
+                    formatua: "testua"
+                },
+                erantzunak: [
+                    {
+                        edukia: words[i].edukia,
+                        formatua: "testua",
+                        zuzena: true
+                    }
+                ]
+            });
+        }
+
+    } else if (mota === "lt") {
+
+        const pairs = await P5_collectJoin();
+
+        if (!pairs) return false;
+
+        galdera = pairs[0].galdera;
+        erantzunak = pairs[0].erantzunak;
+        extraQuestions = pairs.slice(1);
+
+    } else {
+
+        erantzunak = P5_collectClassify();
+    }
+
+    // HIZKUNTZA HONETAKO AURREKO BERTSIOA
+    const previousVersion = P5.versions[P5.lang] || {};
+
+    // Hizkuntza-nodoan ez dugu mota gordetzen.
+    const version = {
+        ...previousVersion,
+        enuntziatua: enuntziatua,
+        erantzunak: erantzunak,
+        galdera: galdera,
+        language: P5.lang
+    };
+
+    // Lehenengo galdera gorde
+    await saveGalderaVersionDB_P(
+        P5.activityId,
+        P5.questionId,
+        P5.lang,
+        version
+    );
+
+    // LOTU eta LETRA ZOPA: gainerako elementuak galdera berriak dira
+    for (const item of extraQuestions) {
+
+        const newId = await insertNewQuestionDB_P(
             P5.activityId
         );
 
-    const mota =
-        activity.mota || "mp";
-
-	// Enuntziatua
-	let enuntziatua;
-    // Erantzunak motaren arabera
-
-    let extraPairs = [];
-
-	if ($("#statement-type-select").val() === "audio") {
-
-		enuntziatua =
-			await P5_flushRecorder(
-				$("#statement-audio .audio-recorder"),
-				"enuntziatua"
-			);
-
-		if (!enuntziatua) {
-			alert("Grabatu enuntziatuaren audioa edo aukeratu testua.");
-			return false;
-		}
-	}
-	else {
-
-		enuntziatua = $("#enuntziatua").val().trim();
-
-		if (!enuntziatua) {
-			alert("Idatzi enuntziatua.");
-			return false;
-		}
-	}
-
-	// Galdera: solo el tipo elegido
-        const gType = $("#galdera-type-select").val();
-    let galdera = null;
-
-    if (mota === "lt") {
-        // lotu: galdera bikoteetatik dator (P5_collectJoin)
-    }
-    else if (gType === "audio") {
-        const gUrl = await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
-        if (gUrl) galdera = { edukia: gUrl, formatua: "audioa" };
-    }
-    else if (gType === "image") {
-        const gImg = await P5_flushImageInput($("#galdera-irudia"), "galdera");
-        if (gImg) galdera = { edukia: "", formatua: "irudia", irudia: gImg };
-    }
-    else {
-        const gText = $("#galdera-text").val().trim();
-        if (gText) galdera = { edukia: gText, formatua: "testua" };
+        await saveGalderaVersionDB_P(
+            P5.activityId,
+            newId,
+            P5.lang,
+            {
+                enuntziatua: enuntziatua,
+                erantzunak: item.erantzunak,
+                galdera: item.galdera,
+                language: P5.lang
+            }
+        );
     }
 
-	if (mota === "mp" && !galdera) {
-		alert("Bete galdera: testua, audioa edo irudia.");
-		return false;
-	}
+    alert(
+        "Gordeta: " + P5.questionId +
+        " (" + P5.lang + ")" +
+        (extraQuestions.length
+            ? "\n+ " + extraQuestions.length + " galdera berri"
+            : "")
+    );
 
-	// Erantzunak motaren arabera
-	let erantzunak;
+    console.log("Saved version:", version);
 
-	if (mota === "mp") {
-		erantzunak = await P5_collectMp();
-	}
-	else if (mota === "lz") {
-		erantzunak = P5_collectSoup();
-	}
-	else if (mota === "lt") {
-        const pairs = await P5_collectJoin();
-        if (!pairs) return false;
-    
-        galdera    = pairs[0].galdera;       // 1. bikotea -> galdera honetan
-        erantzunak = pairs[0].erantzunak;
-        extraPairs = pairs.slice(1);         // gainerakoak -> galdera berriak
-    }
-	else {
-		erantzunak = P5_collectClassify();
-	}
-
-	// Recuperar la versión anterior de este idioma
-    const previousVersion =
-    P5.versions[P5.lang] || {};
-
-    // Construir la nueva versión conservando
-    // los campos anteriores que no se hayan modificado
-    const version = {
-    ...previousVersion,
-    mota: mota,
-    enuntziatua: enuntziatua,
-    erantzunak: erantzunak,
-    language: P5.lang
-    };
-
-    // Si hay una galdera nueva, sustituir la anterior.
-    // Si no, conservar la que ya estaba guardada.
-    if (galdera) {
-    version.galdera = galdera;
-    }
-
-	await saveGalderaVersionDB_P(
-		P5.activityId,
-		P5.questionId,
-		P5.lang,
-		version
-	);
-
-    // Gainerako bikoteak: bakoitza galdera berri bat
-for (const p of extraPairs) {
-
-	const newId =
-		await insertNewQuestionDB_P(P5.activityId);
-
-	await saveGalderaVersionDB_P(
-		P5.activityId,
-		newId,
-		P5.lang,
-		{
-			mota: mota,
-			enuntziatua: enuntziatua,
-			erantzunak: p.erantzunak,
-			galdera: p.galdera,
-			language: P5.lang
-		}
-	);
-}
-
-    alert("Gordeta: " + P5.questionId + " (" + P5.lang + ")" +
-	(extraPairs.length ? "\n+ " + extraPairs.length + " galdera berri" : ""));
-	console.log("Saved version:", version);
-
-	return true;
+    return true;
 }
 
 // --- Multiple choice: ikusgai dauden errenkadak bakarrik ---
@@ -2550,7 +2658,7 @@ $(document).on("vclick", "#remove-question", async function (e) {
 	try {
 
 		await dbRef
-			.child("ariketak/" + P5.activityId + "/" + P5.questionId)
+			.child("ariketak/" + P5.activityId + "/galderak/" + P5.questionId)
 			.remove();
 
 		console.log("Question deleted:", P5.questionId);
