@@ -53,30 +53,62 @@ async function getAriketaDB_P(activityId) {
 }
 
 
-async function getAriketakDB_P() {
-    const snap = await dbRef.child("ariketak").get();
-    if (!snap.exists()) return [];
-    const nodes = snap.val();
 
-    return Object.keys(nodes)
-        .filter(id => nodes[id] && typeof nodes[id] === "object")
-        .map(id => {
+
+async function getAriketakDB_P() {
+    try {
+        const snap = await dbRef.child("ariketak").get();
+
+        if (!snap.exists()) {
+            console.log("Firebase: no existe el nodo ariketak.");
+            return [];
+        }
+
+        const nodes = snap.val();
+
+        console.log("Contenido recibido de Firebase /ariketak:", nodes);
+
+        const ariketak = [];
+
+        for (const id of Object.keys(nodes)) {
             const a = nodes[id];
-            return {
+
+            if (!a || typeof a !== "object" || Array.isArray(a)) {
+                continue;
+            }
+
+            // Las preguntas pueden estar dentro de galderak
+            // o directamente bajo la actividad (formato antiguo).
+            const questions = a.galderak || a;
+
+            const questionIds = Object.keys(questions).filter(key =>
+                /^g\d+(?:-\d{8}-\d{6})?$/i.test(key) &&
+                questions[key] &&
+                typeof questions[key] === "object"
+            );
+
+            ariketak.push({
                 id: id,
-                izena:
-                    typeof a.izena === "string"
-                        ? a.izena
-                        : "",
+                izena: typeof a.izena === "string" ? a.izena : "",
                 mota: a.mota || "mp",
-                questionCount:
-                    Object.keys(
-                        a.galderak || {}
-                    ).length
-               };
-        })
-        .sort((x, y) => x.id.localeCompare(y.id, undefined, { numeric: true }));
+                questionCount: questionIds.length
+            });
+        }
+
+        ariketak.sort((x, y) =>
+            x.id.localeCompare(y.id, undefined, { numeric: true })
+        );
+
+        console.log("Actividades preparadas para mostrar:", ariketak);
+
+        return ariketak;
+
+    } catch (error) {
+        console.error("Error leyendo /ariketak en Firebase:", error);
+        throw error;
+    }
 }
+
 
 async function updateAriketaDB_P(
     activityId,
@@ -92,58 +124,64 @@ async function updateAriketaDB_P(
 
 }
 
+
 async function getGalderakDB_P(activityId) {
+    const activitySnap = await dbRef
+        .child("ariketak/" + activityId)
+        .get();
 
-    const snap =
-        await dbRef
-            .child(
-                "ariketak/" +
-                activityId +
-                "/galderak"
-            )
-            .get();
+    if (!activitySnap.exists()) return [];
 
-    if (!snap.exists()) {
-        return [];
-    }
-
-    const nodes =
-        snap.val();
+    const activity = activitySnap.val();
+    const nodes = activity.galderak || activity;
 
     return Object.keys(nodes)
+        .filter(id =>
+            /^g\d+(?:-\d{8}-\d{6})?$/i.test(id) &&
+            nodes[id] &&
+            typeof nodes[id] === "object"
+        )
         .map(id => ({
-
             id: id,
-            versions:
-                nodes[id]
-
+            versions: nodes[id]
         }))
-        .sort((a, b) =>
-            a.id.localeCompare(
-                b.id,
-                undefined,
-                { numeric: true }
-            )
-        );
+        .sort((a, b) => {
+            const numA = parseInt(a.id.match(/^g(\d+)/i)[1], 10);
+            const numB = parseInt(b.id.match(/^g(\d+)/i)[1], 10);
 
+            if (numA !== numB) return numA - numB;
+
+            return a.id.localeCompare(b.id);
+        });
 }
 
-async function getGalderaDB_P(activityId,questionId)
-{   
-    const queryResult =
-       await dbRef
-            .child(
-            "ariketak/" +
-            activityId +
-            "/galderak/" +
-            questionId
-            ).get();
-   
-    if (!queryResult.exists()) {
-        return {};
+
+
+async function getGalderaDB_P(activityId, questionId) {
+    const activitySnap = await dbRef
+        .child("ariketak/" + activityId)
+        .get();
+
+    if (!activitySnap.exists()) return {};
+
+    const activity = activitySnap.val();
+
+    // Preferimos la pregunta antigua si existe.
+    if (
+        activity.galderak &&
+        activity.galderak[questionId]
+    ) {
+        return activity.galderak[questionId];
     }
-    return queryResult.val();
-   }
+
+    // Si no, usamos el formato nuevo.
+    if (activity[questionId]) {
+        return activity[questionId];
+    }
+
+    return {};
+}
+
 
 async function saveGalderaVersionDB_P(
     activityId,
@@ -159,80 +197,72 @@ async function saveGalderaVersionDB_P(
         language
     );
 
-    await dbRef
-        .child(
-            "ariketak/" +
-            activityId +
-            "/" +
-            questionId +
-            "/" +
-            language
-        )
+    await dbRef.child(
+        "ariketak/" + activityId + "/galderak/" + questionId + "/" + language
+    )
         .set(version);
 }
 
-async function insertNewQuestionDB_P(
-    activityId
-) {
 
-    const activity =
-        await dbRef
-            .child(
-                "ariketak/" +
-                activityId
-            )
-            .get();
+async function insertNewQuestionDB_P(activityId) {
+    const activitySnap = await dbRef
+        .child("ariketak/" + activityId)
+        .get();
 
-    let nextNumber = 1;
-    if (activity.exists()) {
-        const ids =
-            Object.keys(
-                activity.val()
-            );
-        const nums =
-            ids
-            .map(id =>
-                parseInt(
-                    id.replace(
-                        "g",
-                        ""
-                    ),
-                    10
-                )
-            )
-            .filter(
-                n => !isNaN(n)
-            );
-        if (nums.length) {
-            nextNumber =
-                Math.max(...nums) + 1;
-        }
+    if (!activitySnap.exists()) {
+        throw new Error("No existe la actividad " + activityId);
     }
+
+    const activity = activitySnap.val();
+    const mota = activity.mota || "mp";
+
+    // Las preguntas nuevas se crean dentro de galderak.
+    const questions = activity.galderak || {};
+
+    const nums = Object.keys(questions)
+        .filter(id => /^g\d+$/i.test(id))
+        .map(id => parseInt(id.substring(1), 10))
+        .filter(n => !isNaN(n));
+
+    const nextNumber = nums.length
+        ? Math.max(...nums) + 1
+        : 1;
+
+    const now = new Date();
+
+    const timestamp =
+        now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") +
+        "-" +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0") +
+        String(now.getSeconds()).padStart(2, "0");
+    
     const questionId =
-        "g" +
-        String(nextNumber)
-            .padStart(2, "0");
+        "g" + String(nextNumber).padStart(2, "0") +
+        "-" + timestamp;
+
+    const emptyVersion = {
+        enuntziatua: "",
+        mota: mota
+    };
+
+    const fullQuestion = {
+        es: { ...emptyVersion },
+        eu: { ...emptyVersion }
+    };
+
     await dbRef
-        .child(
-            "ariketak/" +
-            activityId +
-            "/" +
-            questionId
-        )
-        .set({
-            eu: {
-                mota: "mp",
-                enuntziatua: "",
-                erantzunak: []
-            },
-            es: {
-                mota: "mp",
-                enuntziatua: "",
-                erantzunak: []
-            }
-        });
+        .child("ariketak/" + activityId + "/galderak/" + questionId)
+        .set(fullQuestion);
+
     return questionId;
 }
+
+
+
+
 
 async function getTaldeakDB_P() {
     const queryResult =
@@ -495,21 +525,34 @@ async function updateGroupDB_P(
 
 }
 
-async function insertNewActivityDB_P(izena) {
+async function insertNewActivityDB_P(izena, mota) {
+
     const snap = await dbRef.child("ariketak").get();
+
     let max = 0;
 
     if (snap.exists()) {
-        Object.keys(snap.val()).forEach(function (id) {
+
+        Object.keys(snap.val()).forEach(function(id) {
+
             const m = id.match(/^A(\d+)$/);
-            if (m) max = Math.max(max, parseInt(m[1], 10));
+
+            if (m) {
+                max = Math.max(max, parseInt(m[1], 10));
+            }
+
         });
+
     }
 
     const activityId = "A" + (max + 1);
 
     await dbRef.child("ariketak/" + activityId).set({
-        izena: izena || "Ariketa berria / Ejercicio nuevo"
+
+        izena: izena || "Ariketa berria / Ejercicio nuevo",
+
+        mota: mota || "mp"
+
     });
 
     return activityId;

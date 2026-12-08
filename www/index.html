@@ -136,18 +136,32 @@
 	</div>
 
     <!-- P3 -->
-	<div data-role="page" id="page-t-2" data-back="#page-t-1" data-back-label="back" data-next="#page-t-3" data-next-label="createExercise" data-next-icon="plus">
-        <div data-role="content">
-            <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P3</h1>
-            <p> Ariketen zerrenda erakutsiko da, asoziatutako ikasle talde, galdera kopuru eta sesio-datarekin batera.</p>
-            <p> Botoien barruan taulak egongo dira, informazio horrekin guztiarekin:</p>
-    
-            <div id="lesson-list-block">
-            
-            </div>
+<!-- P3 -->
+<div data-role="page" id="page-t-2" data-back="#page-t-1" data-back-label="back" data-next="#page-t-3" data-next-label="createExercise" data-next-icon="plus">
 
-        </div>
-	</div>
+    <div data-role="content">
+
+        <h1>FonkidsTeacher: P3</h1>
+
+        <h2 data-i18n="newExercise">Ariketa berria / Nuevo ejercicio</h2>
+        <label for="new-activity-title">Ariketaren izena / Nombre:</label>
+        <input type="text" id="new-activity-title" placeholder="Ariketaren izena">
+
+        <label for="new-activity-type" data-i18n="exerciseType"> Ariketa mota: </label>
+
+        <select id="new-activity-type">
+            <option value="mp" data-i18n="multipleChoice">Multiple Choice</option>
+            <option value="lz" data-i18n="wordSearch">Letra Zopa</option>
+            <option value="lt" data-i18n="join">Lotu</option>
+            <option value="ah" data-i18n="classify">Klasifikazioa</option>
+        </select>
+
+        <h2 data-i18n="questionList">Ariketen zerrenda</h2>
+
+        <div id="lesson-list-block"></div>
+
+    </div>
+</div>
 
     <!-- P4 -->
     <div data-role="page" id="page-t-3" data-back="#page-t-2" data-back-label="back" data-next="#page-t-4" data-next-label="newQuestion" data-next-icon="plus">
@@ -155,7 +169,17 @@
             <!-- <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P4</h1> -->
             <input type="text" id="activity-title" placeholder="Ariketaren izena">
             <h2 data-i18n="questionList">Galdera zerrenda</h2>
-            <div id="question-list-block">
+            <div id="question-list-block"></div>
+
+            <div style="margin-top:20px;">
+                <button
+                    type="button"
+                    id="btn-publish-exercise"
+                    class="ui-btn ui-btn-b"
+                    data-icon="cloud-upload"
+                    data-i18n="Publish">
+                    Ariketak igo
+                </button>
             </div>
 
         </div>
@@ -195,19 +219,19 @@
                     <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                     <p class="rec-file-name"></p>
                     <audio class="rec-player" controls style="display:none; width:100%;">
-                        <source class="rec-source" src="" type="audio/aac">
+                        <source class="rec-source" src="">
                     </audio>
                 </div>
             </div>
 
             <hr>
 
-            <h3>Galdera</h3>
+            <h3 data-i18n="Question">Galdera</h3>
 
             <div id="galdera-block">
 
                 <div class="ui-field-contain">
-                    <label for="galdera-type-select">Galdera mota:</label>
+                    <label for="galdera-type-select" data-i18n="QuestionType">Galdera mota:</label>
                     <select id="galdera-type-select">
                         <option value="text" data-i18n="typeText">Testua</option>
                         <option value="audio" data-i18n="typeAudio">Audioa</option>
@@ -216,12 +240,12 @@
                 </div>
             
                 <div id="galdera-text-wrap">
-                    <label for="galdera-text">Galderaren testua:</label>
+                    <label for="galdera-text" data-i18n="QuestionText">Galderaren testua:</label>
                     <input type="text" id="galdera-text">
                 </div>
             
                 <div id="galdera-audio-wrap" style="display:none;">
-                    <label>Galderaren audioa:</label>
+                    <label data-i18n="QuestionAudio">Galderaren audioa:</label>
                 </div>
                 <div
                     id="galdera-audio-recorder"
@@ -229,7 +253,8 @@
 
                     <button
                         type="button"
-                        class="btn-rec-start">
+                        class="btn-rec-start"
+                        data-i18n="recStart">
 
                         Grabazioa hasi
 
@@ -238,6 +263,7 @@
                     <button
                         type="button"
                         class="btn-rec-stop"
+                        data-i18n="recStop"
                         disabled>
 
                         Grabazioa gelditu
@@ -251,17 +277,14 @@
                         controls
                         style="display:none">
 
-                        <source
-                            class="rec-source"
-                            src=""
-                            type="audio/aac">
+                        <source class="rec-source" src="">
 
                     </audio>
 
                 </div>
 
                 <div id="galdera-image-wrap" style="display:none;">
-                    <label for="galdera-irudia">Galderaren irudia:</label>
+                    <label for="galdera-irudia" data-i18n="QuestionImage">Galderaren irudia:</label>
                     <input type="file" id="galdera-irudia" accept="image/*">
                     <img id="galdera-irudia-preview" alt=""
                          style="display:none; max-width:100%; margin-top:10px;">
@@ -298,7 +321,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -326,7 +349,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -354,7 +377,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -382,7 +405,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -410,7 +433,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -438,7 +461,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -466,7 +489,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -494,7 +517,7 @@
                                         <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
                                         <p class="rec-file-name"></p>
                                         <audio class="rec-player" controls style="display:none; width:100%;">
-                                            <source class="rec-source" src="" type="audio/aac">
+                                            <source class="rec-source" src="">
                                         </audio>
                                     </div>
                                     <div class="answer-image" style="display:none;">
@@ -557,20 +580,12 @@
                             <td>
                                 <input type="text" class="join-left-text" data-i18n-placeholder="leftWord">
                                 <input type="file" class="join-left-image" accept="image/*">
-                                <img class="join-left-preview"
-                                    style="
-                                        display:none;
-                                        max-width:120px;
-                                        margin-top:8px;">
+                                
                             </td>
                             <td>
                                 <input type="text" class="join-right-text" data-i18n-placeholder="rightWord">
                                 <input type="file" class="join-right-image" accept="image/*">
-                                <img class="join-right-preview"
-                                style="
-                                    display:none;
-                                    max-width:120px;
-                                    margin-top:8px;">
+                               
                             </td>
                         </tr>
                     </table>
@@ -612,6 +627,7 @@
                 <hr/>
                 <p data-i18n="classifyIntro">4 talde, bakoitzean elkarrekin joan behar duten 2 hitz (adibidez, soinu berarekin hasten direnak):</p>
                 <fieldset class="classify-row">
+                    <input type="text" class="classify-label" placeholder="Etiqueta">
                     <legend data-i18n="group1">1. taldea</legend>
                     <table class="pair-table">
                         <tr>
@@ -621,6 +637,8 @@
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
+                    <input type="text" class="classify-label" placeholder="Etiqueta" >
+
                     <legend data-i18n="group2">2. taldea</legend>
                     <table class="pair-table">
                         <tr>
@@ -630,6 +648,8 @@
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
+                    <input type="text" class="classify-label" placeholder="Etiqueta">
+
                     <legend data-i18n="group3">3. taldea</legend>
                     <table class="pair-table">
                         <tr>
@@ -639,6 +659,8 @@
                     </table>
                 </fieldset>
                 <fieldset class="classify-row">
+                    <input type="text" class="classify-label" placeholder="Etiqueta">
+
                     <legend data-i18n="group4">4. taldea</legend>
                     <table class="pair-table">
                         <tr>
@@ -702,7 +724,7 @@
         data-back="#page-t-6"
         data-back-label="back">
         <div data-role="content">
-            <h1>Ikaslearen profila</h1>
+            <h1 data-i18n="Iprofile">Ikaslearen profila</h1>
             <div
                 style="
                     text-align:center;
@@ -718,7 +740,7 @@
                         border:2px solid #ccc;
                         object-fit:cover;
                     ">
-                <h2 id="student-name">
+                <h2 id="student-name" data-i18n="Username">
                     Erabiltzaile Izena
                 </h2>
                 <p id="student-email"
@@ -730,7 +752,7 @@
                 </p>
             </div>
             <hr/>
-            <h3>Ikaslearen informazioa</h3>
+            <h3 data-i18n="Student">Ikaslearen informazioa</h3>
             <table style="width:100%;">
                 <tbody>
                     <tr>
@@ -742,37 +764,43 @@
                         <td id="student-sbuid"></td>
                     </tr>
                     <tr>
-                        <td><strong>Errola:</strong></td>
+                        <td data-i18n="Role">
+                            <strong>Errola:</strong>
+                        </td>
                         <td id="student-role"></td>
                     </tr>
                     <tr>
-                        <td><strong>Hizkuntza:</strong></td>
+                        <td data-i18n="Lang">
+                            <strong>Hizkuntza:</strong>
+                        </td>
                         <td id="student-language"></td>
                     </tr>
                     <tr>
-                        <td><strong>Azken saioa:</strong></td>
+                        <td data-i18n="logout">
+                            <strong>Azken saioa:</strong>
+                        </td>
                         <td id="student-last-login"></td>
                     </tr>
                 </tbody>
             </table>
             <hr/>
-            <h3>Estatistikak</h3>
+            <h3 data-i18n="Stats">Estatistikak</h3>
             <table style="width:100%;">
                 <tbody>
                     <tr>
-                        <td><strong>Puntuazioa:</strong></td>
+                        <td data-i18n="Punt"><strong>Puntuazioa:</strong></td>
                         <td id="student-score">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Erantzundako galderak:</strong></td>
+                        <td data-i18n="answeredCount"><strong>Erantzundako galderak:</strong></td>
                         <td id="student-answered">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Zuzenak:</strong></td>
+                        <td data-i18n="correctCount"><strong>Zuzenak:</strong></td>
                         <td id="student-correct">TBD</td>
                     </tr>
                     <tr>
-                        <td><strong>Akatsak:</strong></td>
+                        <td data-i18n="mistakes"><strong>Akatsak:</strong></td>
                         <td id="student-mistakes">TBD</td>
                     </tr>
                 </tbody>
@@ -794,11 +822,11 @@
     </div>
 
     <!-- P10 -->
-    <div data-role="page" id="page-t-9" data-back="back" data-back-label="Atzera">
+    <div data-role="page" id="page-t-9" data-back="back" data-back-label="back">
 
         <div data-role="content">
 
-            <h1>Profila</h1>
+            <h1 data-i18n="Profile">Profila</h1>
 
             <!-- User profile -->
             <div style="text-align:center; margin-bottom:20px;">
@@ -826,7 +854,7 @@
             <hr/>
 
             <!-- User information -->
-            <h3>Kontuaren informazioa</h3>
+            <h3 data-i18n="CountInfo">Kontuaren informazioa</h3>
 
             <table style="width:100%;">
                 <tbody>
@@ -841,17 +869,17 @@
                     </tr>
 
                     <tr>
-                        <td><strong>Errola:</strong></td>
-                        <td id="user-role">Irakaslea</td>
+                        <td data-i18n="Role"><strong>Errola:</strong></td>
+                        <td id="user-role" data-i18n="Teacher">Irakaslea</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Azken saioa:</strong></td>
+                        <td data-i18n="LastSesion"><strong>Azken saioa:</strong></td>
                         <td id="user-last-login">2026-11-20</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Hizkuntza:</strong></td>
+                        <td data-i18n="Lang"><strong>Hizkuntza:</strong></td>
                         <td id="user-language">Euskara</td>
                     </tr>
                 </tbody>
@@ -866,12 +894,12 @@
                 <tbody>
 
                     <tr>
-                        <td><strong>Bertsioa:</strong></td>
+                        <td data-i18n="Version"><strong>Bertsioa:</strong></td>
                         <td>2026.12d</td>
                     </tr>
 
                     <tr>
-                        <td><strong>Egileak:</strong></td>
+                        <td data-i18n="authors"><strong>Egileak:</strong></td>
                         <td>
                             Erlantz Alonso<br>
                             Irati Zuazo
@@ -891,11 +919,11 @@
     </div>
 
     <!-- P11 -->
-    <div data-role="page" id="page-t-10" data-back="back" data-back-label="Atzera">
+    <div data-role="page" id="page-t-10" data-back="back" data-back-label="back">
 
         <div data-role="content">
 
-            <h1>Ezarpenak</h1>
+            <h1 data-i18n="settings">Ezarpenak</h1>
           
             <!-- Current profile -->
             <div style="text-align:center; margin-bottom:20px;">
@@ -925,10 +953,10 @@
             <hr/>
 
             <!-- Profile editing -->
-            <h3>Profila editatu</h3>
+            <h3 data-i18n="editP">Profila editatu</h3>
 
             <div class="ui-field-contain">
-                <label for="new-username">
+                <label for="new-username" data-i18n="Username">
                     Erabiltzaile izena:
                 </label>
 
@@ -936,7 +964,7 @@
                     id="new-username"
                     placeholder="Erabiltzaile izen berria">
 
-            <label for="new-avatar">
+            <label for="new-avatar" data-i18n="PImage">
                 Profil-irudia:
             </label>
 
@@ -956,7 +984,7 @@
 
                 <a href="#"
                     id="save-profile-changes"
-                    class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all">
+                    class="ui-btn ui-icon-check ui-btn-icon-right ui-mini ui-corner-all" data-i18n="SaveChange">
                         Profilaren aldaketak gorde
                 </a>
 
@@ -967,11 +995,11 @@
             <hr/>
 
             <!-- Miscellaneous -->
-            <h3>Beste aukerak</h3>
+            <h3 data-i18n="Other">Beste aukerak</h3>
 
             <a href="#"
             id="logout"
-            class="ui-btn ui-icon-power ui-btn-icon-left ui-mini ui-corner-all">
+            class="ui-btn ui-icon-power ui-btn-icon-left ui-mini ui-corner-all" data-i18n="logout">
                 Saioa itxi
             </a>
         </div>

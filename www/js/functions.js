@@ -104,17 +104,20 @@ function stopAudioRecord($rec) {
         fileFullPath,
         function() {
             activeRecorder = null;
-            $rec.data("audioPath", fileFullPath); // ruta gordetzeko (galdera gordetzean erabili)
+
+            $rec.data("audioPath", fileFullPath);
             $rec.find(".rec-file-name").text("Grabazioa gordeta");
-            $rec.find(".rec-source").attr("src", fileFullPath);
-            var player = $rec.find(".rec-player").show()[0];
-            player.load();
+
+            // No asignamos todavía el archivo local al reproductor.
+            $rec.find(".rec-source").removeAttr("src");
+            $rec.find(".rec-player").hide();
+
             setEnabled($rec.find(".btn-rec-stop"), false);
             setEnabled($rec.find(".btn-rec-start"), true);
         },
         function(error) {
             activeRecorder = null;
-            console.error("Audio error:", JSON.stringify(error));
+            console.error("Audio error:", error);
             alert("Errorea audioa gordetzean.");
             $rec.find(".rec-file-name").text("");
             setEnabled($rec.find(".btn-rec-stop"), false);
@@ -150,9 +153,13 @@ function updateExerciseForm(type) {
     $("#answers-block .answer-image").toggle(answer === "image");
 
     // Beste motak
+    // Beste motak
     $("#soup-block").toggle(type === "soup");
     $("#join-block").toggle(type === "join");
     $("#classify-block").toggle(type === "classify");
+
+    // Lotu-n galdera orokorra ez da erabiltzen: bikoteek ordezkatzen dute
+    $("#galdera-block").toggle(type !== "join");
 
     if (type === "multiple-choice") updateAnswerButtons();
 }
@@ -181,34 +188,12 @@ $(document).on(
     }
 );
 
-$(document).on(
-    "change",
-    "#activity-title",
-    async function() {
-        const newName =
-            $(this)
-                .val()
-                .trim();
-        if (!newName)
-            return;
-        try {
-            await updateAriketaDB_P(
-                userSettings.selectedActivity,
-                {
-                    izena:
-                        newName
-                }
-            );
-            console.log(
-                "Activity renamed:",
-                newName
-            );
-        }
-        catch(error) {
-            console.error(error);
-        }
+$(document).on("change", "#activity-title", function () {
+    if (P5_DRAFT && P5_DRAFT.activityId === userSettings.selectedActivity) {
+        P5_DRAFT.izena = $(this).val().trim();
+        console.log("Nombre actualizado en el borrador:", P5_DRAFT.izena);
     }
-);
+});
 
 $(document).on(
     "change",
@@ -1059,149 +1044,177 @@ async function refreshTaldeak() {
 
 }
 
+
 async function refreshGalderak() {
-    console.log(
-        "selectedActivity:",
-        userSettings.selectedActivity
-    );
     const activityId = userSettings.selectedActivity;
+    const $block = $("#question-list-block");
 
-    const ariketak = await getAriketakDB_P();
+    $block.empty();
 
-    const ariketa =
-        ariketak.find(
-            a => a.id === activityId
-        );
-
-    if (ariketa) {
-        $("#activity-title").val(
-            ariketa.izena || ariketa.id
-        );
+    if (!activityId) {
+        console.log("No hay ninguna actividad seleccionada.");
+        return;
     }
 
-    const languageMode =
-        $("#question-language-view")
-            .val()
-        ||
-        "profile";
-    const questions =
-        await getGalderakDB_P(
-            activityId
-        );
-    const block = $("#question-list-block");
-    block.empty();
-    const teacherLang = userSettings.hizkuntza || "eu";
-    for (const q of questions) {
-        let questionData;
+    const lang = userSettings.hizkuntza || "eu";
+    let questions = [];
+    let activityName = "";
+
+    try {
+        // CASO 1: actividad todavía en borrador local
         if (
-            languageMode === "profile"
+            activityId.startsWith("LOCAL_") &&
+            P5_DRAFT &&
+            P5_DRAFT.activityId === activityId
         ) {
-            questionData =
-                q.versions[
-                    teacherLang
-                ];
-        }
-        else {
-            questionData =
-                q.versions.eu
-                ||
-                q.versions.es;
-        }
-        if (!questionData)
-            continue;
-        const statement =
-            questionData.enuntziatua
-            ||
-            q.id;
-        const btn = $(
-            '<a href="#page-t-4"' +
-            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
-            ' style="' +
-            'padding:0;' +
-            'display:block;' +
-            'width:100%;' +
-            'margin:8px 0;' +
-            'box-sizing:border-box;' +
-            'text-decoration:none;' +
-            '">' +
-            '<table style="width:100%; text-align:left;">' +
-            '<tr>' +
-            '<td>' +
-            statement +
-            '</td>' +
-            '</tr>' +
-            '<tr>' +
-            '<td>' +
-            q.id +
-            '</td>' +
-            '</tr>' +
-            '</table>' +
-            '</a>'
-        );
-        btn.on(
-            "click",
-            function() {
-                userSettings.selectedQuestion =
-                    q.id;
-                saveSession();
-                console.log(
-                    "Selected question:",
-                    q.id
-                );
-            }
-        );
-        block.append(btn);
-    }
-}
-async function refreshAriketak() {
-    const ariketak =
-        await getAriketakDB_P();
-    const block =
-        $("#lesson-list-block");
-    block.empty();
-    for (const a of ariketak) {
-        const btn = $(
-            '<a href="#page-t-3"' +
-            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
-            ' style="' +
-            'padding:0;' +
-            'display:block;' +
-            'width:100%;' +
-            'margin:8px 0;' +
-            'box-sizing:border-box;' +
-            'text-decoration:none;' +
-            '">' +
-            '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
-                '<tr>' +
-                    '<td style="padding:6px 10px;">' +
-                    a.id +
-                    '</td>' +
-                '</tr>' +
-                '<tr>' +
-                    '<td style="padding:6px 10px;">' +
-                    motaLabel(a.mota) +
-                    '</td>' +
-                '</tr>' +
+            activityName = P5_DRAFT.izena || "";
 
-                '<tr>' +
-                    '<td style="padding:6px 10px;">' +
-                    a.questionCount +
-                    ' galdera' +
-                    '</td>' +
-                '</tr>' +
-            '</table>' +
-            '</a>'
+            questions = Object.keys(P5_DRAFT.galderak || {})
+                .map(id => ({
+                    id: id,
+                    versions: P5_DRAFT.galderak[id] || {}
+                }));
+        }
+
+        // CASO 2: actividad publicada: recuperar desde Firebase
+        else {
+            const activity = await getAriketaDB_P(activityId);
+
+            if (!activity) {
+                console.log("No existe la actividad en Firebase:", activityId);
+                $block.append(
+                    $("<p>").text("No se ha encontrado el ejercicio.")
+                );
+                return;
+            }
+
+            activityName = activity.izena || activityId;
+            questions = await getGalderakDB_P(activityId);
+        }
+
+        $("#activity-title").val(activityName);
+
+        if (!questions || questions.length === 0) {
+            $block.append(
+                $("<p>").text("Este ejercicio todavía no tiene preguntas.")
+            );
+            return;
+        }
+
+        for (const q of questions) {
+            const questionData = q.versions
+                ? q.versions[lang]
+                : null;
+
+            let statement = "Pregunta sin completar";
+
+            if (questionData) {
+                if (typeof questionData.enuntziatua === "string") {
+                    statement = questionData.enuntziatua || "Pregunta sin completar";
+                } else if (P5_hasStatement(questionData.enuntziatua)) {
+                    statement = "Audio";
+                }
+            }
+
+            const $link = $("<a>")
+                .attr("href", "#page-t-4")
+                .addClass("ui-btn ui-mini ui-btn-block ui-corner-all")
+                .attr("data-transition", "slidefade")
+                .text(q.id + " - " + statement);
+
+            $link.on("click", function() {
+                userSettings.selectedQuestion = q.id;
+
+                if (
+                    activityId.startsWith("LOCAL_") &&
+                    P5_DRAFT &&
+                    P5_DRAFT.activityId === activityId
+                ) {
+                    P5_DRAFT.currentQuestionId = q.id;
+                }
+
+                saveSession();
+            });
+
+            $block.append($link);
+        }
+
+        $block.enhanceWithin();
+
+    } catch (error) {
+        console.error("Error al cargar las preguntas:", error);
+        $block.append(
+            $("<p>").text("No se pudieron cargar las preguntas.")
         );
-        btn.on("click", function() {
-            userSettings.selectedActivity =
-                a.id;
-            saveSession();
-        });
-        block.append(btn);
     }
 }
+
+
+
+
+
+async function refreshAriketak() {
+    const block = $("#lesson-list-block");
+    block.empty();
+
+    try {
+        const ariketak = await getAriketakDB_P();
+
+        if (!ariketak || ariketak.length === 0) {
+            block.append(
+                $("<p>").text("No hay ejercicios publicados.")
+            );
+            return;
+        }
+
+        for (const a of ariketak) {
+            const btn = $(`
+                <a href="#page-t-3"
+                   class="ui-btn ui-mini ui-btn-block ui-corner-all"
+                   data-transition="slidefade"
+                   style="padding:0;display:block;width:100%;margin:8px 0;box-sizing:border-box;text-decoration:none;">
+                    <table style="width:100%;border-collapse:collapse;text-align:left;">
+                        <tr>
+                            <td class="activity-id" style="padding:6px 10px;"></td>
+                        </tr>
+                        <tr>
+                            <td class="activity-type" style="padding:6px 10px;"></td>
+                        </tr>
+                        <tr>
+                            <td class="activity-count" style="padding:6px 10px;"></td>
+                        </tr>
+                    </table>
+                </a>
+            `);
+
+            btn.find(".activity-id").text(a.izena || a.id);
+            btn.find(".activity-type").text(motaLabel(a.mota));
+            btn.find(".activity-count").text(
+                (a.questionCount || 0) + " galdera"
+            );
+
+            btn.on("click", function() {
+                userSettings.selectedActivity = a.id;
+                userSettings.selectedQuestion = null;
+                saveSession();
+            });
+
+            block.append(btn);
+        }
+
+        block.enhanceWithin();
+
+    } catch (error) {
+        console.error("Error al cargar ejercicios:", error);
+        block.append(
+            $("<p>").text("No se pudieron cargar los ejercicios.")
+        );
+    }
+}
+
+
+
+
 //Ikasle-zerrendak kudeatzeko
 async function refreshIkasleak() {
     const groupId = userSettings.selectedGroup;
@@ -1731,6 +1744,69 @@ var P5 = {
 	versions: {}
 };
 
+
+var P5_DRAFT = {
+    activityId: null,
+    izena: "",
+    mota: "mp",
+    galderak: {},
+    currentQuestionId: null,
+    createdAt: null
+};
+
+function P5_createDraft(izena, mota) {
+    P5_DRAFT = {
+        activityId: "LOCAL_" + Date.now(),
+        izena: izena || "Ariketa berria / Ejercicio nuevo",
+        mota: mota || "mp",
+        galderak: {},
+        currentQuestionId: null,
+        createdAt: new Date().toISOString()
+    };
+
+    P5.activityId = P5_DRAFT.activityId;
+    P5.questionId = null;
+    P5.versions = {};
+
+    return P5_DRAFT.activityId;
+}
+
+
+function P5_newLocalQuestionId() {
+    const ids = Object.keys(P5_DRAFT.galderak);
+    const numbers = ids.map(id => {
+        const m = id.match(/^g(\d+)/i);
+        return m ? parseInt(m[1], 10) : 0;
+    });
+    const nextNumber = numbers.length ? Math.max(...numbers) + 1 : 1;
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const timestamp =
+        now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" +
+        pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+
+    const questionId = "g" + pad(nextNumber) + "-" + timestamp;
+    const lang = userSettings.hizkuntza || "eu";
+
+    P5_DRAFT.galderak[questionId] = { [lang]: null };
+    return questionId;
+}
+
+function P5_createLocalQuestion() {
+    const questionId = P5_newLocalQuestionId();
+    const lang = userSettings.hizkuntza || "eu";
+
+    P5_DRAFT.currentQuestionId = questionId;
+    P5.activityId = P5_DRAFT.activityId;
+    P5.questionId = questionId;
+    P5.lang = lang;
+    P5.versions = {};
+
+    return questionId;
+}
+
+
 // DBko enuntziatua audio-URL bat ote den begiratu
 function P5_isAudioUrl(value) {
 	return typeof value === "string" && /^https?:\/\//.test(value) &&
@@ -1740,18 +1816,35 @@ function P5_isAudioUrl(value) {
 // Grabatutako fitxategi lokal bat Blob bihurtu (Supabase-ra igotzeko)
 function P5_readLocalFileBlob(fileFullPath) {
 
-	return new Promise(function (resolve, reject) {
+    return new Promise(function(resolve, reject) {
 
-		window.resolveLocalFileSystemURL(
-			fileFullPath,
-			function (fileEntry) {
-				fileEntry.file(resolve, reject);
-			},
-			reject
-		);
-	});
+        window.resolveLocalFileSystemURL(
+            fileFullPath,
+            function(fileEntry) {
+
+                fileEntry.file(
+                    function(file) {
+                        console.log("Archivo de audio:", {
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            lastModified: file.lastModified
+                        });
+
+                        if (!file.size) {
+                            reject(new Error("El archivo de audio está vacío"));
+                            return;
+                        }
+
+                        resolve(file);
+                    },
+                    reject
+                );
+            },
+            reject
+        );
+    });
 }
-
 
 // Multimedia izena: {galderaId}_{hizkuntza}_{zer}.aac/.png
 function P5_mediaPath(fileBase, ext) {
@@ -1759,55 +1852,71 @@ function P5_mediaPath(fileBase, ext) {
 }
 
 // Grabagailu bat garbitu (existitzen den URLa erakutsi edo ezer ez)
+
 function P5_setRecorderSrc($rec, url) {
+    const $player = $rec.find(".rec-player");
+    const player = $player[0];
 
-	$rec.removeData("audioPath");
+    $rec.removeData("audioPath");
 
-	if (url) {
-		$rec.find(".rec-file-name").text("Existitzen den audioa");
-		$rec.find(".rec-source").attr("src", url);
-		$rec.find(".rec-player").show()[0].load();
-	}
-	else {
-		$rec.find(".rec-file-name").text("");
-		$rec.find(".rec-source").attr("src", "");
-		$rec.find(".rec-player").hide();
-	}
+    if (url) {
+        $rec.find(".rec-file-name").text("Audio existente");
 
-	setEnabled($rec.find(".btn-rec-start"), true);
-	setEnabled($rec.find(".btn-rec-stop"), false);
+        const $source = $rec.find(".rec-source");
+        $source.attr("src", url);
+        $source.removeAttr("type");
+
+        player.pause();
+        player.load();
+
+        $player.show();
+    } else {
+        player.pause();
+        $rec.find(".rec-file-name").text("");
+        $rec.find(".rec-source").removeAttr("src");
+        $player.hide();
+    }
+
+    setEnabled($rec.find(".btn-rec-start"), true);
+    setEnabled($rec.find(".btn-rec-stop"), false);
 }
+
 
 // Grabaketa berria (lokala) Supabase-ra igo; bestela existitzen den URLa itzuli
 async function P5_flushRecorder($rec, fileBase) {
 
-	const localPath = $rec.data("audioPath");
+    const localPath = $rec.data("audioPath");
 
-	if (localPath) {
+    if (localPath) {
 
-		const blob =
-			await P5_readLocalFileBlob(localPath);
+        const blob = await P5_readLocalFileBlob(localPath);
 
-		const path =
-			P5_mediaPath(fileBase, "aac");
+        // De momento conservamos AAC, pero usamos el MIME real
+        // si el sistema lo proporciona.
+        const mimeType = blob.type || "application/octet-stream";
 
-		await updateMultimedia(
-			P5.activityId,
-			path,
-			blob,
-			blob.type || "audio/aac"
-		);
+        const path = P5_mediaPath(fileBase, "aac");
 
-		$rec.removeData("audioPath");
-		$rec.find(".rec-file-name").text(path + " (Supabase-n)");
+        console.log("Audio local:", localPath);
+        console.log("Audio MIME:", mimeType);
+        console.log("Audio tamaño:", blob.size);
 
-		return getMultimediaUrl(P5.activityId, path);
-	}
+        await updateMultimedia(
+            P5.activityId,
+            path,
+            blob,
+            mimeType
+        );
 
-	// Grabazio berririk ez: aurretik zegoen URLa (baldin badago)
-	const src = $rec.find(".rec-source").attr("src");
+        $rec.removeData("audioPath");
+        $rec.find(".rec-file-name").text(path + " (Supabase-n)");
 
-	return (src && /^https?:/.test(src)) ? src : null;
+        return getMultimediaUrl(P5.activityId, path);
+    }
+
+    const src = $rec.find(".rec-source").attr("src");
+
+    return (src && /^https?:/.test(src)) ? src : null;
 }
 
 // Aukeratutako irudia igo; bestela existitzen den URLa itzuli
@@ -1841,118 +1950,272 @@ async function P5_flushImageInput($input, fileBase) {
 
 // ---------- DB-tik FORMULARIORA ----------
 
+
+
+
 async function refreshGalderaEditor() {
 
-	P5.activityId = userSettings.selectedActivity;
-	P5.questionId = userSettings.selectedQuestion;
-	P5.lang = userSettings.hizkuntza || "eu";
+    P5.activityId = userSettings.selectedActivity;
+    P5.questionId = userSettings.selectedQuestion;
+    P5.lang = userSettings.hizkuntza || "eu";
 
-	if (!P5.activityId || !P5.questionId) {
-		console.log("P5: ez dago galderarik hautatuta");
-		return;
-	}
-    
-	P5.versions =
-		await getGalderaDB_P(
-			P5.activityId,
-			P5.questionId
-		);
-
-    console.log(
-        "P5 versions:",
-        JSON.stringify(
-            P5.versions,
-            null,
-            2
-        )
-    );
-
-	const v =
-		P5.versions[P5.lang]
-		|| P5.versions.eu
-		|| P5.versions.es
-		|| {};
-
-    const activity =
-        await getAriketaDB_P(
-            P5.activityId
-        );
-    
-    const mota = activity.mota || "mp";
-
-    updateExerciseForm(P5_MOTA_TO_UI[mota]);
-
-	// 2. Enuntziatua: URLa bada audioa, bestela testua
-	if (P5_isAudioUrl(v.enuntziatua)) {
-		$("#statement-type-select").val("audio").trigger("change");
-		P5_setRecorderSrc($("#statement-audio .audio-recorder"), v.enuntziatua);
-	}
-	else {
-		$("#statement-type-select").val("text").trigger("change");
-		$("#enuntziatua").val(v.enuntziatua || "");
-		P5_setRecorderSrc($("#statement-audio .audio-recorder"), null);
-	}
-
-	// 3. Galdera: solo el tipo elegido
-	const g = v.galdera || {};
-	const gAudioUrl = g.audioa || (P5_isAudioUrl(g.edukia) ? g.edukia : null);
-	const gIsAudio = !!gAudioUrl;
-	const gIsImage = !gIsAudio && g.formatua === "irudia";
-
-	P5_setSelect("#galdera-type-select", gIsAudio ? "audio" : (gIsImage ? "image" : "text"));
-	$("#galdera-text").val(gIsAudio || gIsImage ? "" : (g.edukia || ""));
-	P5_setRecorderSrc($("#galdera-audio-recorder"), gIsAudio ? gAudioUrl : null);
-	$("#galdera-irudia").val("").data("existingUrl", g.irudia || null);
-
-	if (g.irudia) {
-		$("#galdera-irudia-preview").attr("src", g.irudia).show();
-	} else {
-		$("#galdera-irudia-preview").attr("src", "").hide();
-	}
-
-	updateGalderaForm();
-
-	// 4. Erantzunak motaren arabera
-
-    console.log(
-        "typeof erantzunak",
-        typeof v.erantzunak
-    );
-    
-    console.log(
-        "Array?",
-        Array.isArray(v.erantzunak)
-    );
-    
-    console.log(
-        "Raw erantzunak:",
-        v.erantzunak
-    );
-
-    let answers = v.erantzunak || [];
-
-    if (!Array.isArray(answers)) {
-        answers = [answers];
+    if (!P5.activityId || !P5.questionId) {
+        console.log("P5: no hay pregunta seleccionada");
+        return;
     }
 
+    const isDraft =
+        P5.activityId.startsWith("LOCAL_") &&
+        P5_DRAFT &&
+        P5_DRAFT.activityId === P5.activityId;
+
+    let activity;
+    let questionVersions;
+
+    try {
+
+        if (isDraft) {
+            // Actividad local: recuperar desde P5_DRAFT
+            activity = {
+                mota: P5_DRAFT.mota || "mp"
+            };
+
+            questionVersions =
+                P5_DRAFT.galderak[P5.questionId];
+
+        } else {
+            // Actividad publicada: recuperar desde Firebase
+            activity = await getAriketaDB_P(P5.activityId);
+
+            if (!activity) {
+                throw new Error("No existe la actividad en Firebase.");
+            }
+
+            questionVersions = await getGalderaDB_P(
+                P5.activityId,
+                P5.questionId
+            );
+        }
+
+        if (!questionVersions || Object.keys(questionVersions).length === 0) {
+            throw new Error("No se encuentra la pregunta: " + P5.questionId);
+        }
+
+        P5.versions = questionVersions;
+
+        const lang = P5.lang;
+        const v = P5.versions[lang] || {};
+
+        const mota = activity.mota || v.mota || "mp";
+
+        updateExerciseForm(P5_MOTA_TO_UI[mota]);
+
+        // Enunciado
+        const statementAudio =
+            v.enuntziatua &&
+            typeof v.enuntziatua === "object" &&
+            v.enuntziatua.__localMedia;
+
+        if (statementAudio || P5_isAudioUrl(v.enuntziatua)) {
+
+            $("#statement-type-select").val("audio").trigger("change");
+
+            if (statementAudio) {
+                $("#statement-audio .audio-recorder")
+                    .data("audioPath", v.enuntziatua.path);
+
+                $("#statement-audio .rec-file-name")
+                    .text(v.enuntziatua.path);
+            } else {
+                P5_setRecorderSrc(
+                    $("#statement-audio .audio-recorder"),
+                    v.enuntziatua
+                );
+            }
+
+        } else {
+
+            $("#statement-type-select").val("text").trigger("change");
+            $("#enuntziatua").val(v.enuntziatua || "");
+
+            P5_setRecorderSrc(
+                $("#statement-audio .audio-recorder"),
+                null
+            );
+        }
+
+        // Contenido de la pregunta
+        const g = v.galdera || {};
+
+        const gAudio = g.audioa || g.edukia;
+
+        const gIsLocalAudio =
+            gAudio &&
+            typeof gAudio === "object" &&
+            gAudio.__localMedia &&
+            gAudio.type === "audio";
+
+        const gIsAudio =
+            !!gIsLocalAudio || P5_isAudioUrl(gAudio);
+
+        const gIsImage =
+            !gIsAudio && g.formatua === "irudia";
+
+        P5_setSelect(
+            "#galdera-type-select",
+            gIsAudio ? "audio" : (gIsImage ? "image" : "text")
+        );
+
+        $("#galdera-text").val(
+            gIsAudio || gIsImage ? "" : (g.edukia || "")
+        );
+
+        if (gIsLocalAudio) {
+            $("#galdera-audio-recorder")
+                .data("audioPath", gAudio.path);
+        } else {
+            P5_setRecorderSrc(
+                $("#galdera-audio-recorder"),
+                gIsAudio ? gAudio : null
+            );
+        }
+
+        const imageValue = g.irudia || null;
+
+        $("#galdera-irudia")
+            .val("")
+            .data("existingUrl", imageValue);
+
+        if (imageValue && typeof imageValue === "string") {
+            $("#galdera-irudia-preview")
+                .attr("src", imageValue)
+                .show();
+        } else {
+            $("#galdera-irudia-preview")
+                .attr("src", "")
+                .hide();
+        }
+
+        updateGalderaForm();
+
+        // Respuestas
+        let answers = v.erantzunak || [];
+
+        if (!Array.isArray(answers)) {
+            answers = [answers];
+        }
+
+        if (mota === "mp") {
+            P5_fillMp(answers);
+        } else if (mota === "lz") {
+            P5_fillSoup(answers);
+        } else if (mota === "lt") {
+            P5_fillJoin(g, answers);
+        } else if (mota === "ah") {
+            P5_fillClassify(g,answers);
+        }
+
+        console.log(
+            "Pregunta cargada:",
+            P5.activityId,
+            P5.questionId,
+            P5.lang,
+            isDraft ? "borrador local" : "Firebase"
+        );
+
+    } catch (error) {
+        console.error("Error al cargar la pregunta:", error);
+        alert("No se pudo cargar la pregunta: " + error.message);
+    }
+
+
 	if (mota === "mp") {
-		P5_fillMp(v.erantzunak || []);
-	}
-	else if (mota === "lz") {
-		P5_fillSoup(v.erantzunak || []);
-	}
-	else if (mota === "lt") {
-		P5_fillJoin(g, v.erantzunak || []);
-	}
-	else if (mota === "ah") {
-		P5_fillClassify(v.erantzunak || []);
-	}
+        P5_fillMp(answers);
+    } 
+    // LZ: crear una galdera independiente por cada palabra
+else if (mota === "lz") {
+
+    if (!erantzunak || erantzunak.length === 0) {
+        alert("Introduce al menos una palabra.");
+        return false;
+    }
+
+    for (let i = 0; i < erantzunak.length; i++) {
+
+        const palabra = erantzunak[i].edukia.trim();
+
+        if (!palabra) continue;
+
+        // La primera palabra utiliza la pregunta actual.
+        // Las siguientes crean nuevos nodos en Firebase.
+        const questionId = (i === 0)
+            ? P5.questionId
+            : await insertNewQuestionDB_P(P5.activityId);
+
+        const previousVersion = (i === 0)
+            ? (P5.versions[P5.lang] || {})
+            : {};
+
+        const version = {
+            ...previousVersion,
+            mota: "lz",
+            enuntziatua: enuntziatua,
+
+            // Una galdera por palabra
+            galdera: {
+                edukia: palabra,
+                formatua: "testua"
+            },
+
+            // Una única erantzuna por galdera
+            erantzunak: [
+                {
+                    edukia: palabra,
+                    formatua: "testua",
+                    zuzena: true
+                }
+            ],
+
+            language: P5.lang
+        };
+
+        await saveGalderaVersionDB_P(
+            P5.activityId,
+            questionId,
+            P5.lang,
+            version
+        );
+    }
+
+    alert("Palabras guardadas correctamente.");
+    return true;
+}
+    else if (mota === "lt") {
+        P5_fillJoin(g, answers);
+    }
+    else if (mota === "ah") {
+        P5_fillClassify(answers);
+    }
 
 	console.log(
 		"P5 kargatua:",
 		P5.questionId,
 		"(" + P5.lang + ", " + mota + ")"
 	);
+
+
+}
+
+
+
+
+function P5_setRecorderVisibility($rec, isAudio) {
+    if (isAudio) {
+        $rec.find(".btn-rec-start, .btn-rec-stop").show();
+    } else {
+        $rec.find(".btn-rec-start, .btn-rec-stop").hide();
+        $rec.find(".rec-player").hide();
+    }
 }
 
 // --- Multiple choice (mp) ---
@@ -2032,94 +2295,52 @@ function P5_fillSoup(answers) {
 }
 
 // --- Lotu (lt): galdera = 1. bikotearen ezkerrekoa, erantzunak[0] = eskuinekoa ---
-function P5_fillJoin(galdera, answers) {
+function P5_mediaPreviewUrl(m) {
+    if (!m) return "";
+    if (typeof m === "string") return m.replace(/^\[/, "");
+    if (m.__localMedia && m.file) return URL.createObjectURL(m.file);
+    return "";
+}
 
-    const $rows =
-        $("#join-block .join-row");
+function P5_fillJoin(galdera, answers) {
+    const $rows = $("#join-block .join-row");
 
     $rows.find("input[type=text]").val("");
+    $rows.find("input[type=file]").val("").removeData("existingUrl");
+    $rows.find(".join-left-preview, .join-right-preview").attr("src", "").hide();
 
-    $rows.find("input[type=file]")
-        .val("")
-        .removeData("existingUrl");
+    const $row1 = $rows.eq(0);
+    const left  = galdera || {};
+    const right = (answers && answers[0]) || {};
 
-    const $row1 =
-        $rows.eq(0);
+    $row1.find(".join-left-text").val(left.edukia || "");
+    $row1.find(".join-right-text").val(right.edukia || "");
 
-    const left =
-        galdera || {};
-
-    const right =
-        answers[0] || {};
-
-    // TEXTS
-
-    $row1.find(".join-left-text")
-         .val(left.edukia || "");
-
-    $row1.find(".join-right-text")
-         .val(right.edukia || "");
-
-    // IMAGES
-
-    if (left.irudia) {
-
-        $row1.find(".join-left-image")
-             .data("existingUrl", left.irudia);
-
-        $row1.find(".join-left-preview")
-             .attr("src", left.irudia.replace(/^\[/, ""))
-             .show();
-
-    }
-
-    if (right.irudia) {
-
-        $row1.find(".join-right-image")
-             .data("existingUrl", right.irudia);
-
-        $row1.find(".join-right-preview")
-             .attr("src", right.irudia.replace(/^\[/, ""))
-             .show();
-
-    }
-
-    console.log(
-        "Loaded join pair:",
-        left,
-        right
-    );
-
+    [["left", left], ["right", right]].forEach(function (p) {
+        const side = p[0], data = p[1];
+        if (data.irudia) {
+            $row1.find(".join-" + side + "-image").data("existingUrl", data.irudia);
+            $row1.find(".join-" + side + "-preview")
+                 .attr("src", P5_mediaPreviewUrl(data.irudia))
+                 .show();
+        }
+    });
 }
 
 // --- Klasifikazioa (ah): 8 erantzun ordenan, 2 talde bakoitzeko ---
-function P5_fillClassify(answers) {
+function P5_fillClassify(galdera, answers) {
 
-    const $words =
-        $("#classify-block .classify-word");
+    const $words  = $("#classify-block .classify-word").val("");
+    const $labels = $("#classify-block .classify-label").val("");
 
-    $words.val("");
+    $labels.eq(0).val((galdera && galdera.edukia) || "");
 
-    answers.forEach(function(a, i) {
-
-        if (i < $words.length) {
-
-            $words.eq(i)
-                .val(a.edukia || "");
-
+    (answers || []).forEach(function (a, i) {
+        if (i < CLASSIFY_GROUP_SIZE) {
+            $words.eq(i).val(a.edukia || "");
         }
-
     });
-
-    console.log(
-        "Classify loaded:",
-        $words.map(function() {
-            return $(this).val();
-        }).get()
-    );
-
 }
-
 // Dekorazio translator-a
 // Hau gero hizkuntzen konturako erabili daiteke ere, i18n string-a ematen badu eta ez testua zuzenean
 // Baino cada cosa en su momento
@@ -2149,148 +2370,276 @@ function motaLabel(mota) {
 
 // ---------- FORMULARIOTIK DB-ra ----------
 
+
 async function saveGalderaP5() {
+        if (!P5.activityId || !P5.questionId) {
+        alert("Ez dago galderarik hautatuta.");
+        return false;
+    }
 
-	if (!P5.activityId || !P5.questionId) {
-		alert("Ez dago galderarik hautatuta.");
-		return false;
-	}
+   
 
-    const activity =
-        await getAriketaDB_P(
-            P5.activityId
+    let extraQuestions = [];
+    if (P5.lang !== (userSettings.hizkuntza || "eu")) {
+        alert(
+            "El idioma seleccionado ha cambiado. " +
+            "Vuelve a abrir la pregunta para continuar."
+        );
+        return false;
+    }
+    
+    if (!P5.activityId || !P5.questionId) {
+        alert("Ez dago galderarik hautatuta.");
+        return false;
+    }
+
+    if (!P5_DRAFT || !P5_DRAFT.galderak[P5.questionId]) {
+        alert("Ez dago galdera hau zirriborroan.");
+        return false;
+    }
+
+    const mota = P5_DRAFT.mota || "mp";
+
+    // Enuntziatua
+    let enuntziatua;
+
+    if ($("#statement-type-select").val() === "audio") {
+        enuntziatua = P5_stageRecorder(
+            $("#statement-audio .audio-recorder")
         );
 
-    const mota =
-        activity.mota || "mp";
+        if (!enuntziatua) {
+            alert("Grabatu enuntziatuaren audioa.");
+            return false;
+        }
+    } else {
+        enuntziatua = $("#enuntziatua").val().trim();
 
-	// Enuntziatua
-	let enuntziatua;
+        if (!enuntziatua) {
+            alert("Idatzi enuntziatua.");
+            return false;
+        }
+    }
 
-	if ($("#statement-type-select").val() === "audio") {
+    // Galdera
+    const gType = $("#galdera-type-select").val();
+    let galdera = null;
 
-		enuntziatua =
-			await P5_flushRecorder(
-				$("#statement-audio .audio-recorder"),
-				"enuntziatua"
-			);
+    if (gType === "audio") {
+        const gAudio = P5_stageRecorder($("#galdera-audio-recorder"));
 
-		if (!enuntziatua) {
-			alert("Grabatu enuntziatuaren audioa edo aukeratu testua.");
-			return false;
-		}
-	}
-	else {
+        if (gAudio) {
+            galdera = {
+                edukia: gAudio,
+                formatua: "audioa"
+            };
+        }
+    } else if (gType === "image") {
+        const gImg = P5_stageImageInput($("#galdera-irudia"));
 
-		enuntziatua = $("#enuntziatua").val().trim();
+        if (gImg) {
+            galdera = {
+                edukia: "",
+                formatua: "irudia",
+                irudia: gImg
+            };
+        }
+    } else {
+        const gText = $("#galdera-text").val().trim();
 
-		if (!enuntziatua) {
-			alert("Idatzi enuntziatua.");
-			return false;
-		}
-	}
+        if (gText) {
+            galdera = {
+                edukia: gText,
+                formatua: "testua"
+            };
+        }
+    }
 
-	// Galdera: solo el tipo elegido
-	const gType = $("#galdera-type-select").val();
-	let galdera = null;
+    if (mota === "mp" && !galdera) {
+        alert("Bete galdera: testua, audioa edo irudia.");
+        return false;
+    }
 
-	if (gType === "audio") {
-		const gUrl = await P5_flushRecorder($("#galdera-audio-recorder"), "galdera");
-		if (gUrl) galdera = { edukia: gUrl, formatua: "audioa" };
-	}
-	else if (gType === "image") {
-		const gImg = await P5_flushImageInput($("#galdera-irudia"), "galdera");
-		if (gImg) galdera = { edukia: "", formatua: "irudia", irudia: gImg };
-	}
-	else {
-		const gText = $("#galdera-text").val().trim();
-		if (gText) galdera = { edukia: gText, formatua: "testua" };
-	}
+    // Erantzunak
+    let erantzunak;
 
-	if (mota === "mp" && !galdera) {
-		alert("Bete galdera: testua, audioa edo irudia.");
-		return false;
-	}
+    if (mota === "mp") {
+        erantzunak = await P5_collectMp();
+    } else if (mota === "lz") {
 
-	// Erantzunak motaren arabera
-	let erantzunak;
+    const words = P5_collectSoup();   // [{edukia, formatua:"testua", zuzena:true}, ...]
 
-	if (mota === "mp") {
-		erantzunak = await P5_collectMp();
-	}
-	else if (mota === "lz") {
-		erantzunak = P5_collectSoup();
-	}
-	else if (mota === "lt") {
-		erantzunak = await P5_collectJoin(galdera);
-	}
-	else {
-		erantzunak = P5_collectClassify();
-	}
+    if (!words.length) {
+        alert("Introduce al menos una palabra.");
+        return false;
+    }
 
-	const version = {
-		enuntziatua: enuntziatua,
-		erantzunak: erantzunak,
-		language: P5.lang,
-	};
+    // Una galdera por palabra
+    const pairs = words.map(function (w) {
+        return {
+            galdera:    { edukia: w.edukia, formatua: "testua" },
+            erantzunak: [w]
+        };
+    });
 
-	if (galdera) {
-		version.galdera = galdera;
-	}
+    galdera      = pairs[0].galdera;       // la primera usa la pregunta actual
+    erantzunak   = pairs[0].erantzunak;
+    extraQuestions = pairs.slice(1);       // el resto se crean como nuevas
 
-	await saveGalderaVersionDB_P(
-		P5.activityId,
-		P5.questionId,
-		P5.lang,
-		version
-	);
 
-	alert("Gordeta: " + P5.questionId + " (" + P5.lang + ")");
-	console.log("Saved version:", version);
 
-	return true;
+    } else if (mota === "lt") {
+
+        const pairs = await P5_collectJoin();
+
+        if (!pairs) return false;
+
+        galdera = pairs[0].galdera;
+        erantzunak = pairs[0].erantzunak;
+        extraQuestions = pairs.slice(1);
+
+    } else {   // ah
+
+        const groups = P5_collectClassify();
+    
+        if (!groups) return false;
+    
+        galdera        = groups[0].galdera;       // el primer grupo usa la pregunta actual
+        erantzunak     = groups[0].erantzunak;
+        extraQuestions = groups.slice(1);         // el resto, galderak nuevas
+    }
+
+    // Kontrol minimoa
+    if (!erantzunak || erantzunak.length === 0) {
+        alert("Gutxienez erantzun bat bete behar duzu.");
+        return false;
+    }
+
+    // Versión del idioma actual
+    const version = {
+        mota: mota,
+        enuntziatua: enuntziatua,
+        erantzunak: erantzunak,
+        language: P5.lang
+    };
+
+    if (galdera) {
+        version.galdera = galdera;
+    }
+
+    // Guardar exclusivamente en el borrador local
+    P5_DRAFT.galderak[P5.questionId][P5.lang] = version;
+    P5.versions[P5.lang] = version;
+
+    extraQuestions.forEach(function (pair) {
+    const id = P5_newLocalQuestionId();
+    P5_DRAFT.galderak[id][P5.lang] = {
+        mota: mota,
+        enuntziatua: enuntziatua,
+        galdera: pair.galdera,
+        erantzunak: pair.erantzunak,
+        language: P5.lang
+    };
+});
+
+    console.log(
+        "Pregunta guardada localmente:",
+        P5.questionId,
+        P5.lang,
+        version
+    );
+
+    alert("Guardada localmente: " + P5.questionId + " (" + P5.lang + ")");
+
+
+    return true;
 }
+
+
+
+// Guarda una referencia al audio local, sin subirlo a Supabase.
+function P5_stageRecorder($rec) {
+    const localPath = $rec.data("audioPath");
+
+    if (localPath) {
+        return {
+            __localMedia: true,
+            type: "audio",
+            path: localPath
+        };
+    }
+
+    const src = $rec.find(".rec-source").attr("src");
+
+    // Conserva una URL que ya existía.
+    return (src && /^https?:/.test(src)) ? src : null;
+}
+
+// Guarda el archivo de imagen seleccionado, sin subirlo.
+function P5_stageImageInput($input) {
+    const file = $input[0] &&
+                 $input[0].files &&
+                 $input[0].files[0];
+
+    if (file) {
+        return {
+            __localMedia: true,
+            type: "image",
+            file: file,
+            name: file.name,
+            mimeType: file.type
+        };
+    }
+
+    return $input.data("existingUrl") || null;
+}
+
 
 // --- Multiple choice: ikusgai dauden errenkadak bakarrik ---
+
 async function P5_collectMp() {
+    const $rows = $("#answers-block .answer-row.is-active");
+    const out = [];
 
-	const $rows = $("#answers-block .answer-row.is-active");
-	const out = [];
+    for (let i = 0; i < $rows.length; i++) {
+        const $row = $rows.eq(i);
+        const text = ($row.find(".answer-text input").val() || "").trim();
+        const $rec = $row.find(".audio-recorder");
+        const $img = $row.find("input[type=file]");
 
-	for (let i = 0; i < $rows.length; i++) {
+        const audio = P5_stageRecorder($rec);
+        const img = P5_stageImageInput($img);
 
-		const $row = $rows.eq(i);
-		const text = $row.find(".answer-text input").val().trim();
-		const $rec = $row.find(".audio-recorder");
-		const $img = $row.find("input[type=file]");
+        let a;
 
-		const audioUrl =
-			await P5_flushRecorder($rec, "erantzuna" + i);
+        if (audio) {
+            a = {
+                edukia: text,
+                formatua: "audioa",
+                audioa: audio
+            };
+        } else if (img) {
+            a = {
+                edukia: text,
+                formatua: "irudia",
+                irudia: img
+            };
+        } else if (text) {
+            a = {
+                edukia: text,
+                formatua: "testua"
+            };
+        } else {
+            continue;
+        }
 
-		const imgUrl =
-			await P5_flushImageInput($img, "erantzuna" + i);
+        a.zuzena = $row.find("input[type=radio]").prop("checked");
+        out.push(a);
+    }
 
-		let a;
-
-		if (audioUrl) {
-			a = { edukia: text, formatua: "audioa", audioa: audioUrl };
-		}
-		else if (imgUrl) {
-			a = { edukia: text, formatua: "irudia", irudia: imgUrl };
-		}
-		else if (text) {
-			a = { edukia: text, formatua: "testua" };
-		}
-		else {
-			continue; // errenkada hutsa -> baztertu
-		}
-
-		a.zuzena = $row.find("input[type=radio]").prop("checked");
-		out.push(a);
-	}
-
-	return out;
+    return out;
 }
+
 
 // --- Letra zopa ---
 function P5_collectSoup() {
@@ -2313,103 +2662,114 @@ function P5_collectSoup() {
 	return out;
 }
 
-// --- Lotu: 1. bikotea galdera+erantzunetan; gainerakoak erantzun gehigarri gisa ---
-async function P5_collectJoin(galdera) {
 
-	const out = [];
-	const $rows = $("#join-block .join-row");
+
+// galdera       = lado izquierdo
+// erantzunak[0] = lado derecho (zuzena: true)
+// Formato: texto en edukia, formatua "testua" y, si hay imagen, campo irudia
+// --- Lotu: devuelve UNA pareja por cada fila rellenada ---
+// pareja = { galdera: lado izquierdo, erantzunak: [lado derecho con zuzena:true] }
+async function P5_collectJoin() {
+    const $rows = $("#join-block .join-row");
+	const pairs = [];
+
+	// Gakoen ordena JSON-ean bezala: edukia, formatua, irudia, zuzena
+	function side(text, img) {
+		const o = {
+			edukia:   text,
+			formatua: text ? "testua" : "irudia"
+		};
+		if (img) o.irudia = img;
+		return o;
+	}
 
 	for (let i = 0; i < $rows.length; i++) {
 
 		const $row = $rows.eq(i);
-		const leftText = $row.find(".join-left-text").val().trim();
+
+		const leftText  = $row.find(".join-left-text").val().trim();
 		const rightText = $row.find(".join-right-text").val().trim();
 
-		if (!leftText && !rightText) {
-			continue;
+		const leftFile  = $row.find(".join-left-image")[0];
+		const rightFile = $row.find(".join-right-image")[0];
+
+		const hasLeft  = !!leftText  || !!(leftFile  && leftFile.files  && leftFile.files[0])  || !!$row.find(".join-left-image").data("existingUrl");
+		const hasRight = !!rightText || !!(rightFile && rightFile.files && rightFile.files[0]) || !!$row.find(".join-right-image").data("existingUrl");
+
+		// Errenkada guztiz hutsa -> saltatu
+		if (!hasLeft && !hasRight) continue;
+
+		// Erdi beteta -> errorea
+		if (!hasLeft || !hasRight) {
+			alert((i + 1) + ". bikotea osatu gabe dago: bete bi aldeak (testua edo irudia).");
+			return null;
 		}
 
-		if (i === 0) {
+		const leftImg  = await P5_flushImageInput($row.find(".join-left-image"),  "bikote" + (i + 1) + "_ezkerra");
+		const rightImg = await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
 
-			// 1. bikotea: ezkerra galdera-n, eskuma erantzunetan
-			const leftImg =
-				await P5_flushImageInput($row.find(".join-left-image"), "bikote1_ezkerra");
+		const answer = side(rightText, rightImg);
+		answer.zuzena = true;
 
-			if (galdera && leftImg) {
-				galdera.irudia = leftImg;
-			}
-			else if (leftImg) {
-				galdera = { edukia: leftText, formatua: "irudia", irudia: leftImg };
-			}
-			else if (leftText) {
-				galdera = { edukia: leftText, formatua: "testua" };
-			}
-
-			const rightImg =
-				await P5_flushImageInput($row.find(".join-right-image"), "bikote1_eskuma");
-
-			const r = {
-				edukia: rightText,
-				formatua: rightImg ? "irudia" : "testua",
-				zuzena: true
-			};
-
-			if (rightImg) {
-				r.irudia = rightImg;
-			}
-
-			out.push(r);
-		}
-		else {
-
-			// DB-eskemak bikote 1 bakarrik gordetzen du galdera bakoitzeko;
-			// gainerakoak erantzun gehigarri gisa gordetzen dira oraingoz
-			const lImg =
-				await P5_flushImageInput($row.find(".join-left-image"), "bikote" + (i + 1) + "_ezkerra");
-
-			const rImg =
-				await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
-
-			if (lImg) {
-				out.push({ edukia: leftText, formatua: "irudia", irudia: lImg, zuzena: true });
-			}
-			else if (leftText) {
-				out.push({ edukia: leftText, formatua: "testua", zuzena: true });
-			}
-
-			if (rImg) {
-				out.push({ edukia: rightText, formatua: "irudia", irudia: rImg, zuzena: true });
-			}
-			else if (rightText) {
-				out.push({ edukia: rightText, formatua: "testua", zuzena: true });
-			}
-		}
+		pairs.push({
+			galdera:    side(leftText, leftImg),
+			erantzunak: [answer]
+		});
 	}
 
-	return out;
+	if (!pairs.length) {
+		alert("Bete gutxienez bikote bat.");
+		return null;
+	}
+
+	return pairs;
+
 }
 
+
+
+
 // --- Klasifikazioa: hitzak ordenan, item id-ekin ---
+var CLASSIFY_GROUP_SIZE = 2;
+var CLASSIFY_GROUPS = 4;
+
+// --- Klasifikazioa: talde bakoitza = galdera bat ---
+// galdera       = etiqueta del grupo
+// erantzunak[]  = palabras del grupo (el id se pone al publicar)
 function P5_collectClassify() {
 
-	const out = [];
+    const $words  = $("#classify-block .classify-word");
+    const $labels = $("#classify-block .classify-label");
+    const groups = [];
 
-	$("#classify-block .classify-word").each(function (i) {
+    for (let g = 0; g < CLASSIFY_GROUPS; g++) {
 
-		const w = $(this).val().trim();
+        const words = [];
 
-		if (!w) {
-			return;
-		}
+        for (let k = 0; k < CLASSIFY_GROUP_SIZE; k++) {
+            const w = ($words.eq(g * CLASSIFY_GROUP_SIZE + k).val() || "").trim();
+            if (w) words.push(w);
+        }
 
-		out.push({
-			edukia: w,
-			formatua: "testua",
-			id: P5.questionId + "_item" + i + "_" + P5.lang
-		});
-	});
+        if (!words.length) continue;
 
-	return out;
+        let label = ($labels.eq(g).val() || "").trim();
+        if (!label) label = words[0].charAt(0).toUpperCase();
+
+        groups.push({
+            galdera: { edukia: label, formatua: "testua" },
+            erantzunak: words.map(function (w) {
+                return { edukia: w, formatua: "testua" };
+            })
+        });
+    }
+
+    if (!groups.length) {
+        alert("Bete gutxienez talde bat.");
+        return null;
+    }
+
+    return groups;
 }
 
 // ---------- Gertaerak ----------
@@ -2444,34 +2804,35 @@ $(document).on("vclick", ".btn-next", async function (e) {
 });
 
 // Galdera osoa ezabatu (hizkuntza guztiak)
-$(document).on("vclick", "#remove-question", async function (e) {
 
-	e.preventDefault();
-	e.stopPropagation();
+$(document).on("vclick", "#remove-question", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
 
-	if (!P5.questionId) {
-		return;
-	}
+    if (!P5.questionId) return;
 
-	if (!confirm("Galdera hau ezabatu? (" + P5.questionId + ")")) {
-		return;
-	}
+    if (!confirm("¿Eliminar esta pregunta? (" + P5.questionId + ")")) {
+        return;
+    }
 
-	try {
+    delete P5_DRAFT.galderak[P5.questionId];
 
-		await dbRef
-			.child("ariketak/" + P5.activityId + "/" + P5.questionId)
-			.remove();
 
-		console.log("Question deleted:", P5.questionId);
+    P5_DRAFT.currentQuestionId = null;
+    P5.questionId = null;
+    P5.versions = {};
 
-		$.mobile.changePage("#page-t-3", { transition: "slidefade" });
-	}
-	catch (error) {
-		console.error(error);
-		alert("Errorea ezabatzean");
-	}
+
+    userSettings.selectedQuestion = null;
+    saveSession();
+
+    console.log("Pregunta eliminada del borrador.");
+
+    $.mobile.changePage("#page-t-3", {
+        transition: "slidefade"
+    });
 });
+
 
 function P5_setSelect(sel, value) {
     const $s = $(sel).val(value);
@@ -2480,13 +2841,22 @@ function P5_setSelect(sel, value) {
 
 function updateGalderaForm() {
     const t = $("#galdera-type-select").val();
+
     $("#galdera-text-wrap").toggle(t === "text");
     $("#galdera-audio-wrap").toggle(t === "audio");
     $("#galdera-image-wrap").toggle(t === "image");
+    $("#galdera-block").toggle(t!== "join" && t !== "classify");
+
+    // Los botones de grabación solo aparecen para audio
+    P5_setRecorderVisibility(
+        $("#galdera-audio-recorder"),
+        t === "audio"
+    );
 }
 
 $(document).on("change", "#galdera-type-select", updateGalderaForm);
 $(document).on("pagecreate", "#page-t-4", updateGalderaForm);
+
 
 // vista previa de la imagen elegida
 $(document).on("change", "#galdera-irudia", function () {
@@ -2500,25 +2870,51 @@ $(document).on("vclick", ".btn-next", async function (e) {
 
     const page = $.mobile.activePage.attr("id");
 
-    if (page === "page-t-2") {          // P3: ariketa berria
+    if (page === "page-t-2") {
+
         e.preventDefault();
         e.stopPropagation();
+    
         try {
-            userSettings.selectedActivity = await insertNewActivityDB_P();
+    
+            const izena =
+                $("#new-activity-title").val().trim();
+    
+            const mota =
+                $("#new-activity-type").val();
+    
+            userSettings.selectedActivity = P5_createDraft(izena, mota);
+    
             userSettings.selectedQuestion = null;
+    
             saveSession();
-            $.mobile.changePage("#page-t-3", { transition: "slidefade" });
-        } catch (error) {
+    
+            $("#new-activity-title").val("");
+    
+            $("#new-activity-type").val("mp").selectmenu("refresh");
+    
+            $.mobile.changePage(
+                "#page-t-3",
+                { transition: "slidefade" }
+            );
+    
+        }
+        catch (error) {
+    
             console.error(error);
-            alert("Ezin izan da ariketa sortu:\n" + (error.code || error.message));
+    
+            alert(
+                "Ezin izan da ariketa sortu:\n" +
+                (error.code || error.message)
+            );
+    
         }
     }
     else if (page === "page-t-3") {     // P4: galdera berria
         e.preventDefault();
         e.stopPropagation();
         try {
-            userSettings.selectedQuestion =
-                await insertNewQuestionDB_P(userSettings.selectedActivity);
+            userSettings.selectedQuestion = P5_createLocalQuestion();
             saveSession();
             $.mobile.changePage("#page-t-4", { transition: "slidefade" });
         } catch (error) {
@@ -2526,5 +2922,396 @@ $(document).on("vclick", ".btn-next", async function (e) {
             alert("Ezin izan da galdera sortu:\n" + (error.code || error.message));
         }
     }
+});
+
+
+
+// Copia objetos conservando los File/Blob originales.
+function P5_cloneDraftValue(value) {
+    if (value === null || typeof value !== "object") {
+        return value;
+    }
+
+    if (typeof Blob !== "undefined" && value instanceof Blob) {
+        return value;
+    }
+
+    if (Array.isArray(value)) {
+        return value.map(P5_cloneDraftValue);
+    }
+
+    const copy = {};
+
+    Object.keys(value).forEach(function (key) {
+        copy[key] = P5_cloneDraftValue(value[key]);
+    });
+
+    return copy;
+}
+
+
+// Sube un archivo multimedia local y devuelve su URL.
+async function P5_uploadDraftMedia(media, activityId, questionId, lang, uploadedFiles) {
+    if (!media || !media.__localMedia) {
+        return media;
+    }
+
+    let file;
+    let extension;
+    let contentType;
+
+    if (media.type === "image") {
+        file = media.file;
+
+        if (!file) {
+            throw new Error("No se encuentra el archivo de imagen.");
+        }
+
+        const originalName = media.name || "image.jpg";
+        extension = originalName.includes(".")
+            ? originalName.split(".").pop().toLowerCase()
+            : "jpg";
+
+        contentType = media.mimeType || file.type || "image/jpeg";
+
+    } else if (media.type === "audio") {
+        if (!media.path) {
+            throw new Error("No se encuentra la ruta del audio.");
+        }
+
+        file = await P5_readLocalFileBlob(media.path);
+        extension = "aac";
+        contentType = file.type || "audio/aac";
+
+    } else {
+        throw new Error("Tipo de archivo multimedia desconocido.");
+    }
+
+    const safeQuestionId = questionId.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const fileName =
+        safeQuestionId + "_" + lang + "_" +
+        Date.now() + "_" + Math.floor(Math.random() * 100000) +
+        "." + extension;
+
+    const storagePath = activityId + "/" + fileName;
+
+    await uploadFile(
+        "multimedia",
+        storagePath,
+        file,
+        contentType
+    );
+
+    uploadedFiles.push(storagePath);
+
+    return await getFileUrl("multimedia", storagePath);
+}
+
+
+// Recorre todos los campos y sustituye los medios locales por sus URLs.
+async function P5_resolveDraftMedia(value, activityId, questionId, lang, uploadedFiles) {
+    if (value === null || value === undefined) {
+        return value;
+    }
+
+    if (value && typeof value === "object" && value.__localMedia) {
+        return await P5_uploadDraftMedia(
+            value,
+            activityId,
+            questionId,
+            lang,
+            uploadedFiles
+        );
+    }
+
+    if (Array.isArray(value)) {
+        const result = [];
+
+        for (const item of value) {
+            result.push(
+                await P5_resolveDraftMedia(
+                    item,
+                    activityId,
+                    questionId,
+                    lang,
+                    uploadedFiles
+                )
+            );
+        }
+
+        return result;
+    }
+
+    if (typeof value === "object") {
+        const result = {};
+
+        for (const key of Object.keys(value)) {
+            result[key] = await P5_resolveDraftMedia(
+                value[key],
+                activityId,
+                questionId,
+                lang,
+                uploadedFiles
+            );
+        }
+
+        return result;
+    }
+
+    return value;
+}
+
+
+// Comprueba que el enunciado contiene texto o un audio local/URL.
+function P5_hasStatement(value) {
+    if (typeof value === "string") {
+        return value.trim().length > 0;
+    }
+
+    return !!(
+        value &&
+        typeof value === "object" &&
+        (
+            value.__localMedia ||
+            value.type === "audio"
+        )
+    );
+}
+
+
+
+async function P5_publishExercise() {
+
+    if (!P5_DRAFT || !P5_DRAFT.activityId) {
+        alert("No hay ningún ejercicio pendiente de publicar.");
+        return;
+    }
+
+    const lang = userSettings.hizkuntza || "eu";
+
+    const questionIds = Object.keys(P5_DRAFT.galderak || {});
+
+    if (!questionIds.length) {
+        alert("Añade al menos una pregunta antes de publicar.");
+        return;
+    }
+
+    // ----------------------------------
+    // 1. VALIDAR TODAS LAS PREGUNTAS
+    // ----------------------------------
+
+    for (const questionId of questionIds) {
+
+        const versions = P5_DRAFT.galderak[questionId];
+        const version = versions ? versions[lang] : null;
+
+        if (!version) {
+            alert(
+                "La pregunta " + questionId +
+                " no está completada en el idioma seleccionado."
+            );
+            return;
+        }
+
+        if (!P5_hasStatement(version.enuntziatua)) {
+            alert(
+                "Falta el enunciado de " + questionId + "."
+            );
+            return;
+        }
+
+        if (
+            !Array.isArray(version.erantzunak) ||
+            version.erantzunak.length === 0
+        ) {
+            alert(
+                "Faltan las respuestas de " + questionId + "."
+            );
+            return;
+        }
+
+        // Validación de Multiple Choice
+        if (P5_DRAFT.mota === "mp") {
+
+            if (!version.galdera) {
+                alert(
+                    "Falta el contenido de la pregunta " +
+                    questionId + "."
+                );
+                return;
+            }
+
+            if (!version.erantzunak.some(function (answer) {
+                return answer.zuzena === true;
+            })) {
+                alert(
+                    "Selecciona una respuesta correcta en " +
+                    questionId + "."
+                );
+                return;
+            }
+        }
+    }
+
+    // ----------------------------------
+    // 2. DESHABILITAR BOTÓN
+    // ----------------------------------
+
+    const $button = $("#btn-publish-exercise");
+
+    $button.prop("disabled", true);
+
+    const uploadedFiles = [];
+    let firebasePublished = false;
+
+    try {
+
+        // ----------------------------------
+        // 3. CALCULAR ID DE ACTIVIDAD
+        // ----------------------------------
+
+        const ariketak = await getAriketakDB_P();
+
+        let maxNumber = 0;
+
+        ariketak.forEach(function (activity) {
+
+            const match = String(activity.id).match(/^A(\d+)$/i);
+
+            if (match) {
+                maxNumber = Math.max(
+                    maxNumber,
+                    parseInt(match[1], 10)
+                );
+            }
+        });
+
+        const newActivityId = "A" + (maxNumber + 1);
+
+        // ----------------------------------
+        // 4. COPIAR SOLO EL IDIOMA SELECCIONADO
+        // ----------------------------------
+
+        const publishedQuestions = {};
+
+        let n = 0;
+
+        for (const questionId of questionIds) {
+
+            n++;
+            const newQuestionId = "g" + String(n).padStart(2, "0");
+
+            const version = P5_DRAFT.galderak[questionId][lang];
+
+            const resolved = await P5_resolveDraftMedia(
+                P5_cloneDraftValue(version),
+                newActivityId,
+                newQuestionId,
+                lang,
+                uploadedFiles
+            );
+
+            // Clasificación: id de cada palabra, p. ej. A8_g01_item0_es
+            if (P5_DRAFT.mota === "ah" && Array.isArray(resolved.erantzunak)) {
+                resolved.erantzunak.forEach(function (a, i) {
+                    a.id = newActivityId + "_" + newQuestionId + "_item" + i + "_" + lang;
+                });
+            }
+
+            // La pregunta contiene exclusivamente el idioma elegido.
+            publishedQuestions[newQuestionId] = { [lang]: resolved };
+        }
+                // ----------------------------------
+        // 5. CONSTRUIR ACTIVIDAD
+        // ----------------------------------
+
+        const activityData = {
+            izena: P5_DRAFT.izena,
+            mota: P5_DRAFT.mota,
+            galderak: publishedQuestions,
+            hizkuntza: lang,
+            createdAt: P5_DRAFT.createdAt || new Date().toISOString()
+        };
+
+        // ----------------------------------
+        // 6. PUBLICAR EN FIREBASE
+        // ----------------------------------
+
+        await dbRef
+            .child("ariketak")
+            .child(newActivityId)
+            .set(activityData);
+
+        firebasePublished = true;
+
+        // ----------------------------------
+        // 7. LIMPIAR BORRADOR
+        // ----------------------------------
+
+        P5_DRAFT = {
+            activityId: null,
+            izena: "",
+            mota: "mp",
+            galderak: {},
+            currentQuestionId: null,
+            createdAt: null
+        };
+
+        P5.activityId = null;
+        P5.questionId = null;
+        P5.versions = {};
+
+        userSettings.selectedActivity = null;
+        userSettings.selectedQuestion = null;
+
+        saveSession();
+
+        alert(
+            "¡Ejercicio " + newActivityId +
+            " publicado correctamente!"
+        );
+
+        $.mobile.changePage("#page-t-2");
+
+    } catch (error) {
+
+        console.error(
+            "Error publicando ejercicio:",
+            error
+        );
+
+        // Solo borrar archivos si Firebase NO llegó a publicar.
+        if (!firebasePublished) {
+
+            for (const path of uploadedFiles) {
+
+                try {
+                    await deleteFile("multimedia", path);
+                } catch (cleanupError) {
+                    console.error(
+                        "No se pudo eliminar el archivo:",
+                        path,
+                        cleanupError
+                    );
+                }
+            }
+        }
+
+        alert(
+            "No se ha podido publicar el ejercicio. " +
+            "El borrador se conserva.\n\n" +
+            (error.message || error)
+        );
+
+    } finally {
+
+        $button.prop("disabled", false);
+
+    }
+}
+
+$(document).on("click", "#btn-publish-exercise", function (event) {
+    event.preventDefault();
+    P5_publishExercise();
 });
 
