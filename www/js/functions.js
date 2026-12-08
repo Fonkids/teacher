@@ -2358,42 +2358,7 @@ async function saveGalderaP5() {
 
     } else if (mota === "lz") {
 
-        const words = P5_collectSoup();
-
-        if (!words.length) {
-            alert("Sartu gutxienez hitz bat.");
-            return false;
-        }
-
-        // Lehenengo hitza uneko galderan (P5.questionId) gordetzen da
-        galdera = {
-            edukia: words[0].edukia,
-            formatua: "testua"
-        };
-        erantzunak = [
-            {
-                edukia: words[0].edukia,
-                formatua: "testua",
-                zuzena: true
-            }
-        ];
-
-        // Gainerako hitzak galdera berri banatan (g02, g03...)
-        for (let i = 1; i < words.length; i++) {
-            extraQuestions.push({
-                galdera: {
-                    edukia: words[i].edukia,
-                    formatua: "testua"
-                },
-                erantzunak: [
-                    {
-                        edukia: words[i].edukia,
-                        formatua: "testua",
-                        zuzena: true
-                    }
-                ]
-            });
-        }
+       P5_fillSoup(answers);
 
     } else if (mota === "lt") {
 
