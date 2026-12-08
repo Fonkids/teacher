@@ -1894,10 +1894,23 @@ async function refreshGalderaEditor() {
 	}
 
 	// 3. Galdera: solo el tipo elegido
-	const g = v.galdera || {};
-	const gAudioUrl = g.audioa || (P5_isAudioUrl(g.edukia) ? g.edukia : null);
-	const gIsAudio = !!gAudioUrl;
-	const gIsImage = !gIsAudio && g.formatua === "irudia";
+    const g = v.galdera || {};
+
+    const gAudioUrl =
+        g.audioa || (P5_isAudioUrl(g.edukia) ? g.edukia : null);
+
+    const gIsAudio = !!gAudioUrl;
+    const gIsImage = !gIsAudio && g.formatua === "irudia";
+
+    P5_setSelect(
+        "#galdera-type-select",
+        gIsAudio ? "audio" : (gIsImage ? "image" : "text")
+    );
+
+    P5_setRecorderVisibility(
+        $("#galdera-audio-recorder"),
+        gIsAudio
+    );
 
 	P5_setSelect("#galdera-type-select", gIsAudio ? "audio" : (gIsImage ? "image" : "text"));
 	$("#galdera-text").val(gIsAudio || gIsImage ? "" : (g.edukia || ""));
@@ -1953,6 +1966,15 @@ async function refreshGalderaEditor() {
 		P5.questionId,
 		"(" + P5.lang + ", " + mota + ")"
 	);
+}
+
+function P5_setRecorderVisibility($rec, isAudio) {
+    if (isAudio) {
+        $rec.find(".btn-rec-start, .btn-rec-stop").show();
+    } else {
+        $rec.find(".btn-rec-start, .btn-rec-stop").hide();
+        $rec.find(".rec-player").hide();
+    }
 }
 
 // --- Multiple choice (mp) ---
@@ -2490,9 +2512,16 @@ function P5_setSelect(sel, value) {
 
 function updateGalderaForm() {
     const t = $("#galdera-type-select").val();
+
     $("#galdera-text-wrap").toggle(t === "text");
     $("#galdera-audio-wrap").toggle(t === "audio");
     $("#galdera-image-wrap").toggle(t === "image");
+
+    // Los botones de grabación solo aparecen para audio
+    P5_setRecorderVisibility(
+        $("#galdera-audio-recorder"),
+        t === "audio"
+    );
 }
 
 $(document).on("change", "#galdera-type-select", updateGalderaForm);
@@ -2510,17 +2539,45 @@ $(document).on("vclick", ".btn-next", async function (e) {
 
     const page = $.mobile.activePage.attr("id");
 
-    if (page === "page-t-2") {          // P3: ariketa berria
+    if (page === "page-t-2") {
+
         e.preventDefault();
         e.stopPropagation();
+    
         try {
-            userSettings.selectedActivity = await insertNewActivityDB_P();
+    
+            const izena =
+                $("#new-activity-title").val().trim();
+    
+            const mota =
+                $("#new-activity-type").val();
+    
+            userSettings.selectedActivity =
+                await insertNewActivityDB_P(izena, mota);
+    
             userSettings.selectedQuestion = null;
+    
             saveSession();
-            $.mobile.changePage("#page-t-3", { transition: "slidefade" });
-        } catch (error) {
+    
+            $("#new-activity-title").val("");
+    
+            $("#new-activity-type").val("mp").selectmenu("refresh");
+    
+            $.mobile.changePage(
+                "#page-t-3",
+                { transition: "slidefade" }
+            );
+    
+        }
+        catch (error) {
+    
             console.error(error);
-            alert("Ezin izan da ariketa sortu:\n" + (error.code || error.message));
+    
+            alert(
+                "Ezin izan da ariketa sortu:\n" +
+                (error.code || error.message)
+            );
+    
         }
     }
     else if (page === "page-t-3") {     // P4: galdera berria

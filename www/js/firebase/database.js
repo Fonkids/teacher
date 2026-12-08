@@ -185,66 +185,46 @@ async function saveGalderaVersionDB_P(
         .set(version);
 }
 
-async function insertNewQuestionDB_P(
-    activityId
-) {
-
-    const activity =
-        await dbRef
-            .child(
-                "ariketak/" +
-                activityId
-            )
-            .get();
+async function insertNewQuestionDB_P(activityId) {
+    const activitySnap = await dbRef
+        .child("ariketak/" + activityId)
+        .get();
 
     let nextNumber = 1;
-    if (activity.exists()) {
-        const ids =
-            Object.keys(
-                activity.val()
-            );
-        const nums =
-            ids
-            .map(id =>
-                parseInt(
-                    id.replace(
-                        "g",
-                        ""
-                    ),
-                    10
-                )
-            )
-            .filter(
-                n => !isNaN(n)
-            );
+    let mota = "mp";
+
+    if (activitySnap.exists()) {
+        const activity = activitySnap.val();
+
+        mota = activity.mota || "mp";
+
+        const ids = Object.keys(activity);
+        const nums = ids
+            .map(id => parseInt(id.replace("g", ""), 10))
+            .filter(n => !isNaN(n));
+
         if (nums.length) {
-            nextNumber =
-                Math.max(...nums) + 1;
+            nextNumber = Math.max(...nums) + 1;
         }
     }
-    const questionId =
-        "g" +
-        String(nextNumber)
-            .padStart(2, "0");
-    await dbRef
-        .child(
-            "ariketak/" +
-            activityId +
-            "/" +
-            questionId
-        )
-        .set({
-            eu: {
-                mota: "mp",
-                enuntziatua: "",
-                erantzunak: []
-            },
-            es: {
-                mota: "mp",
-                enuntziatua: "",
-                erantzunak: []
-            }
-        });
+
+    const questionId = "g" + String(nextNumber).padStart(2, "0");
+
+    await dbRef.child(
+        "ariketak/" + activityId + "/" + questionId
+    ).set({
+        eu: {
+            mota: mota,
+            enuntziatua: "",
+            erantzunak: []
+        },
+        es: {
+            mota: mota,
+            enuntziatua: "",
+            erantzunak: []
+        }
+    });
+
     return questionId;
 }
 
@@ -509,21 +489,34 @@ async function updateGroupDB_P(
 
 }
 
-async function insertNewActivityDB_P(izena) {
+async function insertNewActivityDB_P(izena, mota) {
+
     const snap = await dbRef.child("ariketak").get();
+
     let max = 0;
 
     if (snap.exists()) {
-        Object.keys(snap.val()).forEach(function (id) {
+
+        Object.keys(snap.val()).forEach(function(id) {
+
             const m = id.match(/^A(\d+)$/);
-            if (m) max = Math.max(max, parseInt(m[1], 10));
+
+            if (m) {
+                max = Math.max(max, parseInt(m[1], 10));
+            }
+
         });
+
     }
 
     const activityId = "A" + (max + 1);
 
     await dbRef.child("ariketak/" + activityId).set({
-        izena: izena || "Ariketa berria / Ejercicio nuevo"
+
+        izena: izena || "Ariketa berria / Ejercicio nuevo",
+
+        mota: mota || "mp"
+
     });
 
     return activityId;
