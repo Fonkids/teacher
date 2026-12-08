@@ -1772,40 +1772,32 @@ function P5_createDraft(izena, mota) {
 }
 
 
-function P5_createLocalQuestion() {
+function P5_newLocalQuestionId() {
     const ids = Object.keys(P5_DRAFT.galderak);
-
     const numbers = ids.map(id => {
-        const match = id.match(/^g(\d+)/i);
-        return match ? parseInt(match[1], 10) : 0;
+        const m = id.match(/^g(\d+)/i);
+        return m ? parseInt(m[1], 10) : 0;
     });
-
-    const nextNumber = numbers.length
-        ? Math.max(...numbers) + 1
-        : 1;
+    const nextNumber = numbers.length ? Math.max(...numbers) + 1 : 1;
 
     const now = new Date();
     const pad = n => String(n).padStart(2, "0");
-
     const timestamp =
-        now.getFullYear() +
-        pad(now.getMonth() + 1) +
-        pad(now.getDate()) + "-" +
-        pad(now.getHours()) +
-        pad(now.getMinutes()) +
-        pad(now.getSeconds());
+        now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" +
+        pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
 
-    const questionId =
-        "g" + pad(nextNumber) + "-" + timestamp;
-
+    const questionId = "g" + pad(nextNumber) + "-" + timestamp;
     const lang = userSettings.hizkuntza || "eu";
 
-    P5_DRAFT.galderak[questionId] = {
-        [lang]: null
-    };
+    P5_DRAFT.galderak[questionId] = { [lang]: null };
+    return questionId;
+}
+
+function P5_createLocalQuestion() {
+    const questionId = P5_newLocalQuestionId();
+    const lang = userSettings.hizkuntza || "eu";
 
     P5_DRAFT.currentQuestionId = questionId;
-
     P5.activityId = P5_DRAFT.activityId;
     P5.questionId = questionId;
     P5.lang = lang;
@@ -1813,7 +1805,6 @@ function P5_createLocalQuestion() {
 
     return questionId;
 }
-
 
 
 // DBko enuntziatua audio-URL bat ote den begiratu
@@ -2121,7 +2112,7 @@ async function refreshGalderaEditor() {
         } else if (mota === "lt") {
             P5_fillJoin(g, answers);
         } else if (mota === "ah") {
-            P5_fillClassify(answers);
+            P5_fillClassify(g,answers);
         }
 
         console.log(
@@ -2304,94 +2295,52 @@ function P5_fillSoup(answers) {
 }
 
 // --- Lotu (lt): galdera = 1. bikotearen ezkerrekoa, erantzunak[0] = eskuinekoa ---
-function P5_fillJoin(galdera, answers) {
+function P5_mediaPreviewUrl(m) {
+    if (!m) return "";
+    if (typeof m === "string") return m.replace(/^\[/, "");
+    if (m.__localMedia && m.file) return URL.createObjectURL(m.file);
+    return "";
+}
 
-    const $rows =
-        $("#join-block .join-row");
+function P5_fillJoin(galdera, answers) {
+    const $rows = $("#join-block .join-row");
 
     $rows.find("input[type=text]").val("");
+    $rows.find("input[type=file]").val("").removeData("existingUrl");
+    $rows.find(".join-left-preview, .join-right-preview").attr("src", "").hide();
 
-    $rows.find("input[type=file]")
-        .val("")
-        .removeData("existingUrl");
+    const $row1 = $rows.eq(0);
+    const left  = galdera || {};
+    const right = (answers && answers[0]) || {};
 
-    const $row1 =
-        $rows.eq(0);
+    $row1.find(".join-left-text").val(left.edukia || "");
+    $row1.find(".join-right-text").val(right.edukia || "");
 
-    const left =
-        galdera || {};
-
-    const right =
-        answers[0] || {};
-
-    // TEXTS
-
-    $row1.find(".join-left-text")
-         .val(left.edukia || "");
-
-    $row1.find(".join-right-text")
-         .val(right.edukia || "");
-
-    // IMAGES
-
-    if (left.irudia) {
-
-        $row1.find(".join-left-image")
-             .data("existingUrl", left.irudia);
-
-        $row1.find(".join-left-preview")
-             .attr("src", left.irudia.replace(/^\[/, ""))
-             .show();
-
-    }
-
-    if (right.irudia) {
-
-        $row1.find(".join-right-image")
-             .data("existingUrl", right.irudia);
-
-        $row1.find(".join-right-preview")
-             .attr("src", right.irudia.replace(/^\[/, ""))
-             .show();
-
-    }
-
-    console.log(
-        "Loaded join pair:",
-        left,
-        right
-    );
-
+    [["left", left], ["right", right]].forEach(function (p) {
+        const side = p[0], data = p[1];
+        if (data.irudia) {
+            $row1.find(".join-" + side + "-image").data("existingUrl", data.irudia);
+            $row1.find(".join-" + side + "-preview")
+                 .attr("src", P5_mediaPreviewUrl(data.irudia))
+                 .show();
+        }
+    });
 }
 
 // --- Klasifikazioa (ah): 8 erantzun ordenan, 2 talde bakoitzeko ---
-function P5_fillClassify(answers) {
+function P5_fillClassify(galdera, answers) {
 
-    const $words =
-        $("#classify-block .classify-word");
+    const $words  = $("#classify-block .classify-word").val("");
+    const $labels = $("#classify-block .classify-label").val("");
 
-    $words.val("");
+    $labels.eq(0).val((galdera && galdera.edukia) || "");
 
-    answers.forEach(function(a, i) {
-
-        if (i < $words.length) {
-
-            $words.eq(i)
-                .val(a.edukia || "");
-
+    (answers || []).forEach(function (a, i) {
+        if (i < CLASSIFY_GROUP_SIZE) {
+            $words.eq(i).val(a.edukia || "");
         }
-
     });
-
-    console.log(
-        "Classify loaded:",
-        $words.map(function() {
-            return $(this).val();
-        }).get()
-    );
-
 }
-
 // Dekorazio translator-a
 // Hau gero hizkuntzen konturako erabili daiteke ere, i18n string-a ematen badu eta ez testua zuzenean
 // Baino cada cosa en su momento
@@ -2518,7 +2467,26 @@ async function saveGalderaP5() {
         erantzunak = await P5_collectMp();
     } else if (mota === "lz") {
 
-       P5_fillSoup(answers);
+    const words = P5_collectSoup();   // [{edukia, formatua:"testua", zuzena:true}, ...]
+
+    if (!words.length) {
+        alert("Introduce al menos una palabra.");
+        return false;
+    }
+
+    // Una galdera por palabra
+    const pairs = words.map(function (w) {
+        return {
+            galdera:    { edukia: w.edukia, formatua: "testua" },
+            erantzunak: [w]
+        };
+    });
+
+    galdera      = pairs[0].galdera;       // la primera usa la pregunta actual
+    erantzunak   = pairs[0].erantzunak;
+    extraQuestions = pairs.slice(1);       // el resto se crean como nuevas
+
+
 
     } else if (mota === "lt") {
 
@@ -2530,9 +2498,15 @@ async function saveGalderaP5() {
         erantzunak = pairs[0].erantzunak;
         extraQuestions = pairs.slice(1);
 
-    } else {
+    } else {   // ah
 
-        erantzunak = P5_collectClassify();
+        const groups = P5_collectClassify();
+    
+        if (!groups) return false;
+    
+        galdera        = groups[0].galdera;       // el primer grupo usa la pregunta actual
+        erantzunak     = groups[0].erantzunak;
+        extraQuestions = groups.slice(1);         // el resto, galderak nuevas
     }
 
     // Kontrol minimoa
@@ -2556,6 +2530,17 @@ async function saveGalderaP5() {
     // Guardar exclusivamente en el borrador local
     P5_DRAFT.galderak[P5.questionId][P5.lang] = version;
     P5.versions[P5.lang] = version;
+
+    extraQuestions.forEach(function (pair) {
+    const id = P5_newLocalQuestionId();
+    P5_DRAFT.galderak[id][P5.lang] = {
+        mota: mota,
+        enuntziatua: enuntziatua,
+        galdera: pair.galdera,
+        erantzunak: pair.erantzunak,
+        language: P5.lang
+    };
+});
 
     console.log(
         "Pregunta guardada localmente:",
@@ -2745,26 +2730,46 @@ async function P5_collectJoin() {
 
 
 // --- Klasifikazioa: hitzak ordenan, item id-ekin ---
+var CLASSIFY_GROUP_SIZE = 2;
+var CLASSIFY_GROUPS = 4;
+
+// --- Klasifikazioa: talde bakoitza = galdera bat ---
+// galdera       = etiqueta del grupo
+// erantzunak[]  = palabras del grupo (el id se pone al publicar)
 function P5_collectClassify() {
 
-	const out = [];
+    const $words  = $("#classify-block .classify-word");
+    const $labels = $("#classify-block .classify-label");
+    const groups = [];
 
-	$("#classify-block .classify-word").each(function (i) {
+    for (let g = 0; g < CLASSIFY_GROUPS; g++) {
 
-		const w = $(this).val().trim();
+        const words = [];
 
-		if (!w) {
-			return;
-		}
+        for (let k = 0; k < CLASSIFY_GROUP_SIZE; k++) {
+            const w = ($words.eq(g * CLASSIFY_GROUP_SIZE + k).val() || "").trim();
+            if (w) words.push(w);
+        }
 
-		out.push({
-			edukia: w,
-			formatua: "testua",
-			id: P5.questionId + "_item" + i + "_" + P5.lang
-		});
-	});
+        if (!words.length) continue;
 
-	return out;
+        let label = ($labels.eq(g).val() || "").trim();
+        if (!label) label = words[0].charAt(0).toUpperCase();
+
+        groups.push({
+            galdera: { edukia: label, formatua: "testua" },
+            erantzunak: words.map(function (w) {
+                return { edukia: w, formatua: "testua" };
+            })
+        });
+    }
+
+    if (!groups.length) {
+        alert("Bete gutxienez talde bat.");
+        return null;
+    }
+
+    return groups;
 }
 
 // ---------- Gertaerak ----------
@@ -2840,6 +2845,7 @@ function updateGalderaForm() {
     $("#galdera-text-wrap").toggle(t === "text");
     $("#galdera-audio-wrap").toggle(t === "audio");
     $("#galdera-image-wrap").toggle(t === "image");
+    $("#galdera-block").toggle(t!== "join" && t !== "classify");
 
     // Los botones de grabación solo aparecen para audio
     P5_setRecorderVisibility(
@@ -2850,6 +2856,7 @@ function updateGalderaForm() {
 
 $(document).on("change", "#galdera-type-select", updateGalderaForm);
 $(document).on("pagecreate", "#page-t-4", updateGalderaForm);
+
 
 // vista previa de la imagen elegida
 $(document).on("change", "#galdera-irudia", function () {
@@ -3187,27 +3194,34 @@ async function P5_publishExercise() {
 
         const publishedQuestions = {};
 
+        let n = 0;
+
         for (const questionId of questionIds) {
 
-            const version =
-                P5_DRAFT.galderak[questionId][lang];
+            n++;
+            const newQuestionId = "g" + String(n).padStart(2, "0");
 
-            publishedQuestions[questionId] =
-                await P5_resolveDraftMedia(
-                    P5_cloneDraftValue(version),
-                    newActivityId,
-                    questionId,
-                    lang,
-                    uploadedFiles
-                );
-            
+            const version = P5_DRAFT.galderak[questionId][lang];
+
+            const resolved = await P5_resolveDraftMedia(
+                P5_cloneDraftValue(version),
+                newActivityId,
+                newQuestionId,
+                lang,
+                uploadedFiles
+            );
+
+            // Clasificación: id de cada palabra, p. ej. A8_g01_item0_es
+            if (P5_DRAFT.mota === "ah" && Array.isArray(resolved.erantzunak)) {
+                resolved.erantzunak.forEach(function (a, i) {
+                    a.id = newActivityId + "_" + newQuestionId + "_item" + i + "_" + lang;
+                });
+            }
+
             // La pregunta contiene exclusivamente el idioma elegido.
-            publishedQuestions[questionId] = {
-                [lang]: publishedQuestions[questionId]
-            };
+            publishedQuestions[newQuestionId] = { [lang]: resolved };
         }
-
-        // ----------------------------------
+                // ----------------------------------
         // 5. CONSTRUIR ACTIVIDAD
         // ----------------------------------
 
