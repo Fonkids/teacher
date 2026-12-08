@@ -173,60 +173,56 @@ async function saveGalderaVersionDB_P(
         language
     );
 
-    await dbRef
-        .child(
-            "ariketak/" +
-            activityId +
-            "/" +
-            questionId +
-            "/" +
-            language
-        )
+    await dbRef.child(
+        "ariketak/" + activityId + "/galderak/" + questionId + "/" + language
+    )
         .set(version);
 }
+
 
 async function insertNewQuestionDB_P(activityId) {
     const activitySnap = await dbRef
         .child("ariketak/" + activityId)
         .get();
 
-    let nextNumber = 1;
-    let mota = "mp";
-
-    if (activitySnap.exists()) {
-        const activity = activitySnap.val();
-
-        mota = activity.mota || "mp";
-
-        const ids = Object.keys(activity);
-        const nums = ids
-            .map(id => parseInt(id.replace("g", ""), 10))
-            .filter(n => !isNaN(n));
-
-        if (nums.length) {
-            nextNumber = Math.max(...nums) + 1;
-        }
+    if (!activitySnap.exists()) {
+        throw new Error("No existe la actividad " + activityId);
     }
+
+    const activity = activitySnap.val();
+    const mota = activity.mota || "mp";
+
+    // Las preguntas nuevas se crean dentro de galderak.
+    const questions = activity.galderak || {};
+
+    const nums = Object.keys(questions)
+        .filter(id => /^g\d+$/i.test(id))
+        .map(id => parseInt(id.substring(1), 10))
+        .filter(n => !isNaN(n));
+
+    const nextNumber = nums.length
+        ? Math.max(...nums) + 1
+        : 1;
 
     const questionId = "g" + String(nextNumber).padStart(2, "0");
 
-    await dbRef.child(
-        "ariketak/" + activityId + "/" + questionId
-    ).set({
-        eu: {
-            mota: mota,
-            enuntziatua: "",
-            erantzunak: []
-        },
-        es: {
-            mota: mota,
-            enuntziatua: "",
-            erantzunak: []
-        }
-    });
+    const emptyVersion = {
+        enuntziatua: "",
+        mota: mota
+    };
+
+    const fullQuestion = {
+        es: { ...emptyVersion },
+        eu: { ...emptyVersion }
+    };
+
+    await dbRef
+        .child("ariketak/" + activityId + "/galderak/" + questionId)
+        .set(fullQuestion);
 
     return questionId;
 }
+
 
 async function getTaldeakDB_P() {
     const queryResult =

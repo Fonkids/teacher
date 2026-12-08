@@ -107,5 +107,10 @@
     "Stats": "Estatistikak",
     "Punt": "Puntuazioa",
     "Student": "Ikaslearen informazioa",
-    "Iprofile": "Ikaslearen profila"
+    "Iprofile": "Ikaslearen profila",
+    "Question": "Galdera",
+    "QuestionType": "Galdera mota",
+    "QuestionText": "Galderaren testua",
+    "QuestionAudio": "Galderaren audioa",
+    "QuestionImage": "Galderaren irudia"
   }

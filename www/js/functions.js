@@ -104,17 +104,20 @@ function stopAudioRecord($rec) {
         fileFullPath,
         function() {
             activeRecorder = null;
-            $rec.data("audioPath", fileFullPath); // ruta gordetzeko (galdera gordetzean erabili)
+
+            $rec.data("audioPath", fileFullPath);
             $rec.find(".rec-file-name").text("Grabazioa gordeta");
-            $rec.find(".rec-source").attr("src", fileFullPath);
-            var player = $rec.find(".rec-player").show()[0];
-            player.load();
+
+            // No asignamos todavía el archivo local al reproductor.
+            $rec.find(".rec-source").removeAttr("src");
+            $rec.find(".rec-player").hide();
+
             setEnabled($rec.find(".btn-rec-stop"), false);
             setEnabled($rec.find(".btn-rec-start"), true);
         },
         function(error) {
             activeRecorder = null;
-            console.error("Audio error:", JSON.stringify(error));
+            console.error("Audio error:", error);
             alert("Errorea audioa gordetzean.");
             $rec.find(".rec-file-name").text("");
             setEnabled($rec.find(".btn-rec-stop"), false);
@@ -1740,18 +1743,35 @@ function P5_isAudioUrl(value) {
 // Grabatutako fitxategi lokal bat Blob bihurtu (Supabase-ra igotzeko)
 function P5_readLocalFileBlob(fileFullPath) {
 
-	return new Promise(function (resolve, reject) {
+    return new Promise(function(resolve, reject) {
 
-		window.resolveLocalFileSystemURL(
-			fileFullPath,
-			function (fileEntry) {
-				fileEntry.file(resolve, reject);
-			},
-			reject
-		);
-	});
+        window.resolveLocalFileSystemURL(
+            fileFullPath,
+            function(fileEntry) {
+
+                fileEntry.file(
+                    function(file) {
+                        console.log("Archivo de audio:", {
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            lastModified: file.lastModified
+                        });
+
+                        if (!file.size) {
+                            reject(new Error("El archivo de audio está vacío"));
+                            return;
+                        }
+
+                        resolve(file);
+                    },
+                    reject
+                );
+            },
+            reject
+        );
+    });
 }
-
 
 // Multimedia izena: {galderaId}_{hizkuntza}_{zer}.aac/.png
 function P5_mediaPath(fileBase, ext) {
@@ -1759,55 +1779,71 @@ function P5_mediaPath(fileBase, ext) {
 }
 
 // Grabagailu bat garbitu (existitzen den URLa erakutsi edo ezer ez)
+
 function P5_setRecorderSrc($rec, url) {
+    const $player = $rec.find(".rec-player");
+    const player = $player[0];
 
-	$rec.removeData("audioPath");
+    $rec.removeData("audioPath");
 
-	if (url) {
-		$rec.find(".rec-file-name").text("Existitzen den audioa");
-		$rec.find(".rec-source").attr("src", url);
-		$rec.find(".rec-player").show()[0].load();
-	}
-	else {
-		$rec.find(".rec-file-name").text("");
-		$rec.find(".rec-source").attr("src", "");
-		$rec.find(".rec-player").hide();
-	}
+    if (url) {
+        $rec.find(".rec-file-name").text("Audio existente");
 
-	setEnabled($rec.find(".btn-rec-start"), true);
-	setEnabled($rec.find(".btn-rec-stop"), false);
+        const $source = $rec.find(".rec-source");
+        $source.attr("src", url);
+        $source.removeAttr("type");
+
+        player.pause();
+        player.load();
+
+        $player.show();
+    } else {
+        player.pause();
+        $rec.find(".rec-file-name").text("");
+        $rec.find(".rec-source").removeAttr("src");
+        $player.hide();
+    }
+
+    setEnabled($rec.find(".btn-rec-start"), true);
+    setEnabled($rec.find(".btn-rec-stop"), false);
 }
+
 
 // Grabaketa berria (lokala) Supabase-ra igo; bestela existitzen den URLa itzuli
 async function P5_flushRecorder($rec, fileBase) {
 
-	const localPath = $rec.data("audioPath");
+    const localPath = $rec.data("audioPath");
 
-	if (localPath) {
+    if (localPath) {
 
-		const blob =
-			await P5_readLocalFileBlob(localPath);
+        const blob = await P5_readLocalFileBlob(localPath);
 
-		const path =
-			P5_mediaPath(fileBase, "aac");
+        // De momento conservamos AAC, pero usamos el MIME real
+        // si el sistema lo proporciona.
+        const mimeType = blob.type || "application/octet-stream";
 
-		await updateMultimedia(
-			P5.activityId,
-			path,
-			blob,
-			blob.type || "audio/aac"
-		);
+        const path = P5_mediaPath(fileBase, "aac");
 
-		$rec.removeData("audioPath");
-		$rec.find(".rec-file-name").text(path + " (Supabase-n)");
+        console.log("Audio local:", localPath);
+        console.log("Audio MIME:", mimeType);
+        console.log("Audio tamaño:", blob.size);
 
-		return getMultimediaUrl(P5.activityId, path);
-	}
+        await updateMultimedia(
+            P5.activityId,
+            path,
+            blob,
+            mimeType
+        );
 
-	// Grabazio berririk ez: aurretik zegoen URLa (baldin badago)
-	const src = $rec.find(".rec-source").attr("src");
+        $rec.removeData("audioPath");
+        $rec.find(".rec-file-name").text(path + " (Supabase-n)");
 
-	return (src && /^https?:/.test(src)) ? src : null;
+        return getMultimediaUrl(P5.activityId, path);
+    }
+
+    const src = $rec.find(".rec-source").attr("src");
+
+    return (src && /^https?:/.test(src)) ? src : null;
 }
 
 // Aukeratutako irudia igo; bestela existitzen den URLa itzuli

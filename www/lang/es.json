@@ -108,5 +108,10 @@
     "Stats": "Estadísticas",
     "Punt": "Puntuación",
     "Student": "Info del estudiante",
-    "Iprofile": "Perfil del estudiante"
+    "Iprofile": "Perfil del estudiante",
+    "Question": "Pregunta",
+    "QuestionType": "Tipo de pregunta",
+    "QuestionText": "Pregunta en texto",
+    "QuestionAudio": "Pregunta en audio",
+    "QuestionImage": "Pregunta en imagen"
   }
