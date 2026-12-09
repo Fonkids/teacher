@@ -1,0 +1,5 @@
+cordova plugin add --force cordova-plugin-file@8.0.0
+cordova plugin add --force cordova-plugin-media-capture@5.0.0
+cordova plugin add --force cordova-plugin-media@7.0.0
+cordova plugin add --force cordova-plugin-camera
+cordova plugin add --force cordova-plugin-device

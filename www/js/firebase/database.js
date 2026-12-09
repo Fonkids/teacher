@@ -210,7 +210,9 @@ async function insertNewQuestionDB_P(activityId) {
         .get();
 
     if (!activitySnap.exists()) {
-        throw new Error("No existe la actividad " + activityId);
+        throw new Error(
+            t("error_activity_not_found").replace("{activityId}", activityId)
+        );
     }
 
     const activity = activitySnap.val();
@@ -474,7 +476,7 @@ async function insertNewGroupDB_P(irakasleaId) {
 
     const nodeData = {
 
-        izena: "Talde berria / Grupo Nuevo",
+        izena: t("default_new_group"),
 
         ikasturtea: "2026-2027",
 
@@ -549,7 +551,7 @@ async function insertNewActivityDB_P(izena, mota) {
 
     await dbRef.child("ariketak/" + activityId).set({
 
-        izena: izena || "Ariketa berria / Ejercicio nuevo",
+        izena: izena || t("default_new_activity"),
 
         mota: mota || "mp"
 
