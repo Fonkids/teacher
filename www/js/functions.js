@@ -1108,7 +1108,7 @@ async function refreshGalderak() {
 
         if (!questions || questions.length === 0) {
             $block.append(
-                $("<p>").text("Este ejercicio todavía no tiene preguntas.")
+                $("<p>").text(t("no_quest"))
             );
             return;
         }
@@ -1156,7 +1156,7 @@ async function refreshGalderak() {
     } catch (error) {
         console.error("Error al cargar las preguntas:", error);
         $block.append(
-            $("<p>").text("No se pudieron cargar las preguntas.")
+            $("<p>").text("error_quest")
         );
     }
 }
@@ -1222,7 +1222,7 @@ async function refreshAriketak() {
     } catch (error) {
         console.error("Error al cargar ejercicios:", error);
         block.append(
-            $("<p>").text("No se pudieron cargar los ejercicios.")
+            $("<p>").text(t("error_exe"))
         );
     }
 }
@@ -2722,8 +2722,8 @@ async function P5_collectJoin() {
             return null;
         }
 
-		const leftImg  = await P5_flushImageInput($row.find(".join-left-image"),  "bikote" + (i + 1) + "_ezkerra");
-		const rightImg = await P5_flushImageInput($row.find(".join-right-image"), "bikote" + (i + 1) + "_eskuma");
+		const leftImg  = P5_stageImageInput($row.find(".join-left-image"));
+        const rightImg = P5_stageImageInput($row.find(".join-right-image"));
 
 		const answer = side(rightText, rightImg);
 		answer.zuzena = true;

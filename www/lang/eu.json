@@ -174,5 +174,9 @@
     "activity_name_placeholder": "Ariketaren izena",
     "msg_no_published_exercises": "Ez dago ariketa argitaraturik.",
     "activity_question_one": "galdera",
-    "activity_question_many": "galdera"
+    "activity_question_many": "galderak",
+    "alert_publish_success": "Ariketa ondo igo da",
+    "no_quest":"Ariketa honek oraindik ez du galderarik.",
+    "error_quest":"Ezin izan dira galderak kargatu",
+    "error_exe":"Ezin izan dira ariketak kargatu"
   }

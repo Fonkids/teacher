@@ -174,5 +174,9 @@
     "activity_name_placeholder": "Nombre del ejercicio",
     "msg_no_published_exercises": "No hay ejercicios publicados.",
     "activity_question_one": "pregunta",
-    "activity_question_many": "preguntas"
+    "activity_question_many": "preguntas",
+    "alert_publish_success": "El ejercicio se ha subido correctamente",
+    "no_quest":"Este ejercicio todavía no tiene preguntas.",
+    "error_quest":"No se pudieron cargar las preguntas.",
+    "error_exe":"No se pudieron cargar los ejercicios."
   }
