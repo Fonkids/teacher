@@ -169,6 +169,12 @@ $(document).on(
     "#statement-type-select, #answer-type-select",
     function() {
 
+        const statement = $("#statement-type-select").val();
+
+        $("#statement-text").toggle(statement === "text");
+        $("#statement-audio").toggle(statement === "audio");
+
+
         if ($("#answers-block").is(":visible")) {
 
             const answer =
