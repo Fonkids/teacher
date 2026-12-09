@@ -163,7 +163,14 @@ function updateExerciseForm(type) {
 $(document).on(
     "change",
     "#statement-type-select, #answer-type-select",
+    
     function() {
+
+        // Actualizar el tipo de enunciado
+        const statement = $("#statement-type-select").val();
+
+        $("#statement-text").toggle(statement === "text");
+        $("#statement-audio").toggle(statement === "audio");
 
         if ($("#answers-block").is(":visible")) {
 
