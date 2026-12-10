@@ -1825,21 +1825,22 @@ function P5_isAudioUrl(value) {
 }
 
 // Grabatutako fitxategi lokal bat Blob bihurtu (Supabase-ra igotzeko)
-function P5_readLocalFileBlob(fileFullPath) {
+function P5_readLocalFileBlob(fileFullPath, mimeType) {
 
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
 
         window.resolveLocalFileSystemURL(
             fileFullPath,
-            function(fileEntry) {
+            function (fileEntry) {
 
                 fileEntry.file(
-                    function(file) {
+                    function (file) {
+
                         console.log("Archivo de audio:", {
                             name: file.name,
                             type: file.type,
                             size: file.size,
-                            lastModified: file.lastModified
+                            esBlobReal: file instanceof Blob
                         });
 
                         if (!file.size) {
@@ -1847,7 +1848,26 @@ function P5_readLocalFileBlob(fileFullPath) {
                             return;
                         }
 
-                        resolve(file);
+                        const reader = new FileReader();
+
+                        reader.onloadend = function () {
+                            const buffer = reader.result;
+
+                            if (reader.error || !buffer || !buffer.byteLength) {
+                                reject(reader.error || new Error(t("audio_empty")));
+                                return;
+                            }
+
+                            resolve(new Blob([buffer], {
+                                type: mimeType || file.type || "audio/aac"
+                            }));
+                        };
+
+                        reader.onerror = function () {
+                            reject(reader.error);
+                        };
+
+                        reader.readAsArrayBuffer(file);
                     },
                     reject
                 );
@@ -1959,6 +1979,35 @@ async function P5_flushImageInput($input, fileBase) {
 	return $input.data("existingUrl") || null;
 }
 
+// Ariketa honetako beste galderen enuntziatua (hizkuntza berekoa) itzultzen du.
+// Berrienetik hasita bilatzen da; ezer ez badago, null.
+async function P5_getSharedStatement(isDraft, lang) {
+
+    let questions;
+
+    if (isDraft) {
+        questions = Object.keys(P5_DRAFT.galderak || {}).map(function (id) {
+            return { id: id, versions: P5_DRAFT.galderak[id] || {} };
+        });
+    } else {
+        questions = await getGalderakDB_P(P5.activityId);
+    }
+
+    questions = questions
+        .filter(function (q) { return q.id !== P5.questionId; })
+        .reverse();
+
+    for (const q of questions) {
+        const version = q.versions && q.versions[lang];
+
+        if (version && P5_hasStatement(version.enuntziatua)) {
+            return version.enuntziatua;
+        }
+    }
+
+    return null;
+}
+
 // ---------- DB-tik FORMULARIORA ----------
 
 async function refreshGalderaEditor() {
@@ -2034,12 +2083,24 @@ async function refreshGalderaEditor() {
         // ENUNCIADO
         // --------------------------------
 
-        const statementAudio =
-            v.enuntziatua &&
-            typeof v.enuntziatua === "object" &&
-            v.enuntziatua.__localMedia;
+                // Galdera berria bada (enuntziaturik ez), ariketako beste galderen
+        // enuntziatua heredatzen da.
+        let statementValue = v.enuntziatua;
 
-        if (statementAudio || P5_isAudioUrl(v.enuntziatua)) {
+        if (!P5_hasStatement(statementValue)) {
+            const shared = await P5_getSharedStatement(isDraft, lang);
+
+            if (shared) {
+                statementValue = shared;
+            }
+        }
+
+        const statementAudio =
+            statementValue &&
+            typeof statementValue === "object" &&
+            statementValue.__localMedia;
+
+        if (statementAudio || P5_isAudioUrl(statementValue)) {
 
             $("#statement-type-select")
                 .val("audio")
@@ -2048,16 +2109,16 @@ async function refreshGalderaEditor() {
             if (statementAudio) {
 
                 $("#statement-audio .audio-recorder")
-                    .data("audioPath", v.enuntziatua.path);
+                    .data("audioPath", statementValue.path);
 
                 $("#statement-audio .rec-file-name")
-                    .text(v.enuntziatua.path);
+                    .text(statementValue.path);
 
             } else {
 
                 P5_setRecorderSrc(
                     $("#statement-audio .audio-recorder"),
-                    v.enuntziatua
+                    statementValue
                 );
             }
 
@@ -2067,7 +2128,7 @@ async function refreshGalderaEditor() {
                 .val("text")
                 .trigger("change");
 
-            $("#enuntziatua").val(v.enuntziatua || "");
+            $("#enuntziatua").val(statementValue || "");
 
             P5_setRecorderSrc(
                 $("#statement-audio .audio-recorder"),
