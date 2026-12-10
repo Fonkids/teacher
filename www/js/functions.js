@@ -2783,7 +2783,7 @@ async function saveGalderaP5() {
             // Crear y guardar las preguntas adicionales
             for (const pair of extraQuestions) {
                 const newQuestionId =
-                    await insertNewQuestionDB_P(P5.activityId);
+                     await insertNewQuestionDB_P(P5.activityId, lang);
 
                 const extraVersion = {
                     mota: mota,
@@ -3245,7 +3245,10 @@ $(document).on("vclick", ".btn-next", async function (e) {
             } else {
                 // Actividad publicada: crear pregunta en Firebase
                 newQuestionId =
-                    await insertNewQuestionDB_P(activityId);
+                    await insertNewQuestionDB_P(
+                        activityId,
+                        userSettings.hizkuntza || "eu"
+                    );
     
                 P5.activityId = activityId;
                 P5.questionId = newQuestionId;
