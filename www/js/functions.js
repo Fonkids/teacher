@@ -234,6 +234,7 @@ $(document).on("pagecreate", "#page-t-4", function () {
     updateAnswerButtons();
 });
 
+
 function buildHeader() {
     var header = $(
         '<div data-role="header" data-position="fixed" data-id="app-header" class="app-header">' +
@@ -1058,8 +1059,11 @@ async function refreshTaldeak() {
 
 
 async function refreshGalderak() {
+    await P5_discardUnsavedQuestion();
+    
     const activityId = userSettings.selectedActivity;
     const $block = $("#question-list-block");
+
 
     $block.empty();
 
@@ -1782,6 +1786,72 @@ function P5_createDraft(izena, mota) {
     P5.versions = {};
 
     return P5_DRAFT.activityId;
+}
+
+// Gordetu gabeko galdera berria: atzera egiten bada, hutsik badago ezabatzen da
+var P5_NEW = null;   // { activityId, questionId, isDraft }
+
+function P5_isEmptyQuestion(versions) {
+    return Object.keys(versions || {}).every(function (lang) {
+        const v = versions[lang];
+        return !v || (
+            !P5_hasStatement(v.enuntziatua) &&
+            (!Array.isArray(v.erantzunak) || v.erantzunak.length === 0)
+        );
+    });
+}
+
+async function P5_discardUnsavedQuestion() {
+
+    if (!P5_NEW) return false;
+
+    const pending = P5_NEW;
+    P5_NEW = null;
+
+    let removed = false;
+
+    try {
+        if (pending.isDraft) {
+            const versions =
+                P5_DRAFT && P5_DRAFT.activityId === pending.activityId
+                    ? P5_DRAFT.galderak[pending.questionId]
+                    : null;
+
+            if (versions && P5_isEmptyQuestion(versions)) {
+                delete P5_DRAFT.galderak[pending.questionId];
+
+                if (P5_DRAFT.currentQuestionId === pending.questionId) {
+                    P5_DRAFT.currentQuestionId = null;
+                }
+                removed = true;
+            }
+        } else {
+            const versions = await getGalderaDB_P(
+                pending.activityId,
+                pending.questionId
+            );
+
+            if (Object.keys(versions).length && P5_isEmptyQuestion(versions)) {
+                await deleteGalderaDB_P(pending.activityId, pending.questionId);
+                removed = true;
+            }
+        }
+    } catch (error) {
+        console.error("No se pudo descartar la galdera vacía:", error);
+    }
+
+    if (removed) {
+        if (userSettings.selectedQuestion === pending.questionId) {
+            userSettings.selectedQuestion = null;
+        }
+        if (P5.questionId === pending.questionId) {
+            P5.questionId = null;
+            P5.versions = {};
+        }
+        saveSession();
+    }
+
+    return removed;
 }
 
 
@@ -2538,11 +2608,29 @@ async function saveGalderaP5() {
     if (mota === "mp") {
         erantzunak = await P5_collectMp();
 
+        if (erantzunak.length < MIN_ANSWERS) {
+            alert(P5_minAnswersMsg());
+            return false;
+        }
+
     } else if (mota === "lz") {
         const words = P5_collectSoup();
 
         if (!words.length) {
             alert(t("min_word"));
+            return false;
+        }
+
+        const tooLong = words.find(function (w) {
+            return w.edukia.length > SOUP_MAX_LETTERS;
+        });
+
+        if (tooLong) {
+            alert(
+                t("alert_soup_word_too_long")
+                    .replace("{word}", tooLong.edukia)
+                    .replace("{max}", SOUP_MAX_LETTERS)
+            );
             return false;
         }
 
@@ -2773,6 +2861,13 @@ function P5_stageImageInput($input) {
     return $input.data("existingUrl") || null;
 }
 
+function P5_minAnswersMsg(questionId) {
+    var m = t("alert_min_answers");
+    if (m === "alert_min_answers")
+        m = "Multiple choice: gutxienez {min} erantzun bete behar dira / Debes rellenar al menos {min} respuestas.";
+    m = m.split("{min}").join(MIN_ANSWERS);
+    return questionId ? questionId + ": " + m : m;
+}
 
 // --- Multiple choice: ikusgai dauden errenkadak bakarrik ---
 
@@ -2820,6 +2915,7 @@ async function P5_collectMp() {
 }
 
 
+var SOUP_MAX_LETTERS = 9;
 // --- Letra zopa ---
 function P5_collectSoup() {
 
@@ -2906,8 +3002,6 @@ async function P5_collectJoin() {
 }
 
 
-
-
 // --- Klasifikazioa: hitzak ordenan, item id-ekin ---
 var CLASSIFY_GROUP_SIZE = 2;
 var CLASSIFY_GROUPS = 4;
@@ -2972,6 +3066,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
 			await saveGalderaP5();
 
 		if (saved) {
+            P5_NEW = null;
 			$.mobile.changePage("#page-t-3", { transition: "slidefade" });
 		}
 
@@ -3135,6 +3230,11 @@ $(document).on("vclick", ".btn-next", async function (e) {
             }
     
             userSettings.selectedQuestion = newQuestionId;
+            P5_NEW = {
+                activityId: activityId,
+                questionId: newQuestionId,
+                isDraft: isDraft
+            };
             saveSession();
     
             $.mobile.changePage("#page-t-4", {
@@ -3363,6 +3463,11 @@ async function P5_publishExercise() {
     
         // Validación de Multiple Choice
         if (P5_DRAFT.mota === "mp") {
+
+            if (version.erantzunak.length < MIN_ANSWERS) {
+                alert(P5_minAnswersMsg(questionId));
+                return;
+            }
     
             if (!version.galdera) {
                 alert(
@@ -3543,3 +3648,13 @@ $(document).on("click", "#btn-publish-exercise", function (event) {
     P5_publishExercise();
 });
 
+$(document).on("pagecreate", "#page-t-4", function () {
+    $("#soup-block .soup-word").attr("maxlength", SOUP_MAX_LETTERS);
+});
+
+
+async function deleteGalderaDB_P(activityId, questionId) {
+    await dbRef
+        .child("ariketak/" + activityId + "/galderak/" + questionId)
+        .remove();
+}

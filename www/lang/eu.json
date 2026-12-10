@@ -179,5 +179,7 @@
     "alert_publish_success": "Ariketa ondo igo da",
     "no_quest":"Ariketa honek oraindik ez du galderarik.",
     "error_quest":"Ezin izan dira galderak kargatu",
-    "error_exe":"Ezin izan dira ariketak kargatu"
+    "error_exe":"Ezin izan dira ariketak kargatu",
+    "alert_soup_word_too_long": "\"{word}\" hitzak gehienez {max} letra izan ditzake.",
+    "alert_min_answers": "Multiple choice-ean gutxienez {min} erantzun bete behar dituzu."
   }

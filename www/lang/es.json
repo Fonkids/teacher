@@ -178,5 +178,7 @@
     "alert_publish_success": "El ejercicio se ha subido correctamente",
     "no_quest":"Este ejercicio todavía no tiene preguntas.",
     "error_quest":"No se pudieron cargar las preguntas.",
-    "error_exe":"No se pudieron cargar los ejercicios."
+    "error_exe":"No se pudieron cargar los ejercicios.",
+    "alert_soup_word_too_long": "La palabra \"{word}\" puede tener como máximo {max} letras.",
+    "alert_min_answers": "En opción múltiple debes rellenar al menos {min} respuestas."
   }
