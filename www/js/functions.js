@@ -1755,6 +1755,8 @@ var P5 = {
 	versions: {}
 };
 
+var GALDERA_DEFAULT_CHAR = ".";
+
 
 var P5_DRAFT = {
     activityId: null,
@@ -2166,7 +2168,7 @@ async function refreshGalderaEditor() {
         $("#galdera-text").val(
             gIsAudio || gIsImage
                 ? ""
-                : (g.edukia || "")
+                : (g.edukia || GALDERA_DEFAULT_CHAR)
         );
 
         if (gIsLocalAudio) {

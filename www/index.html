@@ -129,9 +129,8 @@
 	<div data-role="page" id="page-t-1">
 		<div data-role="content">
 			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P2</h1>
-			<p> Irakaslearentzako aukerak emango dira: Ariketak kudeatzeko eta ikasleak kudeatzeko botoi nagusi birekin.</p>
-            <a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageSets">Galdera-Sortak kudeatu (P3)</a>
-            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageStudents">Ikasleak kudeatu (P6)</a>
+            <a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageSets">Galdera-Sortak kudeatu</a>
+            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageStudents">Ikasleak kudeatu</a>
 		</div>
 	</div>
 
@@ -143,8 +142,8 @@
 
         <h1>FonkidsTeacher: P3</h1>
 
-        <h2 data-i18n="newExercise">Ariketa berria / Nuevo ejercicio</h2>
-        <label for="new-activity-title" data-i18n="activity_name_label">Ariketaren izena / Nombre:</label>
+        <h2 data-i18n="newExercise">Ariketa berria</h2>
+        <label for="new-activity-title" data-i18n="activity_name_label">Ariketaren izena:</label>
         <input type="text" id="new-activity-title" data-i18n-placeholder="activity_name_placeholder" placeholder="Ariketaren izena">
 
         <label for="new-activity-type" data-i18n="exerciseType"> Ariketa mota: </label>
@@ -189,9 +188,9 @@
     <div data-role="page" id="page-t-4" data-back="#page-t-3" data-back-label="back" data-next="#page-t-3" data-next-label="save" data-next-icon="check">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P5</h1>
-            <p>Galdera baten enuntziatua, mota eta erantzunak kudeatzeko pantaila.</p>
+            <p data-i18n="P5">Galdera baten enuntziatua, mota eta erantzunak kudeatzeko pantaila.</p>
             
-        <a href="#page-t-3" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="deleteQuestion">Galdera ezabatu (P4)</a>
+        <a href="#page-t-3" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="deleteQuestion">Galdera ezabatu</a>
 
         <!-- 1. Ariketa mota (bakarra mota bakoitzeko) -->
 
@@ -224,72 +223,74 @@
                 </div>
             </div>
 
-            <hr>
+            <div id="galdera-section" style="display:none;">
+                <hr>
 
-            <h3 data-i18n="Question">Galdera</h3>
+                <h3 data-i18n="Question">Galdera</h3>
 
-            <div id="galdera-block">
+                <div id="galdera-block">
 
-                <div class="ui-field-contain">
-                    <label for="galdera-type-select" data-i18n="QuestionType">Galdera mota:</label>
-                    <select id="galdera-type-select">
-                        <option value="text" data-i18n="typeText">Testua</option>
-                        <option value="audio" data-i18n="typeAudio">Audioa</option>
-                        <option value="image" data-i18n="typeImage">Irudia</option>
-                    </select>
+                    <div class="ui-field-contain">
+                        <label for="galdera-type-select" data-i18n="QuestionType">Galdera mota:</label>
+                        <select id="galdera-type-select">
+                            <option value="text" data-i18n="typeText">Testua</option>
+                            <option value="audio" data-i18n="typeAudio">Audioa</option>
+                            <option value="image" data-i18n="typeImage">Irudia</option>
+                        </select>
+                    </div>
+                
+                    <div id="galdera-text-wrap">
+                        <label for="galdera-text" data-i18n="QuestionText">Galderaren testua:</label>
+                        <input type="text" id="galdera-text">
+                    </div>
+                
+                    <div id="galdera-audio-wrap" style="display:none;">
+                        <label data-i18n="QuestionAudio">Galderaren audioa:</label>
+                    </div>
+                    <div
+                        id="galdera-audio-recorder"
+                        class="audio-recorder">
+
+                        <button
+                            type="button"
+                            class="btn-rec-start"
+                            data-i18n="recStart">
+
+                            Grabazioa hasi
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-rec-stop"
+                            data-i18n="recStop"
+                            disabled>
+
+                            Grabazioa gelditu
+
+                        </button>
+
+                        <p class="rec-file-name"></p>
+
+                        <audio
+                            class="rec-player"
+                            controls
+                            style="display:none">
+
+                            <source class="rec-source" src="">
+
+                        </audio>
+
+                    </div>
+
+                    <div id="galdera-image-wrap" style="display:none;">
+                        <label for="galdera-irudia" data-i18n="QuestionImage">Galderaren irudia:</label>
+                        <input type="file" id="galdera-irudia" accept="image/*">
+                        <img id="galdera-irudia-preview" alt=""
+                            style="display:none; max-width:100%; margin-top:10px;">
+                    </div>
+                
                 </div>
-            
-                <div id="galdera-text-wrap">
-                    <label for="galdera-text" data-i18n="QuestionText">Galderaren testua:</label>
-                    <input type="text" id="galdera-text">
-                </div>
-            
-                <div id="galdera-audio-wrap" style="display:none;">
-                    <label data-i18n="QuestionAudio">Galderaren audioa:</label>
-                </div>
-                <div
-                    id="galdera-audio-recorder"
-                    class="audio-recorder">
-
-                    <button
-                        type="button"
-                        class="btn-rec-start"
-                        data-i18n="recStart">
-
-                        Grabazioa hasi
-
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn-rec-stop"
-                        data-i18n="recStop"
-                        disabled>
-
-                        Grabazioa gelditu
-
-                    </button>
-
-                    <p class="rec-file-name"></p>
-
-                    <audio
-                        class="rec-player"
-                        controls
-                        style="display:none">
-
-                        <source class="rec-source" src="">
-
-                    </audio>
-
-                </div>
-
-                <div id="galdera-image-wrap" style="display:none;">
-                    <label for="galdera-irudia" data-i18n="QuestionImage">Galderaren irudia:</label>
-                    <input type="file" id="galdera-irudia" accept="image/*">
-                    <img id="galdera-irudia-preview" alt=""
-                         style="display:none; max-width:100%; margin-top:10px;">
-                </div>
-            
             </div>
         
             <div class="ui-field-contain" id="answer-type-container">
@@ -764,20 +765,20 @@
                         <td id="student-sbuid"></td>
                     </tr>
                     <tr>
-                        <td data-i18n="Role">
-                            <strong>Errola:</strong>
+                        <td>
+                            <strong data-i18n="Role">Errola:</strong>
                         </td>
                         <td id="student-role"></td>
                     </tr>
                     <tr>
-                        <td data-i18n="Lang">
-                            <strong>Hizkuntza:</strong>
+                        <td>
+                            <strong data-i18n="Lang">Hizkuntza:</strong>
                         </td>
                         <td id="student-language"></td>
                     </tr>
                     <tr>
-                        <td data-i18n="logout">
-                            <strong>Azken saioa:</strong>
+                        <td>
+                            <strong data-i18n="LastSesion">Azken saioa:</strong>
                         </td>
                         <td id="student-last-login"></td>
                     </tr>
@@ -788,19 +789,19 @@
             <table style="width:100%;">
                 <tbody>
                     <tr>
-                        <td data-i18n="Punt"><strong>Puntuazioa:</strong></td>
+                        <td><strong data-i18n="Punt">Puntuazioa:</strong></td>
                         <td id="student-score">TBD</td>
                     </tr>
                     <tr>
-                        <td data-i18n="answeredCount"><strong>Erantzundako galderak:</strong></td>
+                        <td><strong data-i18n="answeredCount">Erantzundako galderak:</strong></td>
                         <td id="student-answered">TBD</td>
                     </tr>
                     <tr>
-                        <td data-i18n="correctCount"><strong>Zuzenak:</strong></td>
+                        <td><strong data-i18n="correctCount">Zuzenak:</strong></td>
                         <td id="student-correct">TBD</td>
                     </tr>
                     <tr>
-                        <td data-i18n="mistakes"><strong>Akatsak:</strong></td>
+                        <td><strong data-i18n="mistakes">Akatsak:</strong></td>
                         <td id="student-mistakes">TBD</td>
                     </tr>
                 </tbody>
@@ -869,17 +870,17 @@
                     </tr>
 
                     <tr>
-                        <td data-i18n="Role"><strong>Errola:</strong></td>
-                        <td id="user-role" data-i18n="Teacher">Irakaslea</td>
+                        <td><strong data-i18n="Role">Errola:</strong></td>
+                        <td id="user-role" data-i18n="Teacher">Irakaslea/Profesor</td>
                     </tr>
 
                     <tr>
-                        <td data-i18n="LastSesion"><strong>Azken saioa:</strong></td>
+                        <td><strong data-i18n="LastSesion">Azken saioa:</strong></td>
                         <td id="user-last-login">2026-11-20</td>
                     </tr>
 
                     <tr>
-                        <td data-i18n="Lang"><strong>Hizkuntza:</strong></td>
+                        <td><strong data-i18n="Lang">Hizkuntza:</strong></td>
                         <td id="user-language">Euskara</td>
                     </tr>
                 </tbody>
@@ -894,12 +895,12 @@
                 <tbody>
 
                     <tr>
-                        <td data-i18n="Version"><strong>Bertsioa:</strong></td>
+                        <td><strong data-i18n="Version">Bertsioa:</strong></td>
                         <td>2026.12d</td>
                     </tr>
 
                     <tr>
-                        <td data-i18n="authors"><strong>Egileak:</strong></td>
+                        <td><strong data-i18n="authors">Egileak:</strong></td>
                         <td>
                             Erlantz Alonso<br>
                             Irati Zuazo
