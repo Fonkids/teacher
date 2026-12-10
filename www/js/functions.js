@@ -137,13 +137,10 @@ $(document).on("vclick", ".btn-rec-stop", function () {
 
 // ---------- Ariketa formularioa (P5) ----------
 function updateExerciseForm(type) {
-    var statement = $("#statement-type-select").val();
     var answer = $("#answer-type-select").val();
 
     $("#exercise-options").toggle(type !== "");
-
-    $("#statement-text").toggle(statement === "text");
-    $("#statement-audio").toggle(statement === "audio");
+    $("#statement-text").show();
 
     // Multiple choice
     $("#answer-type-container").toggle(type === "multiple-choice");
@@ -168,15 +165,8 @@ function updateExerciseForm(type) {
 
 $(document).on(
     "change",
-    "#statement-type-select, #answer-type-select",
+    "#answer-type-select",
     function() {
-
-        const statement = $("#statement-type-select").val();
-
-        $("#statement-text").toggle(statement === "text");
-        $("#statement-audio").toggle(statement === "audio");
-
-
         if ($("#answers-block").is(":visible")) {
 
             const answer =
@@ -2185,7 +2175,8 @@ async function refreshGalderaEditor() {
 
                 // Galdera berria bada (enuntziaturik ez), ariketako beste galderen
         // enuntziatua heredatzen da.
-        let statementValue = v.enuntziatua;
+        let statementValue =
+            typeof v.enuntziatua === "string" ? v.enuntziatua : "";
 
         if (!P5_hasStatement(statementValue)) {
             const shared = await P5_getSharedStatement(isDraft, lang);
@@ -2195,52 +2186,30 @@ async function refreshGalderaEditor() {
             }
         }
 
-        const statementAudio =
-            statementValue &&
-            typeof statementValue === "object" &&
-            statementValue.__localMedia;
-
-        if (statementAudio || P5_isAudioUrl(statementValue)) {
-
-            $("#statement-type-select")
-                .val("audio")
-                .trigger("change");
-
-            if (statementAudio) {
-
-                $("#statement-audio .audio-recorder")
-                    .data("audioPath", statementValue.path);
-
-                $("#statement-audio .rec-file-name")
-                    .text(statementValue.path);
-
-            } else {
-
-                P5_setRecorderSrc(
-                    $("#statement-audio .audio-recorder"),
-                    statementValue
-                );
-            }
-
-        } else {
-
-            $("#statement-type-select")
-                .val("text")
-                .trigger("change");
-
-            $("#enuntziatua").val(statementValue || "");
-
-            P5_setRecorderSrc(
-                $("#statement-audio .audio-recorder"),
-                null
-            );
-        }
+        $("#enuntziatua").val(statementValue || "");
 
         // --------------------------------
         // CONTENIDO DE LA PREGUNTA
         // --------------------------------
 
-        const g = v.galdera || {};
+        const legacyStatementMedia =
+            v.enuntziatua &&
+            (
+                (typeof v.enuntziatua === "object" &&
+                    v.enuntziatua.__localMedia) ||
+                P5_isAudioUrl(v.enuntziatua)
+            )
+                ? v.enuntziatua
+                : null;
+
+        const g = v.galdera || (
+            legacyStatementMedia
+                ? {
+                    edukia: legacyStatementMedia,
+                    formatua: "audioa"
+                }
+                : {}
+        );
 
         const gAudio = g.audioa || g.edukia;
 
@@ -2286,16 +2255,24 @@ async function refreshGalderaEditor() {
         // IMAGEN
         // --------------------------------
 
-        const imageValue = g.irudia || null;
+        const imageValue =
+            gIsImage
+                ? (g.edukia || g.irudia || null)
+                : null;
 
         $("#galdera-irudia")
             .val("")
-            .data("existingUrl", imageValue);
+            .data(
+                "existingUrl",
+                typeof imageValue === "string" ? imageValue : null
+            );
 
-        if (imageValue && typeof imageValue === "string") {
+        const imagePreviewUrl = P5_mediaPreviewUrl(imageValue);
+
+        if (imagePreviewUrl) {
 
             $("#galdera-irudia-preview")
-                .attr("src", imageValue)
+                .attr("src", imagePreviewUrl)
                 .show();
 
         } else {
@@ -2575,24 +2552,11 @@ async function saveGalderaP5() {
     let extraQuestions = [];
 
     // Enuntziatua
-    let enuntziatua;
+    const enuntziatua = ($("#enuntziatua").val() || "").trim();
 
-    if ($("#statement-type-select").val() === "audio") {
-        enuntziatua = P5_stageRecorder(
-            $("#statement-audio .audio-recorder")
-        );
-
-        if (!enuntziatua) {
-            alert(t("stat_audio"));
-            return false;
-        }
-    } else {
-        enuntziatua = ($("#enuntziatua").val() || "").trim();
-
-        if (!enuntziatua) {
-            alert(t("stat_write"));
-            return false;
-        }
+    if (!enuntziatua) {
+        alert(t("stat_write"));
+        return false;
     }
 
     // Galdera
@@ -2613,9 +2577,8 @@ async function saveGalderaP5() {
 
         if (gImg) {
             galdera = {
-                edukia: "",
-                formatua: "irudia",
-                irudia: gImg
+                edukia: gImg,
+                formatua: "irudia"
             };
         }
     } else {
@@ -3440,20 +3403,9 @@ async function P5_resolveDraftMedia(value, activityId, questionId, lang, uploade
 }
 
 
-// Comprueba que el enunciado contiene texto o un audio local/URL.
+// Comprueba que el enunciado contiene texto.
 function P5_hasStatement(value) {
-    if (typeof value === "string") {
-        return value.trim().length > 0;
-    }
-
-    return !!(
-        value &&
-        typeof value === "object" &&
-        (
-            value.__localMedia ||
-            value.type === "audio"
-        )
-    );
+    return typeof value === "string" && value.trim().length > 0;
 }
 
 
