@@ -29,6 +29,7 @@
     "typeText": "Texto",
     "typeAudio": "Audio",
     "typeImage": "Imagen",
+    "typeTextImage": "Texto e imagen",
     "Profile": "Perfil",
     "editP": "Editar perfil",
     "PImage": "Avatar",

@@ -148,9 +148,11 @@ function updateExerciseForm(type) {
     // Multiple choice
     $("#answer-type-container").toggle(type === "multiple-choice");
     $("#answers-block").toggle(type === "multiple-choice");
-    $("#answers-block .answer-text").toggle(answer === "text");
+    $("#answers-block .answer-text").toggle(
+        answer === "text" || answer === "text-image"
+    );
     $("#answers-block .answer-audio").toggle(answer === "audio");
-    $("#answers-block .answer-image").toggle(answer === "image");
+    $("#answers-block .answer-image").toggle(answer === "text-image");
 
     // Beste motak
     // Beste motak
@@ -181,13 +183,13 @@ $(document).on(
                 $("#answer-type-select").val();
 
             $("#answers-block .answer-text")
-                .toggle(answer === "text");
+                .toggle(answer === "text" || answer === "text-image");
 
             $("#answers-block .answer-audio")
                 .toggle(answer === "audio");
 
             $("#answers-block .answer-image")
-                .toggle(answer === "image");
+                .toggle(answer === "text-image");
 
         }
 
@@ -341,6 +343,8 @@ $(document).on("vclick", "#btn-remove-answer", function () {
     // garbitu erantzun hori
     $last.find("input[type=text]").val("");
     $last.find("input[type=file]").val("");
+    $last.find("input[type=file]").removeData("existingUrl");
+    $last.find(".answer-image-preview").attr("src", "").hide();
     $rec.removeData("audioPath");
     $rec.find(".rec-file-name").text("");
     $rec.find(".rec-player").hide();
@@ -2426,7 +2430,11 @@ function P5_fillMp(answers) {
 	// erantzun-mota lehenengo erantzunaren arabera
 	const first = answers[0] || {};
 	$("#answer-type-select")
-		.val(first.formatua === "audioa" ? "audio" : (first.irudia ? "image" : "text"))
+		.val(
+		    first.formatua === "audioa"
+		        ? "audio"
+		        : (first.irudia ? "text-image" : "text")
+		)
 		.trigger("change");
 
     updateExerciseForm("multiple-choice");
@@ -2783,7 +2791,7 @@ async function saveGalderaP5() {
             // Crear y guardar las preguntas adicionales
             for (const pair of extraQuestions) {
                 const newQuestionId =
-                    await insertNewQuestionDB_P(P5.activityId);
+                    await insertNewQuestionDB_P(P5.activityId, lang);
 
                 const extraVersion = {
                     mota: mota,
@@ -2919,7 +2927,7 @@ async function P5_collectMp() {
         } else if (img) {
             a = {
                 edukia: text,
-                formatua: "irudia",
+                formatua: "testua",
                 irudia: img
             };
         } else if (text) {
@@ -3174,6 +3182,20 @@ $(document).on("change", "#galdera-irudia", function () {
     }
 });
 
+$(document).on(
+    "change",
+    "#answers-block .answer-image input[type=file]",
+    function () {
+        const f = this.files && this.files[0];
+        if (f) {
+            $(this)
+                .siblings(".answer-image-preview")
+                .attr("src", URL.createObjectURL(f))
+                .show();
+        }
+    }
+);
+
 $(document).on("vclick", ".btn-next", async function (e) {
 
     const page = $.mobile.activePage.attr("id");
@@ -3245,7 +3267,10 @@ $(document).on("vclick", ".btn-next", async function (e) {
             } else {
                 // Actividad publicada: crear pregunta en Firebase
                 newQuestionId =
-                    await insertNewQuestionDB_P(activityId);
+                    await insertNewQuestionDB_P(
+                        activityId,
+                        userSettings.hizkuntza || "eu"
+                    );
     
                 P5.activityId = activityId;
                 P5.questionId = newQuestionId;
