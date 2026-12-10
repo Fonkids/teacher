@@ -204,7 +204,7 @@ async function saveGalderaVersionDB_P(
 }
 
 
-async function insertNewQuestionDB_P(activityId, language) {
+async function insertNewQuestionDB_P(activityId) {
     const activitySnap = await dbRef
         .child("ariketak/" + activityId)
         .get();
@@ -251,7 +251,8 @@ async function insertNewQuestionDB_P(activityId, language) {
     };
 
     const fullQuestion = {
-        [language]: { ...emptyVersion }
+        es: { ...emptyVersion },
+        eu: { ...emptyVersion }
     };
 
     await dbRef
