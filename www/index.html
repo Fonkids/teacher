@@ -200,101 +200,50 @@
 
         <div id="exercise-options" style="display:none; text-align: left;">
 
-            <div class="ui-field-contain">
-                <label for="statement-type-select" data-i18n="statement">Enuntziatua:</label>
-                <select name="statement-type" id="statement-type-select">
-                    <option value="text" data-i18n="typeText">Testua</option>
-                    <option value="audio" data-i18n="typeAudio">Audioa</option>
-                </select>
-            </div>
-
             <!-- Enuntziatua: testua -->
             <div id="statement-text" class="ui-field-contain">
                 <label for="enuntziatua" data-i18n="statementText">Enuntziatuaren testua:</label>
                 <textarea name="enuntziatua" id="enuntziatua"></textarea>
             </div>
 
-            <!-- Enuntziatua: audioa -->
-            <div id="statement-audio" style="display:none;">
-                <label data-i18n="statementAudio">Enuntziatuaren audioa:</label>
-                <div class="audio-recorder ">
-                    <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
-                    <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
-                    <p class="rec-file-name"></p>
-                    <audio class="rec-player" controls style="display:none; width:100%;">
-                        <source class="rec-source" src="">
-                    </audio>
-                </div>
-            </div>
+            <div id="galdera-block">
 
-            <div id="galdera-section" style="display:none;">
                 <hr>
 
                 <h3 data-i18n="Question">Galdera</h3>
 
-                <div id="galdera-block">
+                <div class="ui-field-contain">
+                    <label for="galdera-type-select" data-i18n="QuestionType">Galdera mota:</label>
+                    <select id="galdera-type-select">
+                        <option value="audio" data-i18n="typeAudio">Audioa</option>
+                        <option value="image" data-i18n="typeImage">Irudia</option>
+                    </select>
+                </div>
 
-                    <div class="ui-field-contain">
-                        <label for="galdera-type-select" data-i18n="QuestionType">Galdera mota:</label>
-                        <select id="galdera-type-select">
-                            <option value="text" data-i18n="typeText">Testua</option>
-                            <option value="audio" data-i18n="typeAudio">Audioa</option>
-                            <option value="image" data-i18n="typeImage">Irudia</option>
-                        </select>
-                    </div>
-                
-                    <div id="galdera-text-wrap">
-                        <label for="galdera-text" data-i18n="QuestionText">Galderaren testua:</label>
-                        <input type="text" id="galdera-text">
-                    </div>
-                
-                    <div id="galdera-audio-wrap" style="display:none;">
-                        <label data-i18n="QuestionAudio">Galderaren audioa:</label>
-                    </div>
-                    <div
-                        id="galdera-audio-recorder"
-                        class="audio-recorder">
+                <div id="galdera-audio-wrap" style="display:none;">
+                    <label data-i18n="QuestionAudio">Galderaren audioa:</label>
 
-                        <button
-                            type="button"
-                            class="btn-rec-start"
-                            data-i18n="recStart">
+                    <div id="galdera-audio-recorder" class="audio-recorder">
 
-                            Grabazioa hasi
-
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn-rec-stop"
-                            data-i18n="recStop"
-                            disabled>
-
-                            Grabazioa gelditu
-
-                        </button>
+                        <button type="button" class="btn-rec-start" data-i18n="recStart">Grabazioa hasi</button>
+                        <button type="button" class="btn-rec-stop" data-i18n="recStop" disabled>Grabazioa gelditu</button>
 
                         <p class="rec-file-name"></p>
 
-                        <audio
-                            class="rec-player"
-                            controls
-                            style="display:none">
-
+                        <audio class="rec-player" controls style="display:none">
                             <source class="rec-source" src="">
-
                         </audio>
 
                     </div>
-
-                    <div id="galdera-image-wrap" style="display:none;">
-                        <label for="galdera-irudia" data-i18n="QuestionImage">Galderaren irudia:</label>
-                        <input type="file" id="galdera-irudia" accept="image/*">
-                        <img id="galdera-irudia-preview" alt=""
-                            style="display:none; max-width:100%; margin-top:10px;">
-                    </div>
-                
                 </div>
+
+                <div id="galdera-image-wrap" style="display:none;">
+                    <label for="galdera-irudia" data-i18n="QuestionImage">Galderaren irudia:</label>
+                    <input type="file" id="galdera-irudia" accept="image/*">
+                    <img id="galdera-irudia-preview" alt=""
+                        style="display:none; max-width:100%; margin-top:10px;">
+                </div>
+
             </div>
         
             <div class="ui-field-contain" id="answer-type-container">
