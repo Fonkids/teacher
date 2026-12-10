@@ -200,9 +200,31 @@
 
         <div id="exercise-options" style="display:none; text-align: left;">
 
+            <div class="ui-field-contain">
+                <label for="statement-type-select" data-i18n="statement">Enuntziatua:</label>
+                <select name="statement-type" id="statement-type-select">
+                    <option value="text" data-i18n="typeText">Testua</option>
+                    <option value="audio" data-i18n="typeAudio">Audioa</option>
+                </select>
+            </div>
+
+            <!-- Enuntziatua: testua -->
             <div id="statement-text" class="ui-field-contain">
                 <label for="enuntziatua" data-i18n="statementText">Enuntziatuaren testua:</label>
                 <textarea name="enuntziatua" id="enuntziatua"></textarea>
+            </div>
+
+            <!-- Enuntziatua: audioa -->
+            <div id="statement-audio" style="display:none;">
+                <label data-i18n="statementAudio">Enuntziatuaren audioa:</label>
+                <div class="audio-recorder ">
+                    <button type="button" class="btn-rec-start" data-mini="true" data-i18n="recStart">Grabazioa hasi</button>
+                    <button type="button" class="btn-rec-stop" data-mini="true" disabled data-i18n="recStop">Grabazioa gelditu</button>
+                    <p class="rec-file-name"></p>
+                    <audio class="rec-player" controls style="display:none; width:100%;">
+                        <source class="rec-source" src="">
+                    </audio>
+                </div>
             </div>
 
             <div id="galdera-section" style="display:none;">
