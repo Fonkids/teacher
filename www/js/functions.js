@@ -126,11 +126,11 @@ function stopAudioRecord($rec) {
     );
 }
 
-$(document).on("click", ".btn-rec-start", function () {
+$(document).on("vclick", ".btn-rec-start", function () {
     if ($(this).prop("disabled")) return;
     startAudioRecord($(this).closest(".audio-recorder"));
 });
-$(document).on("click", ".btn-rec-stop", function () {
+$(document).on("vclick", ".btn-rec-stop", function () {
     if ($(this).prop("disabled")) return;
     stopAudioRecord($(this).closest(".audio-recorder"));
 });
@@ -315,7 +315,7 @@ function updateAnswerButtons() {
     setEnabled($("#btn-remove-answer"), n > MIN_ANSWERS);
 }
 
-$(document).on("click", "#btn-add-answer", function () {
+$(document).on("vclick", "#btn-add-answer", function () {
     var $next = $("#answers-block .answer-row").not(".is-active").first();
     if ($next.length > 0) {
         $next.addClass("is-active").show();
@@ -323,7 +323,7 @@ $(document).on("click", "#btn-add-answer", function () {
     updateAnswerButtons(); // beti eguneratu, bukaeran ere
 });
 
-$(document).on("click", "#btn-remove-answer", function () {
+$(document).on("vclick", "#btn-remove-answer", function () {
     var $rows = $("#answers-block .answer-row.is-active");
     if ($rows.length <= MIN_ANSWERS) {
         updateAnswerButtons();
@@ -742,7 +742,7 @@ async function refreshProfilePages() {
 
 //ERABILTZAILE IZENA ALDATZEN
 $(document).on(
-    "click",
+    "vclick",
     "#save-profile-changes",
     function() {
 
@@ -946,8 +946,7 @@ $(document).on(
 
 async function refreshTaldeak() {
 
-    const taldeak =
-        await getTaldeakDB_P();
+    const taldeak = await getTaldeakDB_P();
 
     const block =
         $("#Student-group-list");
@@ -1028,13 +1027,12 @@ async function refreshTaldeak() {
             '</a>'
         
         );
-
-        btn.addClass("ariketa-card ariketa-" + (a.mota || "mp"));
         
-        btn.on("click", function() {
+        btn.on("vclick", function() {
         
-            userSettings.selectedGroup =
-                taldea.id;
+            console.log("Clicked group:", taldea);
+            console.log("taldea.id:", taldea.id);
+            userSettings.selectedGroup = taldea.id;
         
             saveSession();
         
@@ -1132,7 +1130,7 @@ async function refreshGalderak() {
                 .attr("data-transition", "slidefade")
                 .text(q.id + " - " + statement);
 
-            $link.on("click", function() {
+            $link.on("vclick", function() {
                 userSettings.selectedQuestion = q.id;
 
                 if (
@@ -1206,7 +1204,7 @@ async function refreshAriketak() {
                 count + " " + t(count === 1 ? "activity_question_one" : "activity_question_many")
             );
 
-            btn.on("click", function() {
+            btn.on("vclick", function() {
                 userSettings.selectedActivity = a.id;
                 userSettings.selectedQuestion = null;
                 saveSession();
@@ -1380,18 +1378,34 @@ async function refreshIkasleak() {
         );
 
         btn.on(
-            "click",
+            "vclick",
             async function() {
         
                 if (userSettings.addMode) {
         
+                    console.log("Adding student");
+                    console.log(userSettings.selectedGroup);
+                    console.log(student.id);
+                    
+                    console.log(
+                        "selectedGroup:",
+                        userSettings.selectedGroup
+                    );
+                    
+                    console.log(
+                        "student:",
+                        student.id
+                    );
+
                     await addStudentToGroupDB_P(
                         userSettings.selectedGroup,
                         student.id
                     );
+                    
+                    console.log("Student added");
+                    await refreshIkasleak();
                     cancelAddMode();
                     saveSession();
-                    await refreshIkasleak();
                     return;
                 }
         
@@ -1458,36 +1472,13 @@ async function refreshStudentProfile() {
 }
 
 //Ikasle bat taldetik kanporatzeko
-$(document).on(
-    "click",
-    ".kick-student",
-    async function(e) {
+async function addStudentToGroupDB_P(groupId, studentId) {
 
-        e.preventDefault();
-        e.stopPropagation();
-        const studentFBId = $(this).data("student-fbuid");
-        const studentName = $(this).data("student-name");
-        if (
-            !confirm(
-                studentName +
-                " taldetik kendu?"
-            )
-        ) {
-            return;
-        }
-        try {
-            await removeStudentFromGroupDB_P(
-                userSettings.selectedGroup,
-                studentFBId
-            );
-            await refreshIkasleak();
-        }
-        catch(error) {
-            console.error(error);
-            alert(t("error_st") );
-        }
-    }
-);
+    await dbRef
+        .child("taldeak/" + groupId + "/kideak/" + studentId)
+        .set(true);
+
+}
 
 //Ikasle zerrendan bilatzeko
 
@@ -1544,6 +1535,36 @@ $(document).on(
     }
 );
 
+$(document).on(
+    "vclick",
+    ".kick-student",
+    async function(e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const studentId = $(this).data("student-id");
+        const studentName = $(this).data("student-name");
+
+        if (!confirm(studentName + " taldetik kendu?")) {
+            return;
+        }
+        try {
+            await removeStudentFromGroupDB_P(
+                userSettings.selectedGroup,
+                studentId
+            );
+            await refreshIkasleak();
+
+        }
+        catch(error) {
+            console.error(error);
+            alert(t("error_st"));
+        }
+
+    }
+);
+
 async function getKanpokoIkasleakDB_P(groupId) {
     const queryResult =
         await dbRef
@@ -1586,7 +1607,16 @@ $(document).on(
 $(document).on(
     "pageshow",
     "#page-t-6",
-    refreshIkasleak
+    async function()
+    {
+        const taldeak = await getTaldeakDB_P();
+
+        const taldea = taldeak.find( t => t.id === userSettings.selectedGroup );
+        if (taldea) {
+            $("#group-title").val(taldea.izena);
+        }
+        refreshIkasleak();
+    }
 );
 
 $(document).on(
@@ -3637,7 +3667,7 @@ async function P5_publishExercise() {
     }
 }
 
-$(document).on("click", "#btn-publish-exercise", function (event) {
+$(document).on("vclick", "#btn-publish-exercise", function (event) {
     event.preventDefault();
     P5_publishExercise();
 });

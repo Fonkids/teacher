@@ -440,34 +440,18 @@ async function updateUserDB_P(pk, changes) {
 
 }
 
-async function addStudentToGroupDB_P(
-    groupId,
-    studentId
-) {
+async function addStudentToGroupDB_P(groupId, studentId) {
 
     await dbRef
-        .child(
-            "taldeak/" +
-            groupId +
-            "/kideak/" +
-            studentId
-        )
+        .child("taldeak/" + groupId + "/kideak/" + studentId)
         .set(true);
 
 }
 
-async function removeStudentFromGroupDB_P(
-    groupId,
-    studentId
-) {
+async function removeStudentFromGroupDB_P(groupId, studentId) {
 
     await dbRef
-        .child(
-            "taldeak/" +
-            groupId +
-            "/kideak/" +
-            studentId
-        )
+        .child("taldeak/" + groupId + "/kideak/" + studentId)
         .remove();
 
 }
