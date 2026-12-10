@@ -930,24 +930,6 @@ $(document).on(
     }
 );
 
-//Firebasetik datuak lortzeko funtzio laguntzaileak
-
-async function refreshTaldeak() {
-
-    const taldeak =
-        await getTaldeakDB_P();
-
-    const myTaldeak =
-        taldeak.filter(
-            t =>
-            t.irakasleaId ===
-            userSettings.fb-uid
-        );
-
-    console.log(myTaldeak);
-
-}
-
 // esta función si tenemos 4327894 grupos va a echar el freno madaleno porque estamos polleando los irakasleIDs uno a uno contra users en busca del username del irakasle
 // baina oraingoz dana de #telekotzil
 
@@ -1630,7 +1612,7 @@ $(document).on(
 
             const taldea =
                 await insertNewGroupDB_P(
-                    userSettings.fb-uid
+                    userSettings.fbuid
                 );
 
             userSettings.selectedGroup = taldea.id;
