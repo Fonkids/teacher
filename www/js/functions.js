@@ -794,11 +794,21 @@ $(document).on(
 
             let userData = await getUserInfoDB_P(firebaseUid);
             
-            if (!userData) {
+            if(userData.app_role == "student"){
+                alert("Ikasleentzako aplikazioa ez da hau! :(");
+
+                $.mobile.changePage(
+                    "#page-t-0"
+                );
+
+                return(false);
+            }
+
+            if (userData.app_role !== "teacher" && userData.app_role !== "student") {
             
                 userData = {
-                    username: email.split("@")[0],
-                    email: email,
+                    username: userSettings.email.split("@")[0],
+                    email: userSettings.email,
                     app_role: "teacher",
                     hizkuntza: "eu",
                     pfp: "pfp.jpeg",
