@@ -117,8 +117,8 @@ body.ui-overlay-a,
 	background: var(--sun) !important;
 	border: 0 !important;
 	border-top: 5px solid var(--sun-dark) !important;
-	border-radius: 5% 5% 0 0;
-	padding: 2px 2px !important;
+	border-radius: 26px 26px 0 0;
+	padding: 8px 8px !important;
 }
 
 .ui-footer h4 {
@@ -153,7 +153,7 @@ body.ui-overlay-a,
 	-webkit-tap-highlight-color: transparent;
 }
 
-.ui-page-theme-a .ui-btn.ui-corner-all:not([for]) { border-radius: 5%; }
+.ui-page-theme-a .ui-btn.ui-corner-all:not([for]) { border-radius: 999px; }
 
 .ui-page-theme-a .ui-btn.ui-mini:not([for]) { font-size: 15px; }
 
@@ -255,7 +255,11 @@ body.ui-overlay-a,
 
 /* enhanced by jQuery Mobile */
 .ui-page-theme-a .ui-input-text {
+	background: var(--white);
+	border: 3px solid var(--sky);
+	border-radius: 999px;
 	box-shadow: none;
+	margin: 0.6em auto;
 	max-width: 420px;
 }
 
@@ -267,7 +271,14 @@ body.ui-overlay-a,
 .ui-page-theme-a .ui-input-text input {
 	color: var(--ink);
 	font-size: 1.05em;
+	padding: 0.8em 1.2em;
 	min-height: 0;
+}
+
+/* el textarea (enunciado) no debe ser una pildora */
+.ui-page-theme-a textarea.ui-input-text {
+	border-radius: 22px;
+	padding: 0.8em 1.2em;
 }
 
 /* not enhanced (inputs injected later by loadSignUp) */
@@ -523,4 +534,112 @@ img.responsive {
     justify-content: center;
     font-size: 20px;
     text-transform: uppercase;   /* oculta la diferencia entre letras de palabra y relleno */
+}
+
+
+/* ---------- Reproductor de audio ---------- */
+
+audio {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 420px;
+	height: 54px;
+	margin: 0.8em auto;
+	background: var(--sun);
+	border: 4px solid var(--sun-dark);
+	border-radius: 999px;
+	box-shadow: 0 6px 0 var(--sun-dark);
+	outline: none;
+}
+
+audio::-webkit-media-controls-enclosure {
+	border-radius: 999px;
+	background: var(--sun);
+}
+
+audio::-webkit-media-controls-panel {
+	background: var(--sun);
+	padding: 0 10px;
+}
+
+audio::-webkit-media-controls-play-button,
+audio::-webkit-media-controls-mute-button {
+	background-color: var(--grape);
+	border-radius: 50%;
+}
+
+audio::-webkit-media-controls-current-time-display,
+audio::-webkit-media-controls-time-remaining-display {
+	color: var(--ink);
+	font-weight: 700;
+	text-shadow: none;
+}
+
+
+/* ---------- Tarjetas de lista (ariketak, taldeak, ikasleak, galderak) ---------- */
+
+/* En vez de pildora (que corta el texto de varias lineas): rectangulo redondeado */
+/* (solo tarjetas SIN icono: los botones con flecha, como los de P2, conservan su tamano original) */
+.ui-page-theme-a .ui-btn.ui-btn-block.ui-corner-all:not([for]):not(.ui-btn-icon-right):not(.ui-btn-icon-left) {
+	border-radius: 22px;
+	text-align: left;
+	padding: 4px 8px !important;
+}
+
+.ui-page-theme-a .ui-btn.ariketa-card td {
+	text-align: left;
+	padding-left: 12px !important;
+	padding-right: 12px !important;
+}
+
+/* Color de la ariketa segun su tipo (clase "ariketa-" + mota, la pone refreshAriketak) */
+.ui-page-theme-a .ui-btn.ariketa-mp { --btn: var(--sky);   --btn-dark: var(--sky-dark);   --btn-ink: var(--ink); }    /* Multiple choice */
+.ui-page-theme-a .ui-btn.ariketa-lz { --btn: var(--grass); --btn-dark: var(--grass-dark); --btn-ink: var(--ink); }    /* Letra zopa      */
+.ui-page-theme-a .ui-btn.ariketa-lt { --btn: var(--grape); --btn-dark: var(--grape-dark); --btn-ink: var(--white); }  /* Lotu            */
+.ui-page-theme-a .ui-btn.ariketa-ah { --btn: var(--coral); --btn-dark: var(--coral-dark); --btn-ink: var(--white); }  /* Klasifikazioa   */
+
+
+/* ---------- Botones de la cabecera (ya no amarillos) ---------- */
+
+/* Info */
+.ui-page-theme-a .app-header .app-header__left .app-header__btn {
+	--btn: var(--grape);
+	--btn-dark: var(--grape-dark);
+	--btn-ink: var(--white);
+	box-shadow: 0 3px 0 var(--grape-dark) !important;
+}
+
+/* Ezarpenak */
+.ui-page-theme-a .app-header .app-header__right .app-header__btn {
+	--btn: var(--grass);
+	--btn-dark: var(--grass-dark);
+	--btn-ink: var(--ink);
+	box-shadow: 0 3px 0 var(--grass-dark) !important;
+}
+
+
+/* ---------- Botones "Atzera" / "Irten" del footer ---------- */
+
+.ui-page-theme-a .ui-footer .btn-back,
+.ui-page-theme-a .ui-footer .btn-exit,
+.ui-page-theme-a .ui-footer a[data-rel="back"] {
+	--btn: var(--grass);
+	--btn-dark: var(--grass-dark);
+	--btn-ink: var(--ink);
+}
+
+
+/* ---------- Botones de P2 (Galdera-Sortak / Ikasleak) ---------- */
+
+.ui-page-theme-a .ui-btn#lesson-2 {
+	--btn: #ff9f43;
+	--btn-dark: #d9741a;
+	--btn-ink: var(--ink);
+}
+
+.ui-page-theme-a .ui-btn#student-2 {
+	--btn: #ff7eb6;
+	--btn-dark: #d34e8a;
+	--btn-ink: var(--ink);
 }

@@ -1036,6 +1036,8 @@ async function refreshTaldeak() {
             '</a>'
         
         );
+
+        btn.addClass("ariketa-card ariketa-" + (a.mota || "mp"));
         
         btn.on("click", function() {
         
