@@ -3036,38 +3036,227 @@ $(document).on("vclick", ".btn-next", async function (e) {
 });
 
 // Galdera osoa ezabatu (hizkuntza guztiak)
+// ---------- EZABATZEA: galdera / ariketa osoa (Firebase + Supabase) ----------
 
-$(document).on("vclick", "#remove-question", function (e) {
+// Mezuak: gakoa hizkuntza-fitxategian ez badago, testu lehenetsia erabiltzen da
+function P5_msg(key, fallback) {
+    const m = t(key);
+    return (!m || m === key) ? fallback : m;
+}
+
+// Supabase "multimedia" bucket-eko URL batetik fitxategiaren bidea ateratzen du (adib. A1/g01_eu_123.aac)
+function P5_storagePathFromUrl(url) {
+    if (typeof url !== "string") return null;
+
+    const m = url.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/multimedia\/([^?#]+)/);
+    if (!m) return null;
+
+    try {
+        return decodeURIComponent(m[1]);
+    } catch (e) {
+        return m[1];
+    }
+}
+
+// Objektu baten barruko multimedia fitxategi guztien bideak biltzen ditu
+function P5_collectMediaPaths(value, out) {
+    out = out || new Set();
+
+    if (typeof value === "string") {
+        const path = P5_storagePathFromUrl(value);
+        if (path) out.add(path);
+    } else if (Array.isArray(value)) {
+        value.forEach(function (v) { P5_collectMediaPaths(v, out); });
+    } else if (value && typeof value === "object") {
+        Object.keys(value).forEach(function (k) { P5_collectMediaPaths(value[k], out); });
+    }
+
+    return out;
+}
+
+// Fitxategiak Supabase-tik ezabatu. Huts egindakoen bideak itzultzen ditu.
+async function P5_deleteStorageFiles(paths) {
+    const failed = [];
+
+    for (const path of paths) {
+        try {
+            await deleteFile("multimedia", path);
+        } catch (error) {
+            console.error("No se pudo eliminar el archivo:", path, error);
+            failed.push(path);
+        }
+    }
+
+    return failed;
+}
+
+// Galdera bat ezabatu (hizkuntza guztiak). Huts egin duten fitxategien zerrenda itzultzen du.
+async function P5_deleteQuestion(activityId, questionId) {
+
+    // Zirriborroa: ez dago ezer igota
+    if (activityId.startsWith("LOCAL_")) {
+        if (P5_DRAFT && P5_DRAFT.activityId === activityId) {
+            delete P5_DRAFT.galderak[questionId];
+
+            if (P5_DRAFT.currentQuestionId === questionId) {
+                P5_DRAFT.currentQuestionId = null;
+            }
+        }
+        return [];
+    }
+
+    // Argitaratutako ariketa: Firebase + Supabase
+    const versions = await getGalderaDB_P(activityId, questionId);
+    const activity = await getAriketaDB_P(activityId);
+
+    // Ariketako beste galderek erabiltzen dituzten fitxategiak ez dira ezabatzen
+    const usedByOthers = new Set();
+    const questions = (activity && activity.galderak) || {};
+
+    Object.keys(questions).forEach(function (id) {
+        if (id !== questionId) P5_collectMediaPaths(questions[id], usedByOthers);
+    });
+
+    const paths = Array.from(P5_collectMediaPaths(versions))
+        .filter(function (p) { return !usedByOthers.has(p); });
+
+    await deleteGalderaDB_P(activityId, questionId);   // lehenengo datu-basea
+
+    return await P5_deleteStorageFiles(paths);
+}
+
+// Ariketa osoa ezabatu. Huts egin duten fitxategien zerrenda itzultzen du.
+async function P5_deleteExercise(activityId) {
+
+    // Zirriborroa
+    if (activityId.startsWith("LOCAL_")) {
+        P5_DRAFT = {
+            activityId: null,
+            izena: "",
+            mota: "mp",
+            galderak: {},
+            currentQuestionId: null,
+            createdAt: null
+        };
+        return [];
+    }
+
+    // Argitaratutako ariketa: Firebase + Supabase
+    const activity = await getAriketaDB_P(activityId);
+    const paths = Array.from(P5_collectMediaPaths(activity || {}));
+
+    await deleteAriketaDB_P(activityId);               // lehenengo datu-basea
+
+    return await P5_deleteStorageFiles(paths);
+}
+
+var P5_deleting = false;
+
+$(document).on("vclick", "#remove-question", async function (e) {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!P5.questionId) return;
+    const activityId = P5.activityId || userSettings.selectedActivity;
+    const questionId = P5.questionId;
+
+    if (!activityId || !questionId || P5_deleting) return;
 
     if (!confirm(
-        t("confirm_delete_question").replace(
-            "{questionId}",
-            P5.questionId
-        )
+        t("confirm_delete_question").replace("{questionId}", questionId)
     )) {
         return;
     }
 
-    delete P5_DRAFT.galderak[P5.questionId];
+    P5_deleting = true;
+    $.mobile.loading("show");
 
+    try {
+        const failed = await P5_deleteQuestion(activityId, questionId);
 
-    P5_DRAFT.currentQuestionId = null;
-    P5.questionId = null;
-    P5.versions = {};
+        P5_NEW = null;
+        P5.questionId = null;
+        P5.versions = {};
+        userSettings.selectedQuestion = null;
+        saveSession();
 
+        if (failed.length) {
+            alert(P5_msg("alert_delete_files_failed",
+                         "Ezabatu da, baina fitxategi batzuk ez dira ezabatu / Eliminado, pero algunos archivos no se pudieron borrar"));
+        }
 
-    userSettings.selectedQuestion = null;
-    saveSession();
+        $.mobile.changePage("#page-t-3", { transition: "slidefade" });
 
-    console.log("Pregunta eliminada del borrador.");
+    } catch (error) {
+        console.error("Error al eliminar la galdera:", error);
 
-    $.mobile.changePage("#page-t-3", {
-        transition: "slidefade"
-    });
+        alert(
+            P5_msg(t("alert_delete_error")) +
+            "\n" +
+            (error && error.message ? error.message : "")
+        );
+
+    } finally {
+        $.mobile.loading("hide");
+        P5_deleting = false;
+    }
+});
+
+$(document).on("vclick", "#btn-delete-exercise", async function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const activityId = userSettings.selectedActivity;
+
+    if (!activityId || P5_deleting) return;
+
+    const name = ($("#activity-title").val() || activityId).trim();
+
+    if (!confirm(
+        P5_msg("confirm_delete_exercise",
+               "\"{name}\" ariketa ezabatu? / ¿Eliminar el ejercicio \"{name}\"?")
+            .replace("{name}", name)
+    )) {
+        return;
+    }
+
+    P5_deleting = true;
+    $.mobile.loading("show");
+
+    try {
+        const failed = await P5_deleteExercise(activityId);
+
+        P5.activityId = null;
+        P5.questionId = null;
+        P5.versions = {};
+        P5_NEW = null;
+
+        userSettings.selectedActivity = null;
+        userSettings.selectedQuestion = null;
+        saveSession();
+
+        alert(
+            failed.length
+                ? P5_msg("alert_delete_files_failed",
+                         "Ezabatu da, baina fitxategi batzuk ez dira ezabatu / Eliminado, pero algunos archivos no se pudieron borrar")
+                : P5_msg("alert_exercise_deleted",
+                         "Ariketa ezabatu da / Ejercicio eliminado")
+        );
+
+        $.mobile.changePage("#page-t-2", { transition: "slidefade" });
+
+    } catch (error) {
+        console.error("Error al eliminar el ejercicio:", error);
+
+        alert(
+            P5_msg("alert_delete_error", "Errorea ezabatzean / Error al eliminar") +
+            "\n" +
+            (error && error.message ? error.message : "")
+        );
+        
+    } finally {
+        $.mobile.loading("hide");
+        P5_deleting = false;
+    }
 });
 
 

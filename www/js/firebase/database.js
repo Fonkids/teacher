@@ -222,10 +222,12 @@ async function insertNewQuestionDB_P(activityId) {
     const questions = activity.galderak || {};
 
     const nums = Object.keys(questions)
-        .filter(id => /^g\d+$/i.test(id))
-        .map(id => parseInt(id.substring(1), 10))
+        .map(id => {
+            const m = id.match(/^g(\d+)/i);
+            return m ? parseInt(m[1], 10) : NaN;
+        })
         .filter(n => !isNaN(n));
-
+        
     const nextNumber = nums.length
         ? Math.max(...nums) + 1
         : 1;
@@ -546,4 +548,10 @@ async function insertNewActivityDB_P(izena, mota) {
 
 async function deleteAriketaDB_P(activityId) {
     await dbRef.child("ariketak/" + activityId).remove();
+}
+
+async function deleteGalderaDB_P(activityId, questionId) {
+    await dbRef
+        .child("ariketak/" + activityId + "/galderak/" + questionId)
+        .remove();
 }

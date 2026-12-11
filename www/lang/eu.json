@@ -19,6 +19,7 @@
     "allowedGroups": "Baimendutako ikasle taldeak:",
     "deleteGroup": "Taldea ezabatu",
     "deleteQuestion": "Galdera ezabatu",
+    "deleteExercise": "Ariketa ezabatu",
     "exerciseType": "Ariketa mota:",
     "chooseType": "Aukeratu mota",
     "multipleChoice": "Multiple choice",
@@ -137,6 +138,9 @@
     "alert_saved_locally": "Lokalean gordeta: {questionId} (hizkuntza: {lang})",
     "alert_error_saving": "Gordetzean errorea:",
     "confirm_delete_question": "Galdera hau ezabatu nahi duzu? ({questionId})",
+    "confirm_delete_exercise": "{name} ariketa osoa ezabatuko da (galdera guztiak eta multimedia fitxategiak). Ezin da desegin. Jarraitu?",
+    "alert_exercise_deleted": "Ariketa ezabatuta",
+    "alert_delete_error": "ERROR: Ariketa ezin izan da ezabatu",
     "alert_create_activity_error": "Ezin izan da ariketa sortu:",
     "alert_create_question_error": "Ezin izan da galdera sortu:",
     "error_image_file_missing": "Ezin da irudi-fitxategia aurkitu.",
@@ -184,5 +188,6 @@
     "error_quest":"Ezin izan dira galderak kargatu",
     "error_exe":"Ezin izan dira ariketak kargatu",
     "alert_soup_word_too_long": "\"{word}\" hitzak gehienez {max} letra izan ditzake.",
-    "alert_min_answers": "Multiple choice-ean gutxienez {min} erantzun bete behar dituzu."
+    "alert_min_answers": "Multiple choice-ean gutxienez {min} erantzun bete behar dituzu.",
+    "alert_delete_files_failed": "Ezabatuta, baina fitxategi batzuk ezin izan dira Supabase-tik ezabatu."
   }

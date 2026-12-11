@@ -19,6 +19,7 @@
     "allowedGroups": "Grupos de alumnos permitidos:",
     "deleteGroup": "Eliminar grupo",
     "deleteQuestion": "Eliminar pregunta",
+    "deleteExercise": "Eliminar ejercicio",
     "exerciseType": "Tipo de ejercicio:",
     "chooseType": "Elige el tipo",
     "multipleChoice": "Multiple choice",
@@ -136,6 +137,9 @@
     "alert_saved_locally": "Guardada localmente: {questionId} (idioma: {lang})",
     "alert_error_saving": "Error al guardar:",
     "confirm_delete_question": "¿Eliminar esta pregunta? ({questionId})",
+    "confirm_delete_exercise": "Se eliminará el ejercicio {name} completo (todas las preguntas y los archivos multimedia). No se puede deshacer. ¿Continuar?",
+    "alert_exercise_deleted": "Ejercicio eliminado",
+    "alert_delete_error": "ERROR: El ejercicio no se ha podido borrar",
     "alert_create_activity_error": "No se ha podido crear el ejercicio:",
     "alert_create_question_error": "No se ha podido crear la pregunta:",
     "error_image_file_missing": "No se encuentra el archivo de imagen.",
@@ -183,5 +187,6 @@
     "error_quest":"No se pudieron cargar las preguntas.",
     "error_exe":"No se pudieron cargar los ejercicios.",
     "alert_soup_word_too_long": "La palabra \"{word}\" puede tener como máximo {max} letras.",
-    "alert_min_answers": "En opción múltiple debes rellenar al menos {min} respuestas."
+    "alert_min_answers": "En opción múltiple debes rellenar al menos {min} respuestas.",
+    "alert_delete_files_failed": "Eliminado, pero algunos archivos no se han podido borrar de Supabase."
   }
