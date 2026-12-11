@@ -691,9 +691,11 @@ async function refreshProfilePages() {
         userSettings.lastLogin || "-"
     );
 
-    $("#new-username").val(
-        userSettings.alias
-    );
+    // Actualizar los campos del perfil
+    $("#new-username").val(userSettings.alias || "");
+
+    // Mostrar el idioma guardado
+    $("#lang-select").val(userSettings.hizkuntza || "eu");
 
     // ---------- AVATAR ----------
     try {
@@ -733,15 +735,43 @@ async function refreshProfilePages() {
 $(document).on(
     "vclick",
     "#save-profile-changes",
-    function() {
+    async function(e) {
 
-        userSettings.alias = $("#new-username").val();
+        e.preventDefault();
 
-        saveSession();
+        try {
 
-        refreshProfilePages();
+            userSettings.alias = $("#new-username").val();
 
-        alert(t("alert_profile_saved"));
+            // Recoger el idioma seleccionado
+            userSettings.hizkuntza = $("#lang-select").val() || "eu";
+
+            // Actualizar el perfil en Firebase
+            if (userSettings.fbuid) {
+                await updateUserDB_P(
+                    userSettings.fbuid,
+                    {
+                        username: userSettings.alias,
+                        hizkuntza: userSettings.hizkuntza
+                    }
+                );
+            }
+
+            // Guardar también la sesión local
+            saveSession();
+
+            await refreshProfilePages();
+
+            alert(t("alert_profile_saved"));
+
+        } catch(error) {
+
+            console.error("Error guardando el perfil:", error);
+
+            alert(
+                t("alert_error") + "\n" + error.message
+            );
+        }
     }
 );
 
