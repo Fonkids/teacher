@@ -30,7 +30,19 @@
 	--grape-pale: #efe9ff;
 	--ink: #2d2a55;
 	--white: #ffffff;
+    --pink: #ff8fc7;
+    --pink-dark: #d95799;
+    --pink-pale: #ffebf5;
 	--font: "Baloo 2", "Nunito", "Chalkboard SE", "Comic Sans MS", "Trebuchet MS", sans-serif;
+}
+
+/* Fondo estable del viewport para evitar destellos durante los cambios de página */
+html,
+body,
+.ui-mobile,
+.ui-mobile-viewport {
+    min-height: 100%;
+    background-color: #e8f7ff;
 }
 
 /* ---------- Base ---------- */
@@ -171,6 +183,13 @@ body.ui-overlay-a,
 }
 
 #remove-question{
+    background-color: var(--coral) !important;
+    border-color: var(--coral-dark) !important;
+    color: white !important;
+	box-shadow: 0 5px 0 var(--coral-dark) !important;
+}
+
+#btn-delete-exercise{
     background-color: var(--coral) !important;
     border-color: var(--coral-dark) !important;
     color: white !important;
@@ -533,7 +552,7 @@ img.responsive {
     align-items: center;
     justify-content: center;
     font-size: 20px;
-    text-transform: uppercase;   /* oculta la diferencia entre letras de palabra y relleno */
+    text-transform: uppercase;   
 }
 
 
@@ -579,8 +598,7 @@ audio::-webkit-media-controls-time-remaining-display {
 
 /* ---------- Tarjetas de lista (ariketak, taldeak, ikasleak, galderak) ---------- */
 
-/* En vez de pildora (que corta el texto de varias lineas): rectangulo redondeado */
-/* (solo tarjetas SIN icono: los botones con flecha, como los de P2, conservan su tamano original) */
+
 .ui-page-theme-a .ui-btn.ui-btn-block.ui-corner-all:not([for]):not(.ui-btn-icon-right):not(.ui-btn-icon-left) {
 	border-radius: 22px;
 	text-align: left;
@@ -643,3 +661,61 @@ audio::-webkit-media-controls-time-remaining-display {
 	--btn-dark: #d34e8a;
 	--btn-ink: var(--ink);
 }
+
+
+/* --------- Ariketa igo botoia ------*/
+#btn-publish-exercise{
+    background-color: var(--sun) !important;
+    border-color: var(--grass-dark) !important;
+    color: black !important;
+	box-shadow: 0 5px 0 var(--grass-dark) !important;
+}
+
+
+/* --------- Ariketa mota ------*/
+#page-t-2 .ui-select .ui-btn,
+#page-t-2 select#new-activity-type {
+    background: #ff8fc7 !important;
+    border: 3px solid #d95799 !important;
+    color: #2d2a55 !important;
+    box-shadow: 0 5px 0 #d95799 !important;
+    border-radius: 18px !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Texto del selector */
+#page-t-2 .ui-select .ui-btn span {
+    color: #2d2a55 !important;
+}
+
+/* BOTONES DE AVANZAR: TURQUESA */
+#page-t-2 .ui-footer .btn-next,
+#page-t-3 .ui-footer .btn-next,
+#page-t-4 .ui-footer .btn-next,
+#page-t-5 .ui-footer .btn-next,
+#page-t-6 .ui-footer .btn-next {
+    background: #25b7c8 !important;
+    border: 3px solid #147d91 !important;
+    color: #000000 !important;
+    box-shadow: 0 5px 0 #147d91 !important;
+    text-shadow: none !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+}
+
+/* BOTONES DE VOLVER: MORADO */
+#page-t-2 .ui-footer .btn-back,
+#page-t-3 .ui-footer .btn-back,
+#page-t-4 .ui-footer .btn-back,
+#page-t-5 .ui-footer .btn-back,
+#page-t-6 .ui-footer .btn-back {
+    background: #8862e0 !important;
+    border: 3px solid #632be7 !important;
+    color: #000000 !important;
+    box-shadow: 0 5px 0 #632be7 !important;
+    text-shadow: none !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+}
+

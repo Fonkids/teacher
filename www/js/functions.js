@@ -271,7 +271,7 @@ function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
         '<div data-role="footer" data-position="fixed" data-id="app-footer">' +
         '<table style="width:100%; table-layout:fixed; text-align:center;"><tr>' +
         '<td style="text-align:left;width:45%">' + backHtml + '</td>' +
-        '<td style="width:10%"><p style="margin:0">2026<br/>2027</p></td>' +
+        '<td style="width:8%"><p style="margin:0">2026<br/>2027</p></td>' +
         '<td style="text-align:right;width:45%">' + nextHtml + '</td>' +
         '</tr></table></div>';
 
@@ -285,12 +285,12 @@ function backBtn(target, label) {
     if (target === "back") { // history back
         return '<a href="#" data-rel="back" class="ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-i18n="' + label + '">' + t(label) + '</a>';
     }
-    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="slidefade" data-direction="reverse" data-i18n="' + label + '">' + t(label) + '</a>';
+    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="none" data-direction="reverse" data-i18n="' + label + '">' + t(label) + '</a>';
 }
 
 function nextBtn(next, label, icon) {
     return next
-        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="slidefade" data-i18n="' + label + '">' + t(label) + '</a>'
+        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="none" data-i18n="' + label + '">' + t(label) + '</a>'
         : '';
 }
 
@@ -1004,7 +1004,7 @@ async function refreshTaldeak() {
 
             '<a href="#page-t-6"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
+            ' data-transition="none"' +
             ' style="' +
             'padding:0;' +
             'display:block;' +
@@ -1070,11 +1070,21 @@ async function refreshTaldeak() {
 
 
 async function refreshGalderak() {
-    await P5_discardUnsavedQuestion();
-    
-    const activityId = userSettings.selectedActivity;
-    const $block = $("#question-list-block");
 
+    const activityId = userSettings.selectedActivity;
+
+    // "Ariketak igo" botoia zirriborroetan bakarrik; argitaratutakoetan Gorde nahikoa da
+    const isDraft =
+        !!activityId &&
+        activityId.startsWith("LOCAL_") &&
+        P5_DRAFT &&
+        P5_DRAFT.activityId === activityId;
+
+    $("#publish-wrap").toggle(isDraft);
+
+    await P5_discardUnsavedQuestion();
+
+    const $block = $("#question-list-block");
 
     $block.empty();
 
@@ -1146,7 +1156,7 @@ async function refreshGalderak() {
             const $link = $("<a>")
                 .attr("href", "#page-t-4")
                 .addClass("ui-btn ui-mini ui-btn-block ui-corner-all")
-                .attr("data-transition", "slidefade")
+                .attr("data-transition", "none")
                 .text(q.id + " - " + statement);
 
             $link.on("vclick", function() {
@@ -1198,7 +1208,7 @@ async function refreshAriketak() {
             const btn = $(`
                 <a href="#page-t-3"
                    class="ui-btn ui-mini ui-btn-block ui-corner-all"
-                   data-transition="slidefade"
+                   data-transition="none"
                    style="padding:0;display:block;width:100%;margin:8px 0;box-sizing:border-box;text-decoration:none;">
                     <table style="width:100%;border-collapse:collapse;text-align:left;">
                         <tr>
@@ -1343,7 +1353,7 @@ async function refreshIkasleak() {
 
             '<a href="' + href + '"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
+            ' data-transition="none"' +
             ' style="' +
             'padding:0;' +
             'display:block;' +
@@ -2177,10 +2187,7 @@ async function refreshGalderaEditor() {
             Object.keys(questionVersions).length === 0
         ) {
             throw new Error(
-                t("error_question_not_found").replace(
-                    "{questionId}",
-                    P5.questionId
-                )
+                P5_text("error_question_not_found", { questionId: P5.questionId })
             );
         }
 
@@ -2666,7 +2673,7 @@ async function saveGalderaP5() {
         mota === "mp" &&
         !erantzunak.some(a => a.zuzena === true)
     ) {
-        alert(t("alert_no_correct_answer"));
+        alert(P5_text("alert_no_correct_answer", { questionId: P5.questionId }));
         return false;
     }
 
@@ -2705,9 +2712,7 @@ async function saveGalderaP5() {
         );
 
         alert(
-            t("alert_saved_locally")
-                .replace("{questionId}", P5.questionId)
-                .replace("{lang}", lang)
+            P5_text("alert_saved_locally", { questionId: P5.questionId, lang: lang })
         );
 
     } else {
@@ -3050,7 +3055,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
 
 		if (saved) {
             P5_NEW = null;
-			$.mobile.changePage("#page-t-3", { transition: "slidefade" });
+			$.mobile.changePage("#page-t-3", { transition: "none" });
 		}
 
 	}
@@ -3072,6 +3077,27 @@ $(document).on("vclick", ".btn-next", async function (e) {
 function P5_msg(key, fallback) {
     const m = t(key);
     return (!m || m === key) ? fallback : m;
+}
+
+// Testu bat itzultzen du eta {izena} markatzaileak ordezkatzen ditu
+// (maiuskulak berdin dio, eta agerraldi guztiak ordezkatzen dira).
+function P5_text(key, vars) {
+    let m = t(key);
+
+    Object.keys(vars || {}).forEach(function (name) {
+        let value = vars[name];
+
+        // Zirriborroko ID-etatik denbora-zigilua kentzen da: g02-20261213-101500 -> g02
+        if (name === "questionId") {
+            value = String(value).replace(/-\d{8}-\d{6}$/, "");
+        }
+
+        m = m.replace(new RegExp("\\{" + name + "\\}", "gi"), function () {
+            return String(value);
+        });
+    });
+
+    return m;
 }
 
 // Supabase "multimedia" bucket-eko URL batetik fitxategiaren bidea ateratzen du (adib. A1/g01_eu_123.aac)
@@ -3192,7 +3218,7 @@ $(document).on("vclick", "#remove-question", async function (e) {
     if (!activityId || !questionId || P5_deleting) return;
 
     if (!confirm(
-        t("confirm_delete_question").replace("{questionId}", questionId)
+        P5_text("confirm_delete_question", { questionId: questionId })
     )) {
         return;
     }
@@ -3214,7 +3240,7 @@ $(document).on("vclick", "#remove-question", async function (e) {
                          "Ezabatu da, baina fitxategi batzuk ez dira ezabatu / Eliminado, pero algunos archivos no se pudieron borrar"));
         }
 
-        $.mobile.changePage("#page-t-3", { transition: "slidefade" });
+        $.mobile.changePage("#page-t-3", { transition: "none" });
 
     } catch (error) {
         console.error("Error al eliminar la galdera:", error);
@@ -3272,7 +3298,7 @@ $(document).on("vclick", "#btn-delete-exercise", async function (e) {
                          "Ariketa ezabatu da / Ejercicio eliminado")
         );
 
-        $.mobile.changePage("#page-t-2", { transition: "slidefade" });
+        $.mobile.changePage("#page-t-2", { transition: "none" });
 
     } catch (error) {
         console.error("Error al eliminar el ejercicio:", error);
@@ -3349,7 +3375,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
     
             $.mobile.changePage(
                 "#page-t-3",
-                { transition: "slidefade" }
+                { transition: "none" }
             );
     
         }
@@ -3408,7 +3434,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
             saveSession();
     
             $.mobile.changePage("#page-t-4", {
-                transition: "slidefade"
+                transition: "none"
             });
     
         } catch (error) {
@@ -3617,16 +3643,14 @@ async function P5_publishExercise() {
     
         if (!version) {
             alert(
-                t("alert_question_not_completed")
-                    .replace("{questionId}", questionId)
+                P5_text("alert_question_not_completed", { questionId: questionId })
             );
             return;
         }
     
         if (!P5_hasStatement(version.enuntziatua)) {
             alert(
-                t("alert_missing_statement")
-                    .replace("{questionId}", questionId)
+                P5_text("alert_missing_statement", { questionId: questionId })
             );
             return;
         }
@@ -3636,8 +3660,7 @@ async function P5_publishExercise() {
             version.erantzunak.length === 0
         ) {
             alert(
-                t("alert_missing_answers")
-                    .replace("{questionId}", questionId)
+                P5_text("alert_missing_answers", { questionId: questionId })
             );
             return;
         }
@@ -3654,8 +3677,7 @@ async function P5_publishExercise() {
                 return answer.zuzena === true;
             })) {
                 alert(
-                    t("alert_no_correct_answer")
-                        .replace("{questionId}", questionId)
+                    P5_text("alert_no_correct_answer", { questionId: questionId })
                 );
                 return;
             }

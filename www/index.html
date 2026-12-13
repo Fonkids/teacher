@@ -25,11 +25,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script src="js/jquery/jquery-3.5.1.min.js"></script>
-<script src="js/jquery/jquery-migrate-3.3.0.min.js"></script>
-<script src="js/jquery/jquery.mobile-1.4.5.min.js"></script>
 <link rel="stylesheet" href="css/jquery.mobile-1.4.5.min.css" />
 <link rel="stylesheet" href="css/index.css"/>
+<script src="js/jquery/jquery-3.5.1.min.js"></script>
+<script src="js/jquery/jquery-migrate-3.3.0.min.js"></script>
+<script>
+    $(document).on("mobileinit", function () {
+        $.mobile.defaultPageTransition = "none";
+        $.mobile.defaultDialogTransition = "none";
+    });
+</script>
+<script src="js/jquery/jquery.mobile-1.4.5.min.js"></script>
 <meta charset="utf-8" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="msapplication-tap-highlight" content="no" />
@@ -44,7 +50,7 @@
     <!-- P1 -->
 	<div data-role="page" id="page-t-0" data-back="exit">
         <div data-role="content">
-			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">Kaixo berriz! :D</h1>
+			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;" data-i18n="WelcomeAgain">Kaixo berriz! :D</h1>
 			<div class="ui-field-contain">
                 <label for="login-email">Email:</label>
                 <input type="email"
@@ -53,7 +59,7 @@
             </div>
             
             <div class="ui-field-contain">
-                <label for="login-password">Pasahitza:</label>
+                <label for="login-password" data-i18n="Pass">Pasahitza:</label>
                 <input type="password"
                        id="login-password"
                        placeholder="********">
@@ -61,13 +67,15 @@
             
             <a href="#"
                id="fonkids-login"
-               class="ui-btn ui-icon-user ui-btn-icon-left">
+               class="ui-btn ui-icon-user ui-btn-icon-left"
+               data-i18n="login">
                 Saioa hasi
             </a>
             
             <a href="#page-t-0b"
                id="fonkids-signup-redirect"
-               class="ui-btn ui-icon-plus ui-btn-icon-left">
+               class="ui-btn ui-icon-plus ui-btn-icon-left"
+               data-i18n="NewAccount">
                 Berria zara? Kontu bat sortu!
             </a>
         
@@ -77,10 +85,10 @@
     <!-- P1b -->
     <div data-role="page" id="page-t-0b" data-back="exit">
         <div data-role="content">
-			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">Ongi etorri! :)</h1>
+			<h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;" data-i18n="Welcome">Ongi etorri! :)</h1>
 			
 			<div class="ui-field-contain">
-                <label for="signup-alias">Erabiltzaile izena:</label>
+                <label for="signup-alias" data-i18n="Alias">Erabiltzaile izena:</label>
                 <input type="alias"
                        id="signup-alias"
                        placeholder="teacherName">
@@ -94,30 +102,32 @@
             </div>
             
             <div class="ui-field-contain">
-                <label for="signup-password">Pasahitza:</label>
+                <label for="signup-password" data-i18n="Pass">Pasahitza:</label>
                 <input type="password"
                        id="signup-password"
                        placeholder="********">
             </div>
 
             <div class="ui-field-contain">
-                <label for="signup-password-dup">Pasahitza errepikatu:</label>
+                <label for="signup-password-dup" data-i18n="RepeatPass">Pasahitza errepikatu:</label>
                 <input type="password"
                        id="signup-password-dup"
                        placeholder="********">
             </div>
             
-            Oharra: Pasahitzak gutxienez 6 karaktere behar ditu!
+            <p data-i18n="PasswordNote">Oharra: Pasahitzak gutxienez 6 karaktere behar ditu!</p>
             
             <a href="#"
                id="fonkids-signup"
-               class="ui-btn ui-icon-plus ui-btn-icon-left">
+               class="ui-btn ui-icon-plus ui-btn-icon-left"
+               data-i18n="CreateAccount">
                 Kontua sortu!
             </a>
             
             <a href="#page-t-0"
                id="fonkids-login-redirect"
-               class="ui-btn ui-icon-user ui-btn-icon-left">
+               class="ui-btn ui-icon-user ui-btn-icon-left"
+               data-i18n="AccountLogin">
                 Kontu bat duzu? Saioa hasi!!
             </a>
 
@@ -133,12 +143,12 @@
             <p data-i18n="P2a">1. Fonetikako ariketak ikasleentzat</pp>
             <p data-i18n="P2b">2. Ikasle-taldeak sortzea</p>
             
-            <a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageSets">Galdera-Sortak kudeatu</a>
-            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="manageStudents">Ikasleak kudeatu</a>
+            <a href="#page-t-2" id="lesson-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="none" data-i18n="manageSets">Galdera-Sortak kudeatu</a>
+            <a href="#page-t-5" id="student-2" class="ui-btn ui-icon-arrow-r ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="none" data-i18n="manageStudents">Ikasleak kudeatu</a>
 		</div>
 	</div>
 
-    <!-- P3 -->
+ 
 <!-- P3 -->
 <div data-role="page" id="page-t-2" data-back="#page-t-1" data-back-label="back" data-next="#page-t-3" data-next-label="createExercise" data-next-icon="plus">
 
@@ -174,7 +184,7 @@
             <h2 data-i18n="questionList">Galdera zerrenda</h2>
             <div id="question-list-block"></div>
 
-            <div style="margin-top:20px;">
+            <div id="publish-wrap" style="margin-top:20px; display:none;">
                 <button
                     type="button"
                     id="btn-publish-exercise"
@@ -203,7 +213,7 @@
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P5</h1>
             <p data-i18n="P5">Galdera baten enuntziatua, mota eta erantzunak kudeatzeko pantaila.</p>
             
-        <a href="#" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="deleteQuestion">Galdera ezabatu</a>
+        <a href="#" id="remove-question" class="ui-btn ui-icon-minus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="none" data-i18n="deleteQuestion">Galdera ezabatu</a>
 
         <!-- 1. Ariketa mota (bakarra mota bakoitzeko) -->
 
@@ -643,7 +653,7 @@
     <div data-role="page" id="page-t-5" data-back="#page-t-1" data-back-label="back" data-next="#page-t-6" data-next-label="newGroup" data-next-icon="plus">
         <div data-role="content">
             <h1 style="margin-left: 0; margin-right: 0; white-space: nowrap; overflow: visible;">FonkidsTeacher: P6</h1>
-            <p>Ikasle taldeen zerrenda erakutsiko da.</p>
+            <p data-i18n="P6">Ikasle taldeen zerrenda erakutsiko da.</p>
         
             <div id="Student-group-list">
 
@@ -660,7 +670,7 @@
         <div class="ui-field-contain" style="text-align: left;">
             <label for="student-search-in-class" data-i18n="searchInGroup">Bilatu ikaslea talde barruan:</label>
             <input type="search" name="student-search-in-class" id="student-search-in-class" value="" data-i18n-placeholder="studentName">
-            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="slidefade" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
+            <a href="#page-t-6" id="ikasle-gehitu" class="ui-btn ui-icon-plus ui-btn-icon-right ui-mini ui-btn-block ui-corner-all" data-transition="none" data-i18n="addStudent">Ikasle bat gehitu (P7)</a>
         </div>
 
             <h2 id="taldekoIkasleak"  data-i18n="groupStudents"></h2>
