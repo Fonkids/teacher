@@ -1466,6 +1466,7 @@ async function refreshIkasleak() {
             btn[0].outerHTML
         );
         block.append(btn);
+        setEnabled(btn.find(".kick-student"), isOwner);
     }
     console.log(
         "Student list rendered."
