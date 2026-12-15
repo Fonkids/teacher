@@ -867,11 +867,11 @@ $(document).on(
             userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
-            alert(
+/*             alert(
                 t("alert_fetched_data_sample")
                     .replace("{username}", userData.username)
                     .replace("{role}", userData.app_role)
-            );
+            ); */
 
             $.mobile.changePage(
                 "#page-t-1"
@@ -1634,6 +1634,22 @@ async function getKanpokoIkasleakDB_P(groupId) {
 
 // Orrien kargadoreak
 
+//Footer-a automatikoki babesteko!
+$(document).on("pageshow", ".ui-page", function () {
+
+    const $page = $(this);
+    const $footer = $page.find(".ui-footer");
+
+    if (!$footer.length) return;
+
+    const footerHeight = $footer.outerHeight(true);
+
+    $page.find(".ui-content").css(
+        "padding-bottom",
+        (footerHeight + 20) + "px"
+    );
+
+});
 
 $(document).on(
     "pageshow",
