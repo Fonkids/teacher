@@ -349,15 +349,13 @@ async function getIkasleakTaldeArabera(groupId) {
 
 }
 
+//Emandako taldetik KANPO dauden ikasleak lortzeko
 async function getKanpokoIkasleakDB_P(groupId) {
-
     const queryResult =
         await dbRef
         .child("taldeak/" + groupId)
         .get();
-
     if (!queryResult.exists()) {
-
         return [];
 
     }
@@ -379,9 +377,7 @@ async function getKanpokoIkasleakDB_P(groupId) {
         !currentMembers.includes(
             s.id
         )
-
     );
-
 }
 
 async function insertNewUserDB_P(pk, nodeData) {
@@ -427,6 +423,7 @@ async function getUserInfoDB_P(pk) {
 	return registry;
 }
 
+//Erabiltzaile informazioa eraldatzeko (argazkia, izena, lengoaia...)
 async function updateUserDB_P(pk, changes) {
 
     console.log(
@@ -442,6 +439,7 @@ async function updateUserDB_P(pk, changes) {
 
 }
 
+//Ikasle bat taldera gehitzeko
 async function addStudentToGroupDB_P(groupId, studentId) {
 
     await dbRef
@@ -449,7 +447,7 @@ async function addStudentToGroupDB_P(groupId, studentId) {
         .set(true);
 
 }
-
+//Ikasle bat taldetik kentzeko
 async function removeStudentFromGroupDB_P(groupId, studentId) {
 
     await dbRef
@@ -458,6 +456,7 @@ async function removeStudentFromGroupDB_P(groupId, studentId) {
 
 }
 
+//Talde bat gehitzeko
 async function insertNewGroupDB_P(irakasleaId) {
 
     const nodeData = {
@@ -485,6 +484,7 @@ async function insertNewGroupDB_P(irakasleaId) {
 
 }
 
+//Talde bat kentzeko
 async function deleteGroupDB_P(groupId) {
 
     console.log(
@@ -500,6 +500,7 @@ async function deleteGroupDB_P(groupId) {
 
 }
 
+//Talde bat eraldatzeko (izena, gehien bat)
 async function updateGroupDB_P(
     pk,
     changes
@@ -513,6 +514,7 @@ async function updateGroupDB_P(
 
 }
 
+//Ariketa bat gehitzeko
 async function insertNewActivityDB_P(izena, mota) {
 
     const snap = await dbRef.child("ariketak").get();
@@ -546,10 +548,12 @@ async function insertNewActivityDB_P(izena, mota) {
     return activityId;
 }
 
+//Ariketa bat kentzeko
 async function deleteAriketaDB_P(activityId) {
     await dbRef.child("ariketak/" + activityId).remove();
 }
 
+//Galdera bat kentzeko
 async function deleteGalderaDB_P(activityId, questionId) {
     await dbRef
         .child("ariketak/" + activityId + "/galderak/" + questionId)
