@@ -719,3 +719,8 @@ audio::-webkit-media-controls-time-remaining-display {
     border-radius: 999px !important;
 }
 
+/* Orri oinetik kanpo mantendu dena */
+
+.ui-page .ui-content {
+    padding-bottom: 15% !important;
+}
