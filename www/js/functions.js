@@ -731,49 +731,57 @@ async function refreshProfilePages() {
     }
 }
 
-//ERABILTZAILE IZENA ALDATZEN
-$(document).on(
-    "vclick",
-    "#save-profile-changes",
-    async function(e) {
-
-        e.preventDefault();
-
-        try {
-
-            userSettings.alias = $("#new-username").val();
-
-            // Recoger el idioma seleccionado
-            userSettings.hizkuntza = $("#lang-select").val() || "eu";
-
-            // Actualizar el perfil en Firebase
-            if (userSettings.fbuid) {
-                await updateUserDB_P(
-                    userSettings.fbuid,
-                    {
-                        username: userSettings.alias,
-                        hizkuntza: userSettings.hizkuntza
-                    }
-                );
-            }
-
-            // Guardar también la sesión local
-            saveSession();
-
-            await refreshProfilePages();
-
-            alert(t("alert_profile_saved"));
-
-        } catch(error) {
-
-            console.error("Error guardando el perfil:", error);
-
-            alert(
-                t("alert_error") + "\n" + error.message
-            );
+async function saveProfileAutomatically(changes) {
+    try {
+        if (!userSettings.fbuid) {
+            throw new Error("No se ha encontrado el usuario.");
         }
+
+        await updateUserDB_P(userSettings.fbuid, changes);
+
+        saveSession();
+
+        await refreshProfilePages();
+
+        console.log("Perfil actualizado correctamente.");
     }
-);
+    catch (error) {
+        console.error("Error al guardar el perfil:", error);
+        alert("No se han podido guardar los cambios.");
+    }
+}
+
+
+$(document).on("change", "#new-username", async function() {
+
+    const alias = $(this).val().trim();
+
+    if (!alias) {
+        alert("El nombre de usuario no puede estar vacío.");
+        $(this).val(userSettings.alias || "");
+        return;
+    }
+
+    userSettings.alias = alias;
+
+    await saveProfileAutomatically({
+        username: alias
+    });
+
+    alert(t("alert_name"));
+});
+
+
+$(document).on("change", "#lang-select", async function() {
+
+    const lang = $(this).val() || "eu";
+
+    userSettings.hizkuntza = lang;
+
+    await saveProfileAutomatically({
+        hizkuntza: lang
+    });
+});
 
 //SAIOEN HASIERA/SORRERA
 
@@ -3853,3 +3861,17 @@ async function deleteGalderaDB_P(activityId, questionId) {
         .child("ariketak/" + activityId + "/galderak/" + questionId)
         .remove();
 }
+
+$(document).on("vclick", "#toggle-lesson-list", function(e) {
+
+    e.preventDefault();
+
+    const block = $("#lesson-list-block");
+
+    block.toggle();
+
+    const visible = block.is(":visible");
+
+    $(this).attr("aria-expanded", visible ? "true" : "false");
+
+});
