@@ -2056,7 +2056,7 @@ function P5_setRecorderSrc($rec, url) {
     $rec.removeData("audioPath");
 
     if (url) {
-        $rec.find(".rec-file-name").text("Audio existente");
+        $rec.find(".rec-file-name").text(t("alert_audio"));
 
         const $source = $rec.find(".rec-source");
         $source.attr("src", url);
