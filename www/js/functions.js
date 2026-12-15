@@ -1265,6 +1265,22 @@ async function refreshIkasleak() {
             t => t.id === groupId
         );
 
+    const isOwner = taldea?.irakasleaId === userSettings.fbuid;
+
+    console.log("Group owner:", isOwner);
+    
+    // Group name
+    $("#group-title").prop("disabled", !isOwner);
+    
+    // Add students
+    setEnabled($("#ikasle-gehitu"), isOwner);
+    
+    // Delete group
+    setEnabled($("#delete-group"), isOwner);
+    
+    // Kick students
+    setEnabled($(".kick-student"), isOwner);
+
     if (taldea) {
         $("#group-title").val(
             taldea.izena
