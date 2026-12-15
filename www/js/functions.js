@@ -703,7 +703,7 @@ async function refreshProfilePages() {
         const avatarUrl =
             await getAvatarUrl(
                 userSettings.sbuid,
-                userSettings.pfp
+                "pfp.jpeg"
             );
 
         console.log(
@@ -863,7 +863,7 @@ $(document).on(
             userSettings.alias = userData.username;
             userSettings.app_role = userData.app_role;
             userSettings.hizkuntza = userData.hizkuntza;
-            userSettings.pfp = userData.pfp;
+            userSettings.pfp = "pfp.jpeg";
             userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
@@ -1273,6 +1273,22 @@ async function refreshIkasleak() {
             t => t.id === groupId
         );
 
+    const isOwner = taldea?.irakasleaId === userSettings.fbuid;
+
+    console.log("Group owner:", isOwner);
+    
+    // Group name
+    $("#group-title").prop("disabled", !isOwner);
+    
+    // Add students
+    setEnabled($("#ikasle-gehitu"), isOwner);
+    
+    // Delete group
+    setEnabled($("#delete-group"), isOwner);
+    
+    // Kick students
+    setEnabled($(".kick-student"), isOwner);
+
     if (taldea) {
         $("#group-title").val(
             taldea.izena
@@ -1458,11 +1474,11 @@ async function refreshIkasleak() {
             btn[0].outerHTML
         );
         block.append(btn);
+        setEnabled(btn.find(".kick-student"), isOwner);
     }
     console.log(
         "Student list rendered."
     );
-
 }
 
 //Ikasle baten profila erakusteko osotasunean
