@@ -859,11 +859,11 @@ $(document).on(
             userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
-            alert(
+/*             alert(
                 t("alert_fetched_data_sample")
                     .replace("{username}", userData.username)
                     .replace("{role}", userData.app_role)
-            );
+            ); */
 
             $.mobile.changePage(
                 "#page-t-1"
