@@ -703,7 +703,7 @@ async function refreshProfilePages() {
         const avatarUrl =
             await getAvatarUrl(
                 userSettings.sbuid,
-                userSettings.pfp
+                "pfp.jpeg"
             );
 
         console.log(
@@ -855,7 +855,7 @@ $(document).on(
             userSettings.alias = userData.username;
             userSettings.app_role = userData.app_role;
             userSettings.hizkuntza = userData.hizkuntza;
-            userSettings.pfp = userData.pfp;
+            userSettings.pfp = "pfp.jpeg";
             userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
@@ -1471,7 +1471,6 @@ async function refreshIkasleak() {
     console.log(
         "Student list rendered."
     );
-
 }
 
 //Ikasle baten profila erakusteko osotasunean
