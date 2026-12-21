@@ -1,3 +1,4 @@
+// group-management.js
 
 // Ikasle berriak taldetara gehitzeko
 
@@ -58,6 +59,22 @@ async function refreshIkasleak() {
         taldeak.find(
             t => t.id === groupId
         );
+
+    const isOwner = taldea?.irakasleaId === userSettings.fbuid;
+
+    console.log("Group owner:", isOwner);
+    
+    // Group name
+    $("#group-title").prop("disabled", !isOwner);
+    
+    // Add students
+    setEnabled($("#ikasle-gehitu"), isOwner);
+    
+    // Delete group
+    setEnabled($("#delete-group"), isOwner);
+    
+    // Kick students
+    setEnabled($(".kick-student"), isOwner);
 
     if (taldea) {
         $("#group-title").val(
@@ -147,7 +164,7 @@ async function refreshIkasleak() {
 
             '<a href="' + href + '"' +
             ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="slidefade"' +
+            ' data-transition="none"' +
             ' style="' +
             'padding:0;' +
             'display:block;' +
@@ -244,12 +261,13 @@ async function refreshIkasleak() {
             btn[0].outerHTML
         );
         block.append(btn);
+        setEnabled(btn.find(".kick-student"), isOwner);
     }
     console.log(
         "Student list rendered."
     );
-
 }
+
 
 //Ditugun talde guztien zerrenda erakusten du
 //Zikina da, jabe irakaslearen ID-a independenteki polleatu behar delako

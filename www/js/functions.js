@@ -2,10 +2,12 @@
  * $Id: functions.js Oct 9, 2023 9:41:54 AM tta2627$
  * 
  * Copyright (C) 2023 Maider Huarte Arrayago
+ * Copyright (C) 2026 Erlantz Alonso Santamarina
+ * Copyright (C) 2026 Irati Zuazo Sixto
  * 
- * This file is part of TTA2627_08v3_www.zip.
+ * This file is derived from files that were part of TTA2627_08v3_www.zip and other TTA2627 example files
  * 
- * TTA2627_08v3_www.zip is intended
+ * TTA2627_08v3_www.zip and other examples are intended
  * for learning purpouses only.
  * 
  * TTA2627_08v3_www.zip is free software: you can redistribute it and/or modify it under
@@ -18,39 +20,6 @@
  * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details
  * <http://www.gnu.org/licenses/>.
  */
-
-function check(i) {//V1
-	//	console.log("check 1");
-
-	results.answered++;
-
-	var answer = $("input[name='radio-choice-" + i + "']:checked").val();
-
-	if (tests[i].resp[answer].isCorrect) {
-		alert("CORRECT");
-		results.corrects++;
-	}
-	else {
-		alert("WRONG");
-		$("#button-" + i + "-2").css("display", "block");
-	}
-
-	$(".res-1").text("" + results.corrects + "/" + results.answered);
-	$(".res-2").text("" + (results.corrects * 100 / results.answered).toFixed(2) + "%");
-
-	$("label[id|='label-radio-choice-" + i + "']").each( //V2
-		function(rI) {
-			if (!tests[i].resp[rI].isCorrect)
-				$(this).css("color", "darkred");
-			else
-				$(this).css({ "color": "white", "background-color": "rgb(100, 150, 100)", "font-size": "24px" });
-		}
-	);
-
-	$("#button-" + i + "-1").addClass("ui-disabled"); //V2
-
-	//	console.log("check 2");
-}
 
 // ---------- Laguntzailea: botoiak gaitu / desgaitu ----------
 // <button> elementuak ez dira beti jQuery Mobile "button widget" gisa hasieratzen,
@@ -65,75 +34,7 @@ function setEnabled($el, enabled) {
     });
 }
 
-// ---------- Audio grabaketa (berrerabilgarria) ----------
-// Une berean grabazio bakarra egon daiteke martxan.
-var activeRecorder = null;
 
-function startAudioRecord($rec) {
-    if (activeRecorder) {
-        alert(t("active_rec"));
-        return;
-    }
-    if (typeof audio === "undefined" || typeof audio.doStartRecord !== "function") {
-        alert(t("audio_error"));
-        return;
-    }
-
-    var started = false;
-    try {
-        // doStartRecord() true itzultzen du bakarrik grabaketa hasi bada
-        started = audio.doStartRecord() === true;
-    } catch (error) {
-        console.error(t("error_start_recording"), error);
-    }
-    if (!started) return;
-
-    activeRecorder = $rec;
-    $rec.find(".rec-file-name").text("Grabatzen...");
-    $rec.find(".rec-player").hide();
-    setEnabled($rec.find(".btn-rec-start"), false);
-    setEnabled($rec.find(".btn-rec-stop"), true);
-}
-
-function stopAudioRecord($rec) {
-    if (!activeRecorder || activeRecorder[0] !== $rec[0]) return;
-
-    var fileFullPath = appDirs.baseStorageAudio() + "recording_" + Date.now() + ".aac";
-
-    audio.doStopRecord_E(
-        fileFullPath,
-        function() {
-            activeRecorder = null;
-
-            $rec.data("audioPath", fileFullPath);
-            $rec.find(".rec-file-name").text(t("msg_recording_saved"));
-
-            // No asignamos todavía el archivo local al reproductor.
-            $rec.find(".rec-source").removeAttr("src");
-            $rec.find(".rec-player").hide();
-
-            setEnabled($rec.find(".btn-rec-stop"), false);
-            setEnabled($rec.find(".btn-rec-start"), true);
-        },
-        function(error) {
-            activeRecorder = null;
-            console.error("Audio error:", error);
-            alert(t("alert_audio_save_error"));
-            $rec.find(".rec-file-name").text("");
-            setEnabled($rec.find(".btn-rec-stop"), false);
-            setEnabled($rec.find(".btn-rec-start"), true);
-        }
-    );
-}
-
-$(document).on("vclick", ".btn-rec-start", function () {
-    if ($(this).prop("disabled")) return;
-    startAudioRecord($(this).closest(".audio-recorder"));
-});
-$(document).on("vclick", ".btn-rec-stop", function () {
-    if ($(this).prop("disabled")) return;
-    stopAudioRecord($(this).closest(".audio-recorder"));
-});
 
 // ---------- Ariketa formularioa (P5) ----------
 function updateExerciseForm(type) {
@@ -151,7 +52,6 @@ function updateExerciseForm(type) {
     $("#answers-block .answer-image").toggle(answer === "image");
 
     // Beste motak
-    // Beste motak
     $("#soup-block").toggle(type === "soup");
     $("#join-block").toggle(type === "join");
     $("#classify-block").toggle(type === "classify");
@@ -163,7 +63,6 @@ $(document).on(
     "change",
     "#answer-type-select",
     function() {
-
         if ($("#answers-block").is(":visible")) {
 
             const answer =
@@ -177,9 +76,7 @@ $(document).on(
 
             $("#answers-block .answer-image")
                 .toggle(answer === "image");
-
         }
-
     }
 );
 
@@ -347,142 +244,6 @@ $(document).on("vclick", "#btn-remove-answer", function () {
     updateAnswerButtons();
 });
 
-// cordova-ren plugin-aren dokumentazioan dioenez, WebView bidezko metodoa gomendatzen dute orain
-// https://cordova.apache.org/docs/en/latest/reference/cordova-plugin-camera/
-
-// Kameraren ebentua entzuten
-document.addEventListener("deviceready", function () {
-
-    document.getElementById("selfie").addEventListener(
-        "change",
-        async function (e) {
-
-            const blob = e.target.files[0];
-            if (!blob) return;
-
-            const filename = `pfp.jpeg`;
-
-            try {
-
-                /* -------------------------
-                 * 1. ROOT DIRECTORY
-                 * ------------------------- */
-
-                const rootDir = await new Promise((res, rej) =>
-                    window.resolveLocalFileSystemURL(
-                        appDirs.baseStorage(),
-                        res,
-                        rej
-                    )
-                );
-
-                /* -------------------------
-                 * 2. CREATE images/ IF NEEDED
-                 * ------------------------- */
-
-                const imagesDir = await new Promise((res, rej) =>
-                    rootDir.getDirectory(
-                        "images",
-                        { create: true },
-                        res,
-                        rej
-                    )
-                );
-
-                console.log(
-                    "Images directory:",
-                    imagesDir.toURL()
-                );
-
-                /* -------------------------
-                 * 3. CREATE FILE
-                 * ------------------------- */
-
-                const fileEntry = await new Promise((res, rej) =>
-                    imagesDir.getFile(
-                        filename,
-                        {
-                            create: true,
-                            exclusive: false
-                        },
-                        res,
-                        rej
-                    )
-                );
-
-                /* -------------------------
-                 * 4. WRITE IMAGE
-                 * ------------------------- */
-
-                const writer = await new Promise((res, rej) =>
-                    fileEntry.createWriter(res, rej)
-                );
-
-                await new Promise((res, rej) => {
-                    writer.onwriteend = res;
-                    writer.onerror = rej;
-                    writer.write(blob);
-                });
-
-                console.log(
-                    "Local image saved:",
-                    fileEntry.toURL()
-                );
-
-                /* -------------------------
-                 * 5. PREVIEW
-                 * ------------------------- */
-
-                // Ba azkenean preview-a ez da beharrezkoa, supabase-tik eguneratzea ia-ia doakoa da eta total cloud munduan efizientziaren kontua dago sobrebalorau.
-                // #ihatethecloud
-
-                /* -------------------------
-                 * 6. UPLOAD TO SUPABASE
-                 * ------------------------- */
-
-                const uploadResult =
-                    await updateAvatar(
-                        userSettings.sbuid,
-                        "pfp.jpeg",
-                        blob,
-                        blob.type
-                    );
-
-                console.log(
-                    "Supabase upload result:",
-                    uploadResult
-                );
-
-                alert(t("Upload"));
-
-                userSettings.pfp = "pfp.jpeg";
-
-                await refreshProfilePages();
-
-                /* -------------------------
-                 * 7. RESET INPUT
-                 * ------------------------- */
-
-                document.getElementById("selfie").value = "";
-
-            } catch (err) {
-
-                console.error(
-                    "Avatar processing error:",
-                    err
-                );
-
-                alert(
-                    t("alert_avatar_processing_error") +
-                    "\n" +
-                    (err?.message || err)
-                );
-                
-                console.error(err);
-            }
-        }
-    );
-});
 
 document.addEventListener(
     "deviceready",
@@ -545,87 +306,6 @@ $(document).on(
 );
 
 
-// PROFILAREN INFORMAZIOA ERAKUSTEN P10 eta P11-n!!
-
-async function refreshProfilePages() {
-
-    // ---------- TEXT ----------
-    $("#user-name").text(userSettings.alias);
-    $("#settings-username").text(userSettings.alias);
-
-    $("#user-email").text(userSettings.email);
-    $("#settings-email").text(userSettings.email);
-
-    $("#user-fbuid").text(userSettings.fbuid);
-    $("#user-sbuid").text(userSettings.sbuid);
-
-    $("#user-role").text(userSettings.app_role);
-    $("#user-language").text(userSettings.hizkuntza);
-
-
-    $("#user-last-login").text(
-        userSettings.lastLogin || "-"
-    );
-
-    $("#new-username").val(
-        userSettings.alias
-    );
-
-    // ---------- AVATAR ----------
-    try {
-
-        const avatarUrl =
-            await getAvatarUrl(
-                userSettings.sbuid,
-                "pfp.jpeg"
-            );
-
-        console.log(
-            "Avatar URL:",
-            avatarUrl
-        );
-
-        $("#user-avatar").attr(
-            "src",
-            avatarUrl + "?t=" + Date.now()
-        );
-
-        $("#settings-avatar").attr(
-            "src",
-            avatarUrl + "?t=" + Date.now()
-        );
-
-    }
-    catch(error) {
-
-        console.error(
-            "Avatar load failed:",
-            error
-        );
-    }
-}
-
-async function saveProfileAutomatically(changes) {
-    try {
-        if (!userSettings.fbuid) {
-            throw new Error("No se ha encontrado el usuario.");
-        }
-
-        await updateUserDB_P(userSettings.fbuid, changes);
-
-        saveSession();
-
-        await refreshProfilePages();
-
-        console.log("Perfil actualizado correctamente.");
-    }
-    catch (error) {
-        console.error("Error al guardar el perfil:", error);
-        alert("No se han podido guardar los cambios.");
-    }
-}
-
-
 $(document).on("change", "#new-username", async function() {
 
     const alias = $(this).val().trim();
@@ -662,178 +342,13 @@ $(document).on("change", "#lang-select", async function() {
 $(document).on(
     "vclick",
     "#fonkids-login",
-    async function () {
-
-        try {
-
-            const email = $("#login-email").val().trim();
-
-            const password = $("#login-password").val();
-
-            // FIREBASE LOGIN
-            const firebaseUid =
-                await signinFB_P(
-                    email,
-                    password
-                );
-
-            console.log(
-                "Logged in:",
-                firebaseUid
-            );
-
-            // SUPABASE PROFILE
-            const supabaseUid =
-                await signinSB_P(
-                    email,
-                    password
-                );
-            
-            console.log(
-                "Supabase UID:",
-                supabaseUid
-            );
-
-            let userData = await getUserInfoDB_P(firebaseUid);
-            
-            if(userData.app_role == "student"){
-                alert("Ikasleentzako aplikazioa ez da hau! :(");
-
-                $.mobile.changePage(
-                    "#page-t-0"
-                );
-
-                return(false);
-            }
-
-            if (userData.app_role !== "teacher" && userData.app_role !== "student") {
-            
-                userData = {
-                    username: userSettings.email.split("@")[0],
-                    email: userSettings.email,
-                    app_role: "teacher",
-                    hizkuntza: "eu",
-                    pfp: "pfp.jpeg",
-                    role: "authenticated",
-                    sbuid: supabaseUid,
-                    createdAt: Date.now()
-                };
-            
-                await insertNewUserDB_P(
-                    firebaseUid,
-                    userData
-                );
-            
-                console.log(
-                    "Created missing RTDB user:",
-                    firebaseUid
-                );
-            }
-        
-            // LOCAL SESSION
-            userSettings.fbuid = firebaseUid;
-            userSettings.sbuid = supabaseUid;
-            userSettings.email = userData.email;
-            userSettings.alias = userData.username;
-            userSettings.app_role = userData.app_role;
-            userSettings.hizkuntza = userData.hizkuntza;
-            userSettings.pfp = "pfp.jpeg";
-            userSettings.lastLogin = new Date().toISOString();
-
-            saveSession();
-            $.mobile.changePage(
-                "#page-t-1"
-            );
-
-        }
-        catch(error) {
-
-            console.error(error);
-
-            alert(
-                t("alert_login_failed") +
-                "\n" +
-                error.message
-            );
-
-        }
-
-    }
+    login
 );
 
 $(document).on(
     "vclick",
     "#fonkids-signup",
-    async function () {
-
-        try {
-
-            const email = $("#signup-email").val();
-            const password = $("#signup-password").val();
-            const alias =
-                $("#signup-alias").val();
-
-            // 1. FIREBASE AUTH
-            const firebaseUid =
-                await signupFB_P(
-                    email,
-                    password
-                );
-
-            console.log(
-                "Firebase UID:",
-                firebaseUid
-            );
-
-            // 2. SUPABASE PROFILE
-            const supabaseUid =
-                await signupSB_P(
-                    email,
-                    password
-                );
-            
-            console.log(
-                "Supabase UID:",
-                supabaseUid
-            );
-
-            await insertNewUserDB_P(firebaseUid, {
-                username:  alias,
-                email:     email,
-                app_role:  "teacher",
-                hizkuntza: "eu",
-                pfp:       "",
-                role:      "authenticated",
-                sbuid: supabaseUid,
-                createdAt: Date.now()
-            });
-
-            // 3. LOCAL SESSION
-            userSettings.fbuid = firebaseUid;
-            userSettings.sbuid = supabaseUid;
-            userSettings.email = email;
-            userSettings.alias = alias;
-            userSettings.pfp = "pfp.jpeg";
-            userSettings.lastLogin = new Date().toISOString();
-
-            saveSession();
-
-            alert(t("account"));
-            $.mobile.changePage("#page-t-1");
-
-        }
-        catch(error) {
-
-            console.error(error);
-
-            alert(
-                t("alert_error") +
-                "\n" +
-                error.message
-            );
-        }
-
-    }
+    signup
 );
 
 // esta función si tenemos 4327894 grupos va a echar el freno madaleno porque estamos polleando los irakasleIDs uno a uno contra users en busca del username del irakasle
@@ -1128,349 +643,6 @@ async function refreshAriketak() {
     }
 }
 
-
-
-
-//Ikasle-zerrendak kudeatzeko
-async function refreshIkasleak() {
-    const groupId = userSettings.selectedGroup;
-    const taldeak = await getTaldeakDB_P();
-
-    const taldea =
-        taldeak.find(
-            t => t.id === groupId
-        );
-
-    const isOwner = taldea?.irakasleaId === userSettings.fbuid;
-
-    console.log("Group owner:", isOwner);
-    
-    // Group name
-    $("#group-title").prop("disabled", !isOwner);
-    
-    // Add students
-    setEnabled($("#ikasle-gehitu"), isOwner);
-    
-    // Delete group
-    setEnabled($("#delete-group"), isOwner);
-    
-    // Kick students
-    setEnabled($(".kick-student"), isOwner);
-
-    if (taldea) {
-        $("#group-title").val(
-            taldea.izena
-        );
-    }
-    else {
-        $("#group-title").val(
-            "Talde ezezaguna"
-        );
-    }
-    let students;
-
-    if (userSettings.addMode) {
-    
-        $("#ikasleGuztiak").show();
-        $("#taldekoIkasleak").hide();
-        $("#ikasle-gehitu").addClass("ui-disabled");
-        students = await getKanpokoIkasleakDB_P(groupId);
-    
-    }
-    else {
-        $("#ikasleGuztiak").hide();
-        $("#taldekoIkasleak").show();
-        $("#ikasle-gehitu").removeClass("ui-disabled");
-        students = await getIkasleakTaldeArabera(groupId);
-    
-    }
-
-    console.log(
-        "Students returned:",
-        students
-    );
-
-    const block = $("#Student-list");
-    block.empty();
-    for (const student of students) {
-        console.log(
-            "Rendering student:",
-            student
-        );
-
-        console.log(
-            "Student ID:",
-            student.id
-        );
-
-        console.log(
-            "Student username:",
-            student.username
-        );
-
-        console.log(
-            "Student pfp:",
-            student.pfp
-        );
-
-        let avatarUrl =
-            "img/default-avatar.png";
-
-        try {
-
-            avatarUrl =
-                await getAvatarUrl(
-                    student.sbuid,
-                    "pfp.jpeg"
-                );
-
-            console.log(
-                "Avatar URL:",
-                avatarUrl
-            );
-
-        }
-        catch(error) {
-            console.error(
-                "Avatar fetch failed:",
-                student.sbuid,
-                error
-            );
-        }
-
-        //ikasle bat gehitu nahi dugunean ez dugu P8-ra joan nahi
-        const href = userSettings.addMode ? "#" : "#page-t-7";
-
-        const btn = $(
-
-            '<a href="' + href + '"' +
-            ' class="ui-btn ui-mini ui-btn-block ui-corner-all"' +
-            ' data-transition="none"' +
-            ' style="' +
-            'padding:0;' +
-            'display:block;' +
-            'width:100%;' +
-            'margin:8px 0;' +
-            'box-sizing:border-box;' +
-            'text-decoration:none;' +
-            '">'+
-
-            '<table style="width:100%; border-collapse:collapse;">' +
-            '<tbody>' +
-            '<tr>' +
-                '<td rowspan="2" style="width:60px; vertical-align:middle">' +
-                '<img src="' +
-                avatarUrl +
-                '" ' +
-                'style="' +
-                'width:48px;' +
-                'height:48px;' +
-                'border-radius:50%;' +
-                'object-fit:cover;' +
-                'border:1px solid #ccc;' +
-                '">' +
-                '</td>' +
-                '<td>' +
-                (student.username || "ALIASIK EZ DU!!") +
-                '</td>' +
-                (
-                    userSettings.addMode
-                    ? ''
-                    :
-                    '<td rowspan="2" style="width:50px;text-align:right;vertical-align:middle">' +
-                        '<button ' +
-                        'class="kick-student" ' +
-                        'data-student-id="' + student.id + '" ' +
-                        'data-student-name="' + (student.username || "") + '">' +
-                        '✖' +
-                        '</button>' +
-                    '</td>'
-                ) +
-                '</tr>' +
-                '<tr>' +
-                    '<td>' +
-                        'Puntuazioa: TBD' +
-                    '</td>' +
-                '<td></td>' +
-            '</tr>' +
-            '</tbody>' +
-            '</table>' +
-            '</a>'
-        );
-
-        btn.on(
-            "vclick",
-            async function() {
-        
-                if (userSettings.addMode) {
-        
-                    console.log("Adding student");
-                    console.log(userSettings.selectedGroup);
-                    console.log(student.id);
-                    
-                    console.log(
-                        "selectedGroup:",
-                        userSettings.selectedGroup
-                    );
-                    
-                    console.log(
-                        "student:",
-                        student.id
-                    );
-
-                    await addStudentToGroupDB_P(
-                        userSettings.selectedGroup,
-                        student.id
-                    );
-                    
-                    console.log("Student added");
-                    await refreshIkasleak();
-                    cancelAddMode();
-                    saveSession();
-                    return;
-                }
-        
-                userSettings.selectedStudent = student.id;
-                saveSession();
-        
-            }
-        );
-        console.log(
-            "Generated HTML:"
-        );
-        console.log(
-            btn[0].outerHTML
-        );
-        block.append(btn);
-        setEnabled(btn.find(".kick-student"), isOwner);
-    }
-    console.log(
-        "Student list rendered."
-    );
-}
-
-//Ikasle baten profila erakusteko osotasunean
-async function refreshStudentProfile() {
-
-    const studentId = userSettings.selectedStudent;
-
-    if (!studentId)
-        return;
-
-    const student =
-        await getUserInfoDB_P(
-            studentId
-        );
-
-    $("#student-name").text(student.username || "-");
-    $("#student-email").text(student.email || "-");
-    $("#student-fbuid").text(student.fbuid || "-");
-    $("#student-sbuid").text(student.sbuid || "-");
-    $("#student-role").text(student.app_role || "-");
-    $("#student-language").text(student.hizkuntza || "-");
-    $("#student-last-login").text(student.lastLogin || "-");
-    try {
-
-        const avatarUrl =
-            await getAvatarUrl(
-                student.sbuid,
-                "pfp.jpeg"
-            );
-
-            $.mobile.changePage(
-                "#page-t-1"
-            );
-
-        }
-        catch(error) {
-
-            console.error(error);
-
-            alert(
-                t("alert_login_failed") +
-                "\n" +
-                error.message
-            );
-
-        }
-
-    }
-
-$(document).on(
-    "vclick",
-    "#fonkids-signup",
-    async function () {
-
-        try {
-
-            const email = $("#signup-email").val();
-            const password = $("#signup-password").val();
-            const alias =
-                $("#signup-alias").val();
-
-            // 1. FIREBASE AUTH
-            const firebaseUid =
-                await signupFB_P(
-                    email,
-                    password
-                );
-
-            console.log(
-                "Firebase UID:",
-                firebaseUid
-            );
-
-            // 2. SUPABASE PROFILE
-            const supabaseUid =
-                await signupSB_P(
-                    email,
-                    password
-                );
-            
-            console.log(
-                "Supabase UID:",
-                supabaseUid
-            );
-
-            await insertNewUserDB_P(firebaseUid, {
-                username:  alias,
-                email:     email,
-                app_role:  "teacher",
-                hizkuntza: "eu",
-                pfp:       "",
-                role:      "authenticated",
-                sbuid: supabaseUid,
-                createdAt: Date.now()
-            });
-
-            // 3. LOCAL SESSION
-            userSettings.fbuid = firebaseUid;
-            userSettings.sbuid = supabaseUid;
-            userSettings.email = email;
-            userSettings.alias = alias;
-            userSettings.pfp = "pfp.jpeg";
-            userSettings.lastLogin = new Date().toISOString();
-
-            saveSession();
-
-            alert(t("account"));
-            $.mobile.changePage("#page-t-1");
-
-        }
-        catch(error) {
-
-            console.error(error);
-
-            alert(
-                t("alert_error") +
-                "\n" +
-                error.message
-            );
-        }
-
-    }
-);
-
 // Orrien kargadoreak
 
 //Footer-a automatikoki babesteko!
@@ -1528,17 +700,6 @@ $(document).on(
     "#page-t-5",
     refreshTaldeak
 );
-
-//TEMPORARY START
-$(document).on("vclick", "#student-2", function() {
-    console.log("STUDENT-2 CLICKED!");
-});
-
-$(document).on("pageshow", "#page-t-5", function() {
-    console.log("P5 pageshow FIRED! :3");
-    refreshTaldeak();
-});
-//TEMPORARY END
 
 $(document).on(
     "pageshow",
@@ -1817,166 +978,6 @@ function P5_createLocalQuestion() {
 }
 
 
-// DBko enuntziatua audio-URL bat ote den begiratu
-function P5_isAudioUrl(value) {
-	return typeof value === "string" && /^https?:\/\//.test(value) &&
-		/\.(mp3|m4a|mp4|wav|ogg|aac|webm)(\?.*)?$/i.test(value);
-}
-
-// Grabatutako fitxategi lokal bat Blob bihurtu (Supabase-ra igotzeko)
-function P5_readLocalFileBlob(fileFullPath, mimeType) {
-
-    return new Promise(function (resolve, reject) {
-
-        window.resolveLocalFileSystemURL(
-            fileFullPath,
-            function (fileEntry) {
-
-                fileEntry.file(
-                    function (file) {
-
-                        console.log("Archivo de audio:", {
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            esBlobReal: file instanceof Blob
-                        });
-
-                        if (!file.size) {
-                            reject(new Error(t("audio_empty")));
-                            return;
-                        }
-
-                        const reader = new FileReader();
-
-                        reader.onloadend = function () {
-                            const buffer = reader.result;
-
-                            if (reader.error || !buffer || !buffer.byteLength) {
-                                reject(reader.error || new Error(t("audio_empty")));
-                                return;
-                            }
-
-                            resolve(new Blob([buffer], {
-                                type: mimeType || file.type || "audio/aac"
-                            }));
-                        };
-
-                        reader.onerror = function () {
-                            reject(reader.error);
-                        };
-
-                        reader.readAsArrayBuffer(file);
-                    },
-                    reject
-                );
-            },
-            reject
-        );
-    });
-}
-
-// Multimedia izena: {galderaId}_{hizkuntza}_{zer}.aac/.png
-function P5_mediaPath(fileBase, ext) {
-	return P5.questionId + "_" + P5.lang + "_" + fileBase + "." + ext;
-}
-
-// Grabagailu bat garbitu (existitzen den URLa erakutsi edo ezer ez)
-
-function P5_setRecorderSrc($rec, url) {
-    const $player = $rec.find(".rec-player");
-    const player = $player[0];
-
-    $rec.removeData("audioPath");
-
-    if (url) {
-        $rec.find(".rec-file-name").text(t("alert_audio"));
-
-        const $source = $rec.find(".rec-source");
-        $source.attr("src", url);
-        $source.removeAttr("type");
-
-        player.pause();
-        player.load();
-
-        $player.show();
-    } else {
-        player.pause();
-        $rec.find(".rec-file-name").text("");
-        $rec.find(".rec-source").removeAttr("src");
-        $player.hide();
-    }
-
-    setEnabled($rec.find(".btn-rec-start"), true);
-    setEnabled($rec.find(".btn-rec-stop"), false);
-}
-
-
-// Grabaketa berria (lokala) Supabase-ra igo; bestela existitzen den URLa itzuli
-async function P5_flushRecorder($rec, fileBase) {
-
-    const localPath = $rec.data("audioPath");
-
-    if (localPath) {
-
-        const blob = await P5_readLocalFileBlob(localPath);
-
-        // De momento conservamos AAC, pero usamos el MIME real
-        // si el sistema lo proporciona.
-        const mimeType = blob.type || "application/octet-stream";
-
-        const path = P5_mediaPath(fileBase, "aac");
-
-        console.log("Audio local:", localPath);
-        console.log("Audio MIME:", mimeType);
-        console.log("Audio tamaño:", blob.size);
-
-        await updateMultimedia(
-            P5.activityId,
-            path,
-            blob,
-            mimeType
-        );
-
-        $rec.removeData("audioPath");
-        $rec.find(".rec-file-name").text(path + " (Supabase-n)");
-
-        return getMultimediaUrl(P5.activityId, path);
-    }
-
-    const src = $rec.find(".rec-source").attr("src");
-
-    return (src && /^https?:/.test(src)) ? src : null;
-}
-
-// Aukeratutako irudia igo; bestela existitzen den URLa itzuli
-async function P5_flushImageInput($input, fileBase) {
-
-	const blob =
-		$input[0] && $input[0].files && $input[0].files[0];
-
-	if (blob) {
-
-		const ext =
-			blob.type.indexOf("png") >= 0 ? "png" : "jpg";
-
-		const path =
-			P5_mediaPath(fileBase, ext);
-
-		await updateMultimedia(
-			P5.activityId,
-			path,
-			blob,
-			blob.type
-		);
-
-		$input.val("");
-
-		return getMultimediaUrl(P5.activityId, path);
-	}
-
-	return $input.data("existingUrl") || null;
-}
 
 // Ariketa honetako beste galderen enuntziatua (hizkuntza berekoa) itzultzen du.
 // Berrienetik hasita bilatzen da; ezer ez badago, null.
@@ -3143,76 +2144,6 @@ function P5_cloneDraftValue(value) {
     return copy;
 }
 
-
-// Sube un archivo multimedia local y devuelve su URL.
-async function P5_uploadDraftMedia(media, activityId, questionId, lang, uploadedFiles) {
-    if (!media || !media.__localMedia) {
-        return media;
-    }
-
-    const cache = uploadedFiles._mediaCache || (uploadedFiles._mediaCache = new Map());
-    const cacheKey = media.type === "image" ? media.file : media.path;
-
-    if (cacheKey && cache.has(cacheKey)) {
-        return cache.get(cacheKey);
-    }
-
-    let file;
-    let extension;
-    let contentType;
-
-    if (media.type === "image") {
-        file = media.file;
-
-        if (!file) {
-            throw new Error(t("error_image_file_missing"));
-        }
-
-        const originalName = media.name || "image.jpg";
-        extension = originalName.includes(".")
-            ? originalName.split(".").pop().toLowerCase()
-            : "jpg";
-
-        contentType = media.mimeType || file.type || "image/jpeg";
-
-    } else if (media.type === "audio") {
-        if (!media.path) {
-            throw new Error(t("error_audio_file_missing"));
-        }
-
-        file = await P5_readLocalFileBlob(media.path);
-        extension = "aac";
-        contentType = file.type || "audio/aac";
-
-    } else {
-        throw new Error(t("error_file_missing"));
-    }
-
-    const safeQuestionId = questionId.replace(/[^a-zA-Z0-9_-]/g, "_");
-    const fileName =
-        safeQuestionId + "_" + lang + "_" +
-        Date.now() + "_" + Math.floor(Math.random() * 100000) +
-        "." + extension;
-
-    const storagePath = activityId + "/" + fileName;
-
-    await uploadFile(
-        "multimedia",
-        storagePath,
-        file,
-        contentType
-    );
-
-    uploadedFiles.push(storagePath);
-
-    const url = await getFileUrl("multimedia", storagePath);
-
-    if (cacheKey) cache.set(cacheKey, url);
-
-    return url;
-}
-
-
 // Recorre todos los campos y sustituye los medios locales por sus URLs.
 async function P5_resolveDraftMedia(value, activityId, questionId, lang, uploadedFiles) {
     if (value === null || value === undefined) {
@@ -3540,3 +2471,28 @@ $(document).on("vclick", "#toggle-lesson-list", function(e) {
     $(this).attr("aria-expanded", visible ? "true" : "false");
 
 });
+
+
+/* // DEBUG: Page navigation
+
+$(document).on("pagebeforechange", function(e, data) {
+
+    console.log(
+        "PAGE BEFORE CHANGE:",
+        data.toPage
+    );
+
+    console.trace(
+        "Navigation trace"
+    );
+
+});
+
+$(document).on("pagechange", function(e, data) {
+
+    console.log(
+        "PAGE CHANGED TO:",
+        $.mobile.activePage.attr("id")
+    );
+
+}); */
