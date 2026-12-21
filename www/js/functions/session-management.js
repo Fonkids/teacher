@@ -295,3 +295,26 @@ function loadSession() {
         return false;
     }
 }
+
+// Saioak itxi
+
+async function logout_P() {
+    
+    await auth.signOut();
+    await authSB.signOut();
+    localStorage.removeItem(
+        "fonkidsTeacherSettings"
+    );
+
+    userSettings = {
+
+        fbuid: "",
+        sbuid: "",
+        alias: "",
+        email: "",
+        language: "",
+        pfp: "pfp.jpeg"
+    
+    };
+
+}
