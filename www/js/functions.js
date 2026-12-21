@@ -1395,7 +1395,6 @@ async function refreshStudentProfile() {
         }
 
     }
-);
 
 $(document).on(
     "vclick",
