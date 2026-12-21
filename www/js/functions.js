@@ -271,7 +271,7 @@ function buildFooter(back, backLabel, next, nextLabel, nextIcon) {
         '<div data-role="footer" data-position="fixed" data-id="app-footer">' +
         '<table style="width:100%; table-layout:fixed; text-align:center;"><tr>' +
         '<td style="text-align:left;width:45%">' + backHtml + '</td>' +
-        '<td style="width:8%"><p style="margin:0">2026<br/>2027</p></td>' +
+        '<td style="width:10%"><p style="margin:0">2026<br/>2027</p></td>' +
         '<td style="text-align:right;width:45%">' + nextHtml + '</td>' +
         '</tr></table></div>';
 
@@ -285,12 +285,12 @@ function backBtn(target, label) {
     if (target === "back") { // history back
         return '<a href="#" data-rel="back" class="ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-i18n="' + label + '">' + t(label) + '</a>';
     }
-    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="none" data-direction="reverse" data-i18n="' + label + '">' + t(label) + '</a>';
+    return '<a href="' + target + '" class="btn-back ui-btn ui-icon-arrow-l ui-btn-icon-left ui-mini ui-corner-all" data-transition="slidefade" data-direction="reverse" data-i18n="' + label + '">' + t(label) + '</a>';
 }
 
 function nextBtn(next, label, icon) {
     return next
-        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="none" data-i18n="' + label + '">' + t(label) + '</a>'
+        ? '<a href="' + next + '" class="btn-next ui-btn ui-icon-' + (icon || "plus") + ' ui-btn-icon-right ui-mini ui-corner-all" data-transition="slidefade" data-i18n="' + label + '">' + t(label) + '</a>'
         : '';
 }
 
@@ -443,7 +443,7 @@ document.addEventListener("deviceready", function () {
                 const uploadResult =
                     await updateAvatar(
                         userSettings.sbuid,
-                        filename,
+                        "pfp.jpeg",
                         blob,
                         blob.type
                     );
@@ -483,130 +483,6 @@ document.addEventListener("deviceready", function () {
         }
     );
 });
-
-// Login eta Login-a mantentzeko
-
-async function autoLogin_P() {
-
-    try {
-
-        if (!loadSession()) {
-
-            console.log(
-                "No saved local session"
-            );
-
-            return false;
-        }
-
-        const firebaseUid =
-            await getCurrentFirebaseUid_P();
-
-        const supabaseUid =
-            await getCurrentSupabaseUid_P();
-
-        if (!firebaseUid) {
-
-            console.log(
-                "Firebase session missing"
-            );
-
-            return false;
-        }
-
-        if (!supabaseUid) {
-
-            console.log(
-                "Supabase session missing"
-            );
-
-            return false;
-        }
-
-        const userData =
-            await getUserInfoDB_P(
-                firebaseUid
-            );
-
-        if (!userData) {
-
-            console.log(
-                "RTDB user not found"
-            );
-
-            return false;
-        }
-
-        userSettings.fbuid = firebaseUid;
-        userSettings.sbuid = supabaseUid;
-        userSettings.email = userData.email;
-        userSettings.alias = userData.username;
-        userSettings.app_role = userData.app_role;
-        userSettings.hizkuntza = userData.hizkuntza;
-        userSettings.pfp = userData.pfp || "pfp.jpeg";
-        userSettings.lastLogin = new Date().toISOString();
-
-        saveSession();
-
-        console.log(
-            "Auto-login successful"
-        );
-
-        return true;
-
-    }
-    catch(error) {
-
-        console.error(
-            "Auto-login failed",
-            error
-        );
-
-        return false;
-
-    }
-
-}
-
-function saveSession() {
-
-    localStorage.setItem(
-        "fonkidsTeacherSettings",
-        JSON.stringify(userSettings)
-    );
-}
-
-function loadSession() {
-
-    const saved =
-        localStorage.getItem(
-            "fonkidsTeacherSettings"
-        );
-
-    if (!saved) {
-        return false;
-    }
-
-    try {
-
-        const settings =
-            JSON.parse(saved);
-
-        userSettings =
-            settings;
-
-        return true;
-
-    } catch(error) {
-
-        console.error(
-            "Session load error:",
-            error
-        );
-
-        return false;
-    }
-}
 
 document.addEventListener(
     "deviceready",
@@ -691,11 +567,9 @@ async function refreshProfilePages() {
         userSettings.lastLogin || "-"
     );
 
-    // Actualizar los campos del perfil
-    $("#new-username").val(userSettings.alias || "");
-
-    // Mostrar el idioma guardado
-    $("#lang-select").val(userSettings.hizkuntza || "eu");
+    $("#new-username").val(
+        userSettings.alias
+    );
 
     // ---------- AVATAR ----------
     try {
@@ -867,12 +741,6 @@ $(document).on(
             userSettings.lastLogin = new Date().toISOString();
 
             saveSession();
-/*             alert(
-                t("alert_fetched_data_sample")
-                    .replace("{username}", userData.username)
-                    .replace("{role}", userData.app_role)
-            ); */
-
             $.mobile.changePage(
                 "#page-t-1"
             );
@@ -1509,144 +1377,100 @@ async function refreshStudentProfile() {
                 "pfp.jpeg"
             );
 
-        $("#student-avatar").attr(
-            "src",
-            avatarUrl + "?t=" + Date.now()
-        );
-
-    }
-    catch(error) {
-        console.log(
-            "No avatar for student",
-            student.id
-        );
-    }
-
-}
-
-//Ikasle bat taldetik kanporatzeko
-async function addStudentToGroupDB_P(groupId, studentId) {
-
-    await dbRef
-        .child("taldeak/" + groupId + "/kideak/" + studentId)
-        .set(true);
-
-}
-
-//Ikasle zerrendan bilatzeko
-
-$(document).on(
-    "input keyup",
-    "#student-search-in-class",
-    function () {
-
-        const filter =
-            $(this)
-            .val()
-            .toLowerCase();
-
-        console.log(
-            "Search filter:",
-            filter
-        );
-
-        $("#Student-list a").each(function () {
-
-            const text =
-                $(this)
-                .text()
-                .toLowerCase();
-
-            const match =
-                text.includes(filter);
-
-            console.log(
-                text,
-                match
+            $.mobile.changePage(
+                "#page-t-1"
             );
-
-            $(this).toggle(match);
-
-        });
-
-    }
-);
-
-// Ikasle berriak taldetara gehitzeko
-
-$(document).on(
-    "vclick",
-    "#ikasle-gehitu",
-    function () {
-
-        userSettings.addMode = true;
-        $("#add-mode-banner").show();
-        $("#ikasleGuztiak").show();
-        $("#taldekoIkasleak").hide();
-        saveSession();
-        refreshIkasleak();
-    }
-);
-
-$(document).on(
-    "vclick",
-    ".kick-student",
-    async function(e) {
-
-        e.preventDefault();
-        e.stopPropagation();
-
-        const studentId = $(this).data("student-id");
-        const studentName = $(this).data("student-name");
-
-        if (!confirm(studentName + " taldetik kendu?")) {
-            return;
-        }
-        try {
-            await removeStudentFromGroupDB_P(
-                userSettings.selectedGroup,
-                studentId
-            );
-            await refreshIkasleak();
 
         }
         catch(error) {
+
             console.error(error);
-            alert(t("error_st"));
+
+            alert(
+                t("alert_login_failed") +
+                "\n" +
+                error.message
+            );
+
         }
 
     }
 );
 
-async function getKanpokoIkasleakDB_P(groupId) {
-    const queryResult =
-        await dbRef
-        .child("taldeak/" + groupId)
-        .get();
-    if (!queryResult.exists()) {
-        return [];
+$(document).on(
+    "vclick",
+    "#fonkids-signup",
+    async function () {
+
+        try {
+
+            const email = $("#signup-email").val();
+            const password = $("#signup-password").val();
+            const alias =
+                $("#signup-alias").val();
+
+            // 1. FIREBASE AUTH
+            const firebaseUid =
+                await signupFB_P(
+                    email,
+                    password
+                );
+
+            console.log(
+                "Firebase UID:",
+                firebaseUid
+            );
+
+            // 2. SUPABASE PROFILE
+            const supabaseUid =
+                await signupSB_P(
+                    email,
+                    password
+                );
+            
+            console.log(
+                "Supabase UID:",
+                supabaseUid
+            );
+
+            await insertNewUserDB_P(firebaseUid, {
+                username:  alias,
+                email:     email,
+                app_role:  "teacher",
+                hizkuntza: "eu",
+                pfp:       "",
+                role:      "authenticated",
+                sbuid: supabaseUid,
+                createdAt: Date.now()
+            });
+
+            // 3. LOCAL SESSION
+            userSettings.fbuid = firebaseUid;
+            userSettings.sbuid = supabaseUid;
+            userSettings.email = email;
+            userSettings.alias = alias;
+            userSettings.pfp = "pfp.jpeg";
+            userSettings.lastLogin = new Date().toISOString();
+
+            saveSession();
+
+            alert(t("account"));
+            $.mobile.changePage("#page-t-1");
+
+        }
+        catch(error) {
+
+            console.error(error);
+
+            alert(
+                t("alert_error") +
+                "\n" +
+                error.message
+            );
+        }
 
     }
-
-    const taldea =
-        queryResult.val();
-
-    const currentMembers =
-        Object.keys(
-            taldea.kideak || {}
-        );
-
-    const allStudents =
-        await getIkasleGuztiakDB_P();
-
-    return allStudents.filter(
-
-        s =>
-        !currentMembers.includes(
-            s.id
-        )
-    );
-}
+);
 
 // Orrien kargadoreak
 
@@ -1705,6 +1529,17 @@ $(document).on(
     "#page-t-5",
     refreshTaldeak
 );
+
+//TEMPORARY START
+$(document).on("vclick", "#student-2", function() {
+    console.log("STUDENT-2 CLICKED!");
+});
+
+$(document).on("pageshow", "#page-t-5", function() {
+    console.log("P5 pageshow FIRED! :3");
+    refreshTaldeak();
+});
+//TEMPORARY END
 
 $(document).on(
     "pageshow",
@@ -2227,7 +2062,10 @@ async function refreshGalderaEditor() {
             Object.keys(questionVersions).length === 0
         ) {
             throw new Error(
-                P5_text("error_question_not_found", { questionId: P5.questionId })
+                t("error_question_not_found").replace(
+                    "{questionId}",
+                    P5.questionId
+                )
             );
         }
 
@@ -2713,7 +2551,7 @@ async function saveGalderaP5() {
         mota === "mp" &&
         !erantzunak.some(a => a.zuzena === true)
     ) {
-        alert(P5_text("alert_no_correct_answer", { questionId: P5.questionId }));
+        alert(t("alert_no_correct_answer"));
         return false;
     }
 
@@ -2752,7 +2590,9 @@ async function saveGalderaP5() {
         );
 
         alert(
-            P5_text("alert_saved_locally", { questionId: P5.questionId, lang: lang })
+            t("alert_saved_locally")
+                .replace("{questionId}", P5.questionId)
+                .replace("{lang}", lang)
         );
 
     } else {
@@ -3095,7 +2935,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
 
 		if (saved) {
             P5_NEW = null;
-			$.mobile.changePage("#page-t-3", { transition: "none" });
+			$.mobile.changePage("#page-t-3", { transition: "slidefade" });
 		}
 
 	}
@@ -3111,248 +2951,38 @@ $(document).on("vclick", ".btn-next", async function (e) {
 });
 
 // Galdera osoa ezabatu (hizkuntza guztiak)
-// ---------- EZABATZEA: galdera / ariketa osoa (Firebase + Supabase) ----------
 
-// Mezuak: gakoa hizkuntza-fitxategian ez badago, testu lehenetsia erabiltzen da
-function P5_msg(key, fallback) {
-    const m = t(key);
-    return (!m || m === key) ? fallback : m;
-}
-
-// Testu bat itzultzen du eta {izena} markatzaileak ordezkatzen ditu
-// (maiuskulak berdin dio, eta agerraldi guztiak ordezkatzen dira).
-function P5_text(key, vars) {
-    let m = t(key);
-
-    Object.keys(vars || {}).forEach(function (name) {
-        let value = vars[name];
-
-        // Zirriborroko ID-etatik denbora-zigilua kentzen da: g02-20261213-101500 -> g02
-        if (name === "questionId") {
-            value = String(value).replace(/-\d{8}-\d{6}$/, "");
-        }
-
-        m = m.replace(new RegExp("\\{" + name + "\\}", "gi"), function () {
-            return String(value);
-        });
-    });
-
-    return m;
-}
-
-// Supabase "multimedia" bucket-eko URL batetik fitxategiaren bidea ateratzen du (adib. A1/g01_eu_123.aac)
-function P5_storagePathFromUrl(url) {
-    if (typeof url !== "string") return null;
-
-    const m = url.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/multimedia\/([^?#]+)/);
-    if (!m) return null;
-
-    try {
-        return decodeURIComponent(m[1]);
-    } catch (e) {
-        return m[1];
-    }
-}
-
-// Objektu baten barruko multimedia fitxategi guztien bideak biltzen ditu
-function P5_collectMediaPaths(value, out) {
-    out = out || new Set();
-
-    if (typeof value === "string") {
-        const path = P5_storagePathFromUrl(value);
-        if (path) out.add(path);
-    } else if (Array.isArray(value)) {
-        value.forEach(function (v) { P5_collectMediaPaths(v, out); });
-    } else if (value && typeof value === "object") {
-        Object.keys(value).forEach(function (k) { P5_collectMediaPaths(value[k], out); });
-    }
-
-    return out;
-}
-
-// Fitxategiak Supabase-tik ezabatu. Huts egindakoen bideak itzultzen ditu.
-async function P5_deleteStorageFiles(paths) {
-    const failed = [];
-
-    for (const path of paths) {
-        try {
-            await deleteFile("multimedia", path);
-        } catch (error) {
-            console.error("No se pudo eliminar el archivo:", path, error);
-            failed.push(path);
-        }
-    }
-
-    return failed;
-}
-
-// Galdera bat ezabatu (hizkuntza guztiak). Huts egin duten fitxategien zerrenda itzultzen du.
-async function P5_deleteQuestion(activityId, questionId) {
-
-    // Zirriborroa: ez dago ezer igota
-    if (activityId.startsWith("LOCAL_")) {
-        if (P5_DRAFT && P5_DRAFT.activityId === activityId) {
-            delete P5_DRAFT.galderak[questionId];
-
-            if (P5_DRAFT.currentQuestionId === questionId) {
-                P5_DRAFT.currentQuestionId = null;
-            }
-        }
-        return [];
-    }
-
-    // Argitaratutako ariketa: Firebase + Supabase
-    const versions = await getGalderaDB_P(activityId, questionId);
-    const activity = await getAriketaDB_P(activityId);
-
-    // Ariketako beste galderek erabiltzen dituzten fitxategiak ez dira ezabatzen
-    const usedByOthers = new Set();
-    const questions = (activity && activity.galderak) || {};
-
-    Object.keys(questions).forEach(function (id) {
-        if (id !== questionId) P5_collectMediaPaths(questions[id], usedByOthers);
-    });
-
-    const paths = Array.from(P5_collectMediaPaths(versions))
-        .filter(function (p) { return !usedByOthers.has(p); });
-
-    await deleteGalderaDB_P(activityId, questionId);   // lehenengo datu-basea
-
-    return await P5_deleteStorageFiles(paths);
-}
-
-// Ariketa osoa ezabatu. Huts egin duten fitxategien zerrenda itzultzen du.
-async function P5_deleteExercise(activityId) {
-
-    // Zirriborroa
-    if (activityId.startsWith("LOCAL_")) {
-        P5_DRAFT = {
-            activityId: null,
-            izena: "",
-            mota: "mp",
-            galderak: {},
-            currentQuestionId: null,
-            createdAt: null
-        };
-        return [];
-    }
-
-    // Argitaratutako ariketa: Firebase + Supabase
-    const activity = await getAriketaDB_P(activityId);
-    const paths = Array.from(P5_collectMediaPaths(activity || {}));
-
-    await deleteAriketaDB_P(activityId);               // lehenengo datu-basea
-
-    return await P5_deleteStorageFiles(paths);
-}
-
-var P5_deleting = false;
-
-$(document).on("vclick", "#remove-question", async function (e) {
+$(document).on("vclick", "#remove-question", function (e) {
     e.preventDefault();
     e.stopPropagation();
 
-    const activityId = P5.activityId || userSettings.selectedActivity;
-    const questionId = P5.questionId;
-
-    if (!activityId || !questionId || P5_deleting) return;
+    if (!P5.questionId) return;
 
     if (!confirm(
-        P5_text("confirm_delete_question", { questionId: questionId })
+        t("confirm_delete_question").replace(
+            "{questionId}",
+            P5.questionId
+        )
     )) {
         return;
     }
 
-    P5_deleting = true;
-    $.mobile.loading("show");
+    delete P5_DRAFT.galderak[P5.questionId];
 
-    try {
-        const failed = await P5_deleteQuestion(activityId, questionId);
 
-        P5_NEW = null;
-        P5.questionId = null;
-        P5.versions = {};
-        userSettings.selectedQuestion = null;
-        saveSession();
+    P5_DRAFT.currentQuestionId = null;
+    P5.questionId = null;
+    P5.versions = {};
 
-        if (failed.length) {
-            alert(P5_msg("alert_delete_files_failed",
-                         "Ezabatu da, baina fitxategi batzuk ez dira ezabatu / Eliminado, pero algunos archivos no se pudieron borrar"));
-        }
 
-        $.mobile.changePage("#page-t-3", { transition: "none" });
+    userSettings.selectedQuestion = null;
+    saveSession();
 
-    } catch (error) {
-        console.error("Error al eliminar la galdera:", error);
+    console.log("Pregunta eliminada del borrador.");
 
-        alert(
-            P5_msg(t("alert_delete_error")) +
-            "\n" +
-            (error && error.message ? error.message : "")
-        );
-
-    } finally {
-        $.mobile.loading("hide");
-        P5_deleting = false;
-    }
-});
-
-$(document).on("vclick", "#btn-delete-exercise", async function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const activityId = userSettings.selectedActivity;
-
-    if (!activityId || P5_deleting) return;
-
-    const name = ($("#activity-title").val() || activityId).trim();
-
-    if (!confirm(
-        P5_msg("confirm_delete_exercise",
-               "\"{name}\" ariketa ezabatu? / ¿Eliminar el ejercicio \"{name}\"?")
-            .replace("{name}", name)
-    )) {
-        return;
-    }
-
-    P5_deleting = true;
-    $.mobile.loading("show");
-
-    try {
-        const failed = await P5_deleteExercise(activityId);
-
-        P5.activityId = null;
-        P5.questionId = null;
-        P5.versions = {};
-        P5_NEW = null;
-
-        userSettings.selectedActivity = null;
-        userSettings.selectedQuestion = null;
-        saveSession();
-
-        alert(
-            failed.length
-                ? P5_msg("alert_delete_files_failed",
-                         "Ezabatu da, baina fitxategi batzuk ez dira ezabatu / Eliminado, pero algunos archivos no se pudieron borrar")
-                : P5_msg("alert_exercise_deleted",
-                         "Ariketa ezabatu da / Ejercicio eliminado")
-        );
-
-        $.mobile.changePage("#page-t-2", { transition: "none" });
-
-    } catch (error) {
-        console.error("Error al eliminar el ejercicio:", error);
-
-        alert(
-            P5_msg("alert_delete_error", "Errorea ezabatzean / Error al eliminar") +
-            "\n" +
-            (error && error.message ? error.message : "")
-        );
-        
-    } finally {
-        $.mobile.loading("hide");
-        P5_deleting = false;
-    }
+    $.mobile.changePage("#page-t-3", {
+        transition: "slidefade"
+    });
 });
 
 
@@ -3415,7 +3045,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
     
             $.mobile.changePage(
                 "#page-t-3",
-                { transition: "none" }
+                { transition: "slidefade" }
             );
     
         }
@@ -3474,7 +3104,7 @@ $(document).on("vclick", ".btn-next", async function (e) {
             saveSession();
     
             $.mobile.changePage("#page-t-4", {
-                transition: "none"
+                transition: "slidefade"
             });
     
         } catch (error) {
@@ -3683,14 +3313,16 @@ async function P5_publishExercise() {
     
         if (!version) {
             alert(
-                P5_text("alert_question_not_completed", { questionId: questionId })
+                t("alert_question_not_completed")
+                    .replace("{questionId}", questionId)
             );
             return;
         }
     
         if (!P5_hasStatement(version.enuntziatua)) {
             alert(
-                P5_text("alert_missing_statement", { questionId: questionId })
+                t("alert_missing_statement")
+                    .replace("{questionId}", questionId)
             );
             return;
         }
@@ -3700,7 +3332,8 @@ async function P5_publishExercise() {
             version.erantzunak.length === 0
         ) {
             alert(
-                P5_text("alert_missing_answers", { questionId: questionId })
+                t("alert_missing_answers")
+                    .replace("{questionId}", questionId)
             );
             return;
         }
@@ -3717,7 +3350,8 @@ async function P5_publishExercise() {
                 return answer.zuzena === true;
             })) {
                 alert(
-                    P5_text("alert_no_correct_answer", { questionId: questionId })
+                    t("alert_no_correct_answer")
+                        .replace("{questionId}", questionId)
                 );
                 return;
             }
