@@ -438,34 +438,41 @@ function cancelAddMode() {
 // Orria erakusten denean: Firebase-tik kargatu
 $(document).on("pageshow", "#page-t-4", refreshGalderaEditor);
 
-// Hurrengoa botoia = GORDE (P5-ean bakarrik)
-$(document).on("vclick", ".btn-next", async function (e) {
+// P5: Galdera gordetzeko botoia
+$(document).on("vclick", "#page-t-4 .btn-next", async function(e) {
 
-	if ($.mobile.activePage.attr("id") !== "page-t-4") {
-		return;
-	}
+    e.preventDefault();
+    e.stopImmediatePropagation();
 
-	e.preventDefault();
-	e.stopPropagation();
+    console.log("P5 SAVE BUTTON CLICKED");
 
-	try {
+    console.log("Activity:", P5.activityId);
+    console.log("Question:", P5.questionId);
+    console.log("Draft:", P5_DRAFT);
 
-		const saved =
-			await saveGalderaP5();
+    try {
 
-		if (saved) {
+        const saved = await saveGalderaP5();
+
+        console.log("saveGalderaP5 returned:", saved);
+
+        if (saved) {
+
             P5_NEW = null;
-			$.mobile.changePage("#page-t-3", { transition: "slidefade" });
-		}
 
-	}
-	catch (error) {
-        console.error(t("alert_error_saving"), error);
-    
+            $.mobile.changePage("#page-t-3", {
+                transition: "slidefade"
+            });
+        }
+
+    } catch(error) {
+
+        console.error("P5 SAVE FAILED:", error);
+
         alert(
             t("alert_error_saving") +
             "\n" +
-            (error && error.message ? error.message : "")
+            error.message
         );
     }
 });

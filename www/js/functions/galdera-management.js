@@ -52,6 +52,16 @@ async function refreshGalderak() {
 
     $block.empty();
 
+    // Argitaratzeko botoia zirriborro lokaletan soilik erakutsi
+    const isDraft = !!(
+        activityId &&
+        activityId.startsWith("LOCAL_") &&
+        P5_DRAFT &&
+        P5_DRAFT.activityId === activityId
+    );
+
+    $("#publish-wrap").toggle(isDraft);
+
     if (!activityId) {
         console.log(t("msg_no_activity_selected"));
         return;
