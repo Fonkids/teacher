@@ -19,38 +19,88 @@
  * <http://www.gnu.org/licenses/>.
  */
 
+
+// ===== FITXATEGI BIDEAK =====
+
 var appDirs = {
 	baseStorage: function() { return cordova.file.externalDataDirectory; },
 	baseStorageAudio: function() { return this.baseStorage() + "audio/"; },
 	baseStorageImages: function() { return this.baseStorage() + "images/"; },
 };
 
-var pageT = {//V3
-	load: function(i) {
-//		console.log("load 1");
 
-		$("#question-" + i).text("QUESTION " + (parseInt(i) + 1) + ": " + tests[i].question);
-
-		$("label[id|='label-radio-choice-" + i + "']").each(
-			function(rI) {
-				$(this).text(tests[i].resp[rI].text);
-			}
-		);
-
-//		console.log("load 2");
-	}
-}
+// ===== ERABILTZAILEAREN EGOERA INFORMAZIOA =====
 
 var userSettings = {
-	//TEMPORARILY HARD-CODED!
     fbuid: '',
 	sbuid: '',
     alias: "",
     email: "",
     language: "",
-	//This just references what file to get from supabase's bucket where it'll be named like so: /uid/pfp
+	//This just references what file to get from supabase's bucket where it'll be named like so: /uid/pfp.jpeg
     pfp: "pfp.jpeg"
 };
+
+// ===== GALDERA EDITOREA =====
+
+// ---------- Mota mapak (DB <-> UI) ----------
+var P5_MOTA_TO_UI = {
+	mp: "multiple-choice",
+	lz: "soup",
+	lt: "join",
+	ah: "classify"
+};
+
+var P5_UI_TO_MOTA = {
+    "multiple-choice": "mp",
+    "soup": "lz",
+    "join": "lt",
+    "classify": "ah"
+};
+
+// Editorearen egoera
+var P5 = {
+	activityId: null,
+	questionId: null,
+	lang: "eu",
+	versions: {}
+};
+
+// Dekorazio translator-a
+
+function motaLabel(mota) {
+
+    switch(mota) {
+
+        case "mp":
+            return "Multiple Choice";
+
+        case "lz":
+            return "Letra Zopa";
+
+        case "lt":
+            return "Lotu";
+
+        case "ah":
+            return "Klasifikazioa";
+
+        default:
+            return mota;
+    }
+}
+
+//Galdera lokalen datuak
+var P5_DRAFT = {
+    activityId: null,
+    izena: "",
+    mota: "mp",
+    galderak: {},
+    currentQuestionId: null,
+    createdAt: null
+};
+
+
+// ===== AUDIO =====
 
 var audio = {//V2
 	media: null,

@@ -64,3 +64,96 @@ async function refreshAriketak() {
         );
     }
 }
+
+// Ariketa oso bat ezabatzeko
+async function ezabatuAriketa(e){
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const activityId =
+        userSettings.selectedActivity;
+
+    if (!activityId) {
+        console.error("No activity selected");
+        return;
+    }
+
+    // Zirriborro lokala bada
+    if (activityId.startsWith("LOCAL_")) {
+
+        if (!confirm(
+            "Zirriborro hau ezabatu?"
+        )) {
+            return;
+        }
+
+        P5_DRAFT = {
+            activityId: null,
+            izena: "",
+            mota: "mp",
+            galderak: {},
+            currentQuestionId: null,
+            createdAt: null
+        };
+
+        userSettings.selectedActivity = null;
+        userSettings.selectedQuestion = null;
+
+        saveSession();
+
+        $.mobile.changePage("#page-t-2");
+        return;
+    }
+
+    // Firebase-ko ariketa bada
+    const activityName =
+        $("#activity-title").val() || activityId;
+
+    if (!confirm(
+        '"' + activityName + '" ezabatu?\n\n' +
+        "Ekintza hau ezin da desegin."
+    )) {
+        return;
+    }
+
+    try {
+
+        console.log(
+            "Deleting activity:",
+            activityId
+        );
+
+        await deleteAriketaDB_P(activityId);
+
+        userSettings.selectedActivity = null;
+        userSettings.selectedQuestion = null;
+
+        saveSession();
+
+        console.log(
+            "Activity deleted:",
+            activityId
+        );
+
+        $.mobile.changePage(
+            "#page-t-2",
+            { transition: "slidefade" }
+        );
+
+    }
+    catch(error) {
+
+        console.error(
+            "Error deleting activity:",
+            error
+        );
+
+        alert(
+            "Errorea ariketa ezabatzean:\n" +
+            error.message
+        );
+
+    }
+
+}
